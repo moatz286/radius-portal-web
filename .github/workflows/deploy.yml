@@ -1,0 +1,59 @@
+name: Deploy
+
+# development -> staging, main -> production. Every deploy runs CI first.
+on:
+  push:
+    branches: [development, main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # Workload Identity Federation: no long-lived GCP keys
+
+env:
+  # GitHub repository (or environment) variables:
+  #   GCP_PROJECT_ID, GCP_REGION, GAR_REPOSITORY, GCP_WORKLOAD_IDENTITY_PROVIDER,
+  #   GCP_SERVICE_ACCOUNT
+  #   NEXT_PUBLIC_PORTAL_BASE_URL  (per environment; inlined at build time)
+  DEPLOY_ENV: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Build and deploy portal
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: gcloud auth configure-docker "${{ vars.GCP_REGION }}-docker.pkg.dev" --quiet
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          build-args: |
+            NEXT_PUBLIC_DEFAULT_LOCALE=ar
+            NEXT_PUBLIC_PORTAL_BASE_URL=${{ vars.NEXT_PUBLIC_PORTAL_BASE_URL }}
+          tags: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.GAR_REPOSITORY }}/radius-portal-web:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy "radius-portal-${DEPLOY_ENV}" \
+            --region "${{ vars.GCP_REGION }}" \
+            --image "${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.GAR_REPOSITORY }}/radius-portal-web:${{ github.sha }}" \
+            --allow-unauthenticated \
+            --set-env-vars "NODE_ENV=production,DEPLOY_ENV=${DEPLOY_ENV}"
