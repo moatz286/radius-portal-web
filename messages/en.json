@@ -1,1 +1,12 @@
-{}
+{
+  "Meta": {
+    "title": "ISP Billing Platform",
+    "description": "Subscriber billing and RADIUS management"
+  },
+  "Home": {
+    "title": "Welcome to the platform",
+    "subtitle": "Manage vouchers, resellers and sessions",
+    "balance": "Balance",
+    "switch": "العربية"
+  }
+}
