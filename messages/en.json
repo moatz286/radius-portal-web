@@ -8,5 +8,92 @@
     "subtitle": "Manage vouchers, resellers and sessions",
     "balance": "Balance",
     "switch": "العربية"
+  },
+  "Portal": {
+    "brand": "Internet access",
+    "language": "العربية",
+    "plans": {
+      "title": "Choose your plan",
+      "subtitle": "Pay by Bankak transfer, then send us your receipt and your voucher appears here.",
+      "empty": "No plans are available right now.",
+      "notAccepting": "This provider is not taking online payments yet. Please buy a voucher from a reseller.",
+      "buy": "Buy for {price}",
+      "buying": "Please wait…",
+      "validFor": "Valid for {duration} from first use",
+      "unlimitedData": "Unlimited data",
+      "devices": "{count, plural, one {# device at a time} other {# devices at a time}}"
+    },
+    "units": {
+      "days": "{count, plural, one {# day} other {# days}}",
+      "hours": "{count, plural, one {# hour} other {# hours}}",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "mbps": "{value} Mbps",
+      "kbps": "{value} Kbps",
+      "gb": "{value} GB",
+      "mb": "{value} MB"
+    },
+    "spec": {
+      "speed": "Speed up to {speed}",
+      "data": "{size} of data",
+      "time": "{duration} online"
+    },
+    "pay": {
+      "title": "Complete your payment",
+      "step1": "1. Send {amount} by Bankak",
+      "toAccount": "To account",
+      "accountTitle": "Account name",
+      "reference": "Reference code",
+      "referenceHelp": "If you can, write this code in the transfer's comment.",
+      "exactAmount": "Send the exact amount. A different amount cannot be accepted.",
+      "timeLeft": "Time left to pay",
+      "step2": "2. Send your receipt",
+      "trxLabel": "Transaction number",
+      "trxHelp": "The 11-digit number on the receipt (Trx. ID).",
+      "receiptLabel": "Receipt screenshot",
+      "receiptHelp": "A screenshot of the Bankak receipt. JPEG, PNG or WebP, up to 5 MB.",
+      "choose": "Choose image",
+      "change": "Change image",
+      "submit": "Send receipt",
+      "sending": "Sending…",
+      "copy": "Copy",
+      "copied": "Copied",
+      "waitingTitle": "We received your receipt",
+      "waitingBody": "We are checking it, usually within a few minutes. Keep this page open: your voucher appears here as soon as it is confirmed.",
+      "waitingNote": "You can also come back to this page later using the same link.",
+      "rejected": "Your receipt was not accepted: {reason}. Please check it and send it again.",
+      "paidTitle": "Payment confirmed",
+      "voucherLabel": "Your voucher code",
+      "voucherHelp": "On the Wi-Fi login page, enter this code as both the username and the password.",
+      "keepLink": "Keep this page's link: your voucher stays available here.",
+      "connect": "Connect now",
+      "paidNoVoucher": "Your payment is confirmed. Your voucher will appear here shortly.",
+      "expiredTitle": "This payment has expired",
+      "expiredBody": "The time to pay ran out. If you already paid, contact the provider with your receipt. Otherwise start again.",
+      "startAgain": "Back to plans",
+      "loading": "Loading your payment…",
+      "notFoundTitle": "Payment not found",
+      "notFoundBody": "This link is not valid. Go back and choose a plan."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "network": "We could not reach the server. Check your connection and try again.",
+      "unavailable": "The service is not available right now. Please try again in a moment.",
+      "retry": "Try again",
+      "trxInvalid": "Enter the 11-digit transaction number from the receipt.",
+      "fileRequired": "Choose the receipt image.",
+      "fileTooLarge": "The image is larger than 5 MB. Send a smaller screenshot.",
+      "fileType": "Send a JPEG, PNG or WebP image.",
+      "duplicate": "This receipt or transaction number was already used for a payment.",
+      "awaiting": "A receipt is already waiting to be checked.",
+      "tooMany": "Too many attempts. Please wait a minute and try again.",
+      "tooManyReceipts": "Too many receipts were sent for this payment. Please contact the provider.",
+      "expired": "This payment has expired. Please start again.",
+      "notAccepting": "This provider is not taking online payments yet.",
+      "notFound": "We could not find that."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "body": "We could not find this provider. Check the address you were given."
+    }
   }
 }

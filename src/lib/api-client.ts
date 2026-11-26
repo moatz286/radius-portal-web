@@ -1,0 +1,63 @@
+import type { PaymentStatus, PortalInfo, PurchaseReference, PortalPlan } from './portal-types';
+
+/** An error the API answered with, or a failure to reach it (status 0). */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+/**
+ * Where the API is. Set NEXT_PUBLIC_API_BASE_URL when building: browsers call the API directly (so its
+ * rate limits count each customer, not this server), and the value is inlined into the page.
+ */
+export function apiBase(): string {
+  const base = process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (!base) throw new ApiError(0, 'NEXT_PUBLIC_API_BASE_URL is not set');
+  return base.replace(/\/+$/, '');
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${apiBase()}${path}`, { signal: AbortSignal.timeout(30_000), ...init });
+  } catch (e) {
+    if (e instanceof ApiError) throw e;
+    throw new ApiError(0, e instanceof Error ? e.message : 'Network error');
+  }
+  const text = await res.text();
+  let body: unknown = null;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    /* not JSON */
+  }
+  if (!res.ok) {
+    const m = (body as { message?: string | string[] } | null)?.message;
+    throw new ApiError(res.status, Array.isArray(m) ? m.join('; ') : (m ?? res.statusText));
+  }
+  return body as T;
+}
+
+const json = (data: unknown): RequestInit => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+
+export const getPortalInfo = (tenant: string) => request<PortalInfo>(`/portal/${encodeURIComponent(tenant)}`, { cache: 'no-store' });
+
+export type PurchaseResponse = PurchaseReference & { plan: PortalPlan };
+
+export const startPurchase = (tenant: string, input: { planId: string; mac?: string; ip?: string; nasId?: string }) =>
+  request<PurchaseResponse>(`/portal/${encodeURIComponent(tenant)}/purchases`, json(input));
+
+export const getPaymentStatus = (id: string) => request<PaymentStatus>(`/payments/${encodeURIComponent(id)}/status`, { cache: 'no-store' });
+
+/** Sends the receipt picture itself as the request body, as the API expects. */
+export const uploadReceipt = (id: string, trxId: string, image: File) =>
+  request<{ receiptId: string; status: 'AWAITING_REVIEW' | 'PAID' }>(`/payments/${encodeURIComponent(id)}/receipt?trxId=${encodeURIComponent(trxId)}`, {
+    method: 'POST',
+    headers: { 'content-type': image.type },
+    body: image,
+  });
