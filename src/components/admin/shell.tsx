@@ -1,0 +1,154 @@
+'use client';
+
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useLocale, useTranslations } from 'next-intl';
+import { useState, type ReactNode } from 'react';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import { listTenants, signOut } from '@/lib/admin-api';
+import type { Role } from '@/lib/admin-types';
+import { Button, cx } from '@/components/ui/ui';
+import { useResetSession, useScope } from './auth';
+
+interface NavItem {
+  key: string;
+  href: string;
+  roles: Role[];
+}
+
+const ADMIN_ROLES: Role[] = ['SUPER_ADMIN', 'TENANT_ADMIN'];
+
+export const ADMIN_NAV: NavItem[] = [
+  { key: 'dashboard', href: '/dashboard', roles: ADMIN_ROLES },
+  { key: 'payments', href: '/payments', roles: ADMIN_ROLES },
+  { key: 'vouchers', href: '/vouchers', roles: ADMIN_ROLES },
+  { key: 'sessions', href: '/sessions', roles: ADMIN_ROLES },
+  { key: 'plans', href: '/plans', roles: ADMIN_ROLES },
+  { key: 'resellers', href: '/resellers', roles: ADMIN_ROLES },
+  { key: 'ledger', href: '/ledger', roles: ADMIN_ROLES },
+  { key: 'reports', href: '/reports', roles: ADMIN_ROLES },
+  { key: 'devices', href: '/nas', roles: ADMIN_ROLES },
+  { key: 'settings', href: '/settings', roles: ADMIN_ROLES },
+  { key: 'tenants', href: '/tenants', roles: ['SUPER_ADMIN'] },
+];
+
+export const POS_NAV: NavItem[] = [
+  { key: 'sell', href: '/pos/sell', roles: ['RESELLER'] },
+  { key: 'shift', href: '/pos/history', roles: ['RESELLER'] },
+  { key: 'wallet', href: '/pos/wallet', roles: ['RESELLER'] },
+  { key: 'printers', href: '/pos/printers', roles: ['RESELLER'] },
+];
+
+function TenantPicker() {
+  const t = useTranslations('Admin');
+  const { tenantId, setTenantId } = useScope();
+  const tenants = useQuery({ queryKey: ['tenants'], queryFn: listTenants, staleTime: 60_000 });
+  return (
+    <label className="flex items-center gap-2 text-sm">
+      <span className="sr-only sm:not-sr-only">{t('shell.tenant')}</span>
+      <select
+        value={tenantId ?? ''}
+        onChange={(e) => setTenantId(e.target.value || undefined)}
+        className="min-h-10 max-w-44 rounded-lg border border-zinc-300 bg-white px-2 dark:border-zinc-700 dark:bg-zinc-900"
+        aria-label={t('shell.tenant')}
+      >
+        <option value="">{tenants.isPending ? t('state.loading') : t('shell.chooseTenant')}</option>
+        {tenants.data?.map((x) => (
+          <option key={x.id} value={x.id}>
+            {x.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** The frame around the admin and point-of-sale screens: title bar, menu, language, sign-out. */
+export function Shell({ nav, namespace, children }: { nav: NavItem[]; namespace: 'Admin.nav' | 'Pos.nav'; children: ReactNode }) {
+  const t = useTranslations('Admin');
+  const tn = useTranslations(namespace);
+  const locale = useLocale();
+  const other = locale === 'ar' ? 'en' : 'ar';
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user } = useScope();
+  const reset = useResetSession();
+  const [open, setOpen] = useState(false);
+  const out = useMutation({
+    mutationFn: signOut,
+    onSettled: () => {
+      reset();
+      router.replace('/login');
+    },
+  });
+  const items = nav.filter((n) => n.roles.includes(user.role));
+
+  return (
+    <div className="flex min-h-dvh flex-col md:flex-row">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-zinc-200 bg-white px-3 py-2 md:hidden dark:border-zinc-800 dark:bg-zinc-900">
+        <Button variant="secondary" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen((o) => !o)}>
+          {t('shell.menu')}
+        </Button>
+        {user.role === 'SUPER_ADMIN' && <TenantPicker />}
+      </header>
+      <nav
+        id="main-nav"
+        aria-label={t('shell.navigation')}
+        className={cx('border-zinc-200 bg-white p-3 md:sticky md:top-0 md:block md:h-dvh md:w-60 md:shrink-0 md:overflow-y-auto md:border-e dark:border-zinc-800 dark:bg-zinc-900', open ? 'block' : 'hidden')}
+      >
+        <p className="mb-3 hidden px-2 text-lg font-semibold md:block">{t('shell.brand')}</p>
+        <ul className="flex flex-col gap-1">
+          {items.map((n) => {
+            const active = pathname === n.href || pathname.startsWith(`${n.href}/`);
+            return (
+              <li key={n.key}>
+                <Link
+                  href={n.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? 'page' : undefined}
+                  className={cx('flex min-h-11 items-center rounded-xl px-3 text-sm font-medium', active ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100' : 'hover:bg-zinc-100 dark:hover:bg-zinc-800')}
+                >
+                  {tn(n.key as 'dashboard')}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-4 flex flex-col gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+          <p dir="ltr" className="truncate px-2 text-start text-xs text-zinc-600 dark:text-zinc-400" title={user.email}>
+            {user.email}
+          </p>
+          <p className="px-2 text-xs text-zinc-600 dark:text-zinc-400">{t(`roles.${user.role}` as 'roles.TENANT_ADMIN')}</p>
+          <Link href={pathname} locale={other} lang={other} className="flex min-h-11 items-center rounded-xl border border-zinc-300 px-3 text-sm dark:border-zinc-700">
+            {t('shell.language')}
+          </Link>
+          <Button variant="secondary" onClick={() => out.mutate()} disabled={out.isPending}>
+            {t('shell.signOut')}
+          </Button>
+        </div>
+      </nav>
+      <div className="flex min-w-0 flex-1 flex-col">
+        {user.role === 'SUPER_ADMIN' && (
+          <div className="hidden justify-end border-b border-zinc-200 bg-white px-6 py-2 md:flex dark:border-zinc-800 dark:bg-zinc-900">
+            <TenantPicker />
+          </div>
+        )}
+        <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 py-5 md:px-6">{children}</main>
+      </div>
+    </div>
+  );
+}
+
+/** Admin screens that act on a tenant wait for a super admin to choose one. */
+export function NeedsTenant({ children }: { children: ReactNode }) {
+  const t = useTranslations('Admin.shell');
+  const { ready } = useScope();
+  if (!ready) {
+    return (
+      <div className="rounded-2xl border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
+        <p className="font-semibold">{t('chooseTenantTitle')}</p>
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{t('chooseTenantHint')}</p>
+      </div>
+    );
+  }
+  return <>{children}</>;
+}
