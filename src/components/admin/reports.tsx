@@ -64,14 +64,14 @@ function Reports() {
               <Card><p className="text-sm text-zinc-600 dark:text-zinc-400">{t('count')}</p><p className="text-2xl font-semibold">{sales.data.count}</p></Card>
             </div>
             <Bars label={t('chart')} values={sales.data.days.map((d) => ({ day: d.day, value: Number(d.revenue) }))} />
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto"><table className="w-full text-sm [&_td]:whitespace-nowrap [&_td]:px-2 [&_th]:whitespace-nowrap [&_th]:px-2">
               <thead><tr className="text-start text-zinc-600 dark:text-zinc-400"><th className="py-1 text-start font-medium">{t('day')}</th><th className="text-start font-medium">{t('count')}</th><th className="text-start font-medium">{t('revenue')}</th></tr></thead>
               <tbody>
                 {sales.data.days.map((d) => (
                   <tr key={d.day} className="border-t border-zinc-200 dark:border-zinc-800"><td className="py-1.5">{formatDay(d.day, locale)}</td><td>{d.count}</td><td>{formatMoney(d.revenue, locale)}</td></tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </>
         ))}
       </section>
@@ -88,14 +88,14 @@ function Reports() {
         {usage.isPending && rangeOk && <LoadingBlock rows={2} />}
         {usage.error && <ErrorState error={usage.error} onRetry={() => void usage.refetch()} />}
         {usage.data && (usage.data.days.length === 0 ? <EmptyState title={t('noUsage')} /> : (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full text-sm [&_td]:whitespace-nowrap [&_td]:px-2 [&_th]:whitespace-nowrap [&_th]:px-2">
             <thead><tr><th className="py-1 text-start font-medium">{t('day')}</th><th className="text-start font-medium">{t('sessions')}</th><th className="text-start font-medium">{t('hours')}</th><th className="text-start font-medium">{t('download')}</th><th className="text-start font-medium">{t('upload')}</th></tr></thead>
             <tbody>
               {usage.data.days.map((d) => (
                 <tr key={d.day} className="border-t border-zinc-200 dark:border-zinc-800"><td className="py-1.5">{formatDay(d.day, locale)}</td><td>{d.sessions}</td><td dir="ltr" className="text-start">{formatSeconds(d.seconds)}</td><td><bdi dir="ltr">{bytes(d.outputOctets)}</bdi></td><td><bdi dir="ltr">{bytes(d.inputOctets)}</bdi></td></tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         ))}
       </section>
     </>

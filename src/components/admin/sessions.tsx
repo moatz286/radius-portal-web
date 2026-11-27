@@ -45,11 +45,11 @@ function Row({ s, open }: { s: LiveSession; open: boolean }) {
       </div>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
         <dt className="text-zinc-600 dark:text-zinc-400">{t('device')}</dt>
-        <dd dir="ltr" className="text-start">{s.device.name ?? s.device.address}</dd>
+        <dd><bdi dir="ltr">{s.device.name ?? s.device.address}</bdi></dd>
         <dt className="text-zinc-600 dark:text-zinc-400">{t('ip')}</dt>
-        <dd dir="ltr" className="text-start">{s.ip ?? '—'}</dd>
+        <dd><bdi dir="ltr">{s.ip ?? '—'}</bdi></dd>
         <dt className="text-zinc-600 dark:text-zinc-400">{t('mac')}</dt>
-        <dd dir="ltr" className="text-start font-mono">{s.mac ?? '—'}</dd>
+        <dd className="font-mono"><bdi dir="ltr">{s.mac ?? '—'}</bdi></dd>
         <dt className="text-zinc-600 dark:text-zinc-400">{t('started')}</dt>
         <dd>{formatDateTime(s.startedAt, locale)}</dd>
         {!open && (
@@ -59,7 +59,7 @@ function Row({ s, open }: { s: LiveSession; open: boolean }) {
           </>
         )}
         <dt className="text-zinc-600 dark:text-zinc-400">{t('time')}</dt>
-        <dd dir="ltr" className="text-start">{s.seconds === null ? '—' : formatSeconds(s.seconds)}</dd>
+        <dd><bdi dir="ltr">{s.seconds === null ? '—' : formatSeconds(s.seconds)}</bdi></dd>
         <dt className="text-zinc-600 dark:text-zinc-400">{t('download')}</dt>
         <dd><Traffic bytes={s.outputOctets} /></dd>
         <dt className="text-zinc-600 dark:text-zinc-400">{t('upload')}</dt>

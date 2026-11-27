@@ -116,15 +116,15 @@ function ReceiptCard({ r, canDecide }: { r: Receipt; canDecide: boolean }) {
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
         <dt className="text-zinc-600 dark:text-zinc-400">{t('typedTrx')}</dt>
-        <dd dir="ltr" className="font-mono text-start">{r.claimedTrxId}</dd>
+        <dd className="font-mono"><bdi dir="ltr">{r.claimedTrxId}</bdi></dd>
         <dt className="text-zinc-600 dark:text-zinc-400">{t('ocrTrx')}</dt>
-        <dd dir="ltr" className={cx('font-mono text-start', mismatch && 'font-bold text-red-700 dark:text-red-400')}>{read ?? t('notRead')}</dd>
+        <dd className={cx('font-mono', mismatch && 'font-bold text-red-700 dark:text-red-400')}><bdi dir="ltr">{read ?? t('notRead')}</bdi></dd>
         <dt className="text-zinc-600 dark:text-zinc-400">{t('ocrAmount')}</dt>
         <dd className={cx(!!readAmount && readAmount !== Number(r.reference.amount).toFixed(2) && 'font-bold text-red-700 dark:text-red-400')}>{readAmount ? formatMoney(readAmount, locale) : t('notRead')}</dd>
         <dt className="text-zinc-600 dark:text-zinc-400">{t('ocrWhen')}</dt>
-        <dd dir="ltr" className="text-start">{p?.localDate ? `${p.localDate} ${p.localTime ?? ''}` : t('notRead')}</dd>
+        <dd><bdi dir="ltr">{p?.localDate ? `${p.localDate} ${p.localTime ?? ''}` : t('notRead')}</bdi></dd>
         <dt className="text-zinc-600 dark:text-zinc-400">{t('ocrTo')}</dt>
-        <dd dir="ltr" className="font-mono text-start">{p?.toAccount ?? t('notRead')}</dd>
+        <dd className="font-mono"><bdi dir="ltr">{p?.toAccount ?? t('notRead')}</bdi></dd>
       </dl>
       {mismatch && <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-400">{t('mismatch')}</p>}
       <Checks checks={r.checks} />
