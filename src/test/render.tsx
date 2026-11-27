@@ -25,7 +25,7 @@ export type Route = (url: URL, init: RequestInit | undefined) => Reply | undefin
 export function stubApi(...routes: Route[]) {
   const calls: { url: URL; init?: RequestInit }[] = [];
   const fn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = new URL(String(input));
+    const url = new URL(String(input), 'https://portal.test');
     calls.push({ url, init });
     for (const route of routes) {
       const reply = route(url, init);

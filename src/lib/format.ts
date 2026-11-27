@@ -64,3 +64,33 @@ export function groupAccount(account: string): string {
   const digits = account.replace(/\s/g, '');
   return /^\d{16}$/.test(digits) ? digits.replace(/(\d{4})(?=\d)/g, '$1 ') : account.trim();
 }
+
+/** Online time as h:mm, or d h for long spans: 5400 -> "1:30". */
+export function formatSeconds(seconds: number): string {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  return `${h}:${String(m).padStart(2, '0')}`;
+}
+
+export interface Bytes {
+  unit: 'gb' | 'mb' | 'kb';
+  value: number;
+}
+
+/** A traffic count: 1 GB = 1024^3 bytes, as routers count. */
+export function describeBytes(bytes: number): Bytes {
+  if (bytes >= 1024 ** 3) return { unit: 'gb', value: Math.round((bytes / 1024 ** 3) * 100) / 100 };
+  if (bytes >= 1024 ** 2) return { unit: 'mb', value: Math.round((bytes / 1024 ** 2) * 10) / 10 };
+  return { unit: 'kb', value: Math.round(bytes / 1024) };
+}
+
+/** Sums two-decimal money strings without floating point drift. */
+export function sumMoney(amounts: string[]): string {
+  const cents = amounts.reduce((s, a) => s + Math.round(Number(a) * 100), 0);
+  return (cents / 100).toFixed(2);
+}
+
+/** "1500.00" as "1,500 SDG", kept left to right so it reads the same inside an Arabic sentence. */
+export function formatMoney(amount: string, locale: string, currency = 'SDG'): string {
+  return isolateLtr(`${formatAmount(amount, locale)} ${currency}`);
+}

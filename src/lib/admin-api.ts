@@ -1,0 +1,107 @@
+import { ApiError } from './api-client';
+import type {
+  AuthUser, BatchLayout, CreatedBatch, LiveSession, NasDevice, Page, Plan, Receipt, Reseller, Sale, SalesReport, Summary,
+  Tenant, TenantUser, Transaction, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
+} from './admin-types';
+
+/**
+ * Calls the billing API through this site's own server (/api/v1), which adds the signed-in user's token from an
+ * httpOnly cookie. The page never holds the token. The header below marks a call as made by this app.
+ */
+const CSRF = { 'x-portal-request': '1' };
+
+type Query = Record<string, string | number | boolean | undefined | null>;
+
+export function withQuery(path: string, query?: Query): string {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(query ?? {})) if (v !== undefined && v !== null && v !== '') params.set(k, String(v));
+  const s = params.toString();
+  return s ? `${path}?${s}` : path;
+}
+
+async function call<T>(url: string, init: RequestInit = {}): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(url, { signal: AbortSignal.timeout(60_000), credentials: 'same-origin', cache: 'no-store', ...init, headers: { ...CSRF, ...(init.headers as Record<string, string> | undefined) } });
+  } catch (e) {
+    throw new ApiError(0, e instanceof Error ? e.message : 'Network error');
+  }
+  const text = await res.text();
+  let body: unknown = null;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    /* not JSON */
+  }
+  if (!res.ok) {
+    const m = (body as { message?: string | string[] } | null)?.message;
+    throw new ApiError(res.status, Array.isArray(m) ? m.join('; ') : (m ?? res.statusText));
+  }
+  return body as T;
+}
+
+const api = <T>(path: string, query?: Query, init?: RequestInit) => call<T>(withQuery(`/api/v1/${path}`, query), init);
+const send = <T>(method: string, path: string, body?: unknown, headers?: Record<string, string>, query?: Query) =>
+  api<T>(path, query, { method, headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
+
+// ---- session
+export const signIn = (email: string, password: string) => call<{ user: AuthUser }>('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) });
+export const signOut = () => call<null>('/api/auth/logout', { method: 'POST' });
+export const getMe = () => call<AuthUser>('/api/auth/me');
+
+// ---- tenants (super admin)
+export const listTenants = () => api<Tenant[]>('tenants');
+export const createTenant = (input: { slug: string; name: string; currency?: string; admin: { email: string; password: string } }) => send<Tenant>('POST', 'tenants', input);
+export const updateTenant = (id: string, input: Partial<Pick<Tenant, 'name' | 'currency' | 'status'>>) => send<Tenant>('PATCH', `tenants/${id}`, input);
+
+// ---- plans
+export type PlanInput = Omit<Plan, 'id' | 'tenantId' | 'isActive' | 'code'> & { code: string; tenantId?: string };
+export const listPlans = (tenantId?: string) => api<Plan[]>('plans', { tenantId });
+export const createPlan = (input: PlanInput) => send<Plan>('POST', 'plans', input);
+export const updatePlan = (id: string, input: Partial<Omit<Plan, 'id' | 'tenantId' | 'code'>>) => send<Plan>('PATCH', `plans/${id}`, input);
+
+// ---- vouchers
+export interface VoucherFilter { tenantId?: string; status?: VoucherStatus; planId?: string; batchId?: string; resellerId?: string; q?: string }
+export const listVouchers = (f: VoucherFilter, cursor?: string, limit = 50) => api<Page<Voucher>>('vouchers', { ...f, cursor, limit });
+export const getVoucher = (code: string) => api<VoucherDetail>(`vouchers/${encodeURIComponent(code)}`);
+export const disableVoucher = (code: string) => send<Voucher>('POST', `vouchers/${encodeURIComponent(code)}/disable`);
+export const enableVoucher = (code: string) => send<Voucher>('POST', `vouchers/${encodeURIComponent(code)}/enable`);
+export const createBatch = (input: { tenantId?: string; planId: string; quantity: number; resellerId?: string; layout: BatchLayout; length?: number; prefix?: string }) => send<CreatedBatch>('POST', 'voucher-batches', input);
+
+// ---- payment review
+export const listReceipts = (decision: Receipt['decision'], tenantId?: string, cursor?: string) => api<Page<Receipt>>('payments/receipts', { decision, tenantId, cursor, limit: 20 });
+export const approveReceipt = (id: string) => send<unknown>('POST', `payments/receipts/${id}/approve`);
+export const rejectReceipt = (id: string, reason: string) => send<unknown>('POST', `payments/receipts/${id}/reject`, { reason });
+/** The receipt picture, as a blob URL: the endpoint needs the cookie, so an <img src> to the API itself would not work. */
+export async function fetchReceiptImage(id: string): Promise<string> {
+  const res = await fetch(`/api/v1/payments/receipts/${encodeURIComponent(id)}/image`, { credentials: 'same-origin', headers: CSRF });
+  if (!res.ok) throw new ApiError(res.status, res.statusText);
+  return URL.createObjectURL(await res.blob());
+}
+export const getPaymentSettings = (tenantId?: string) => api<import('./admin-types').PaymentSettings>('payments/settings', { tenantId });
+export const updatePaymentSettings = (input: import('./admin-types').PaymentSettings & { tenantId?: string }) => send<import('./admin-types').PaymentSettings>('PUT', 'payments/settings', input);
+
+// ---- sessions, devices
+export const listSessions = (f: { tenantId?: string; state: 'open' | 'closed'; username?: string }, cursor?: string) => api<Page<LiveSession>>('sessions', { ...f, cursor, limit: 50 });
+export const disconnectSession = (id: string) => send<{ commandId: string; status: string }>('POST', `sessions/${id}/disconnect`);
+export const listNas = (tenantId?: string) => api<NasDevice[]>('nas', { tenantId });
+
+// ---- resellers, wallet, ledger
+export const listResellers = (tenantId?: string) => api<Reseller[]>('resellers', { tenantId });
+export const createReseller = (input: { tenantId?: string; name: string; phone?: string; creditLimit: string; discountPct: string; user: { email: string; password: string } }) => send<Reseller>('POST', 'resellers', input);
+export const updateReseller = (id: string, input: Partial<Pick<Reseller, 'name' | 'phone' | 'creditLimit' | 'discountPct' | 'isActive'>>) => send<Reseller>('PATCH', `resellers/${id}`, input);
+export const adjustWallet = (resellerId: string, input: { amount: string; reason: string }, key: string) => send<Transaction>('POST', `resellers/${resellerId}/adjustments`, input, { 'idempotency-key': key });
+export const listTransactions = (f: { tenantId?: string; resellerId?: string; type?: Transaction['type'] }, cursor?: string, limit = 50) => api<Page<Transaction>>('transactions', { ...f, cursor, limit });
+export const getWallet = () => api<Wallet>('wallet');
+export const sell = (input: { planId: string; quantity: number; layout: BatchLayout }, key: string) => send<Sale>('POST', 'pos/sales', input, { 'idempotency-key': key });
+export const refundSale = (id: string) => send<Transaction>('POST', `sales/${id}/refund`);
+
+// ---- users
+export const listUsers = (tenantId?: string) => api<TenantUser[]>('users', { tenantId });
+
+export const changePassword = (currentPassword: string, newPassword: string) => send<null>('POST', 'auth/change-password', { currentPassword, newPassword });
+
+// ---- reports
+export const getSummary = (tenantId?: string) => api<Summary>('reports/summary', { tenantId });
+export const getSales = (f: { tenantId?: string; from?: string; to?: string }) => api<SalesReport>('reports/sales', f);
+export const getUsage = (f: { tenantId?: string; from?: string; to?: string }) => api<UsageReport>('reports/usage', f);
