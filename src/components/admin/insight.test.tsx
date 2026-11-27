@@ -1,0 +1,136 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { on, stubApi } from '@/test/render';
+import { ADMIN, RESELLER, renderScreen, SUPER } from '@/test/admin';
+import * as csv from '@/lib/csv';
+import { DashboardScreen } from './dashboard';
+import { ReportsScreen } from './reports';
+import { SettingsScreen } from './settings';
+import { Shell, ADMIN_NAV, POS_NAV } from './shell';
+
+describe('overview', () => {
+  it('shows today, who is online, receipts waiting and vouchers by state', async () => {
+    stubApi(on('GET', /reports\/summary$/, { body: { vouchersByStatus: { UNUSED: 120, ACTIVE: 7 }, sessionsOnline: 9, receiptsAwaitingReview: 3, today: { day: '2026-11-27', count: 12, revenue: '18000.00' } } }));
+    renderScreen(<DashboardScreen />);
+    expect(await screen.findByText(/18,000 SDG/)).toBeTruthy();
+    expect(screen.getByText('120')).toBeTruthy();
+    expect(screen.getByText('9')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Receipts to review/ }).getAttribute('href')).toBe('/payments');
+    expect(screen.getByText('Unused')).toBeTruthy();
+  });
+  it('has loading and error states', async () => {
+    stubApi(on('GET', /summary$/, { status: 500, body: {} }));
+    renderScreen(<DashboardScreen />);
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+  it('asks the platform operator to choose a provider, and then loads that provider', async () => {
+    const { calls } = stubApi(on('GET', /summary$/, { body: { vouchersByStatus: {}, sessionsOnline: 0, receiptsAwaitingReview: 0, today: { day: 'x', count: 0, revenue: '0.00' } } }));
+    renderScreen(<DashboardScreen />, { user: SUPER, tenantId: 'tenant-9' });
+    await screen.findByText('Today\'s takings');
+    expect(calls[0].url.searchParams.get('tenantId')).toBe('tenant-9');
+  });
+});
+
+describe('reports', () => {
+  const sales = { from: '2026-11-01', to: '2026-11-27', total: '30000.00', count: 20, days: [{ day: '2026-11-26', count: 8, revenue: '12000.00' }, { day: '2026-11-27', count: 12, revenue: '18000.00' }] };
+  const usage = { from: '2026-11-01', to: '2026-11-27', days: [{ day: '2026-11-27', sessions: 40, seconds: 7200, inputOctets: 1024 ** 2 * 300, outputOctets: 1024 ** 3 * 3 }] };
+  it('shows sales and usage and exports each as CSV', async () => {
+    const download = vi.spyOn(csv, 'downloadText').mockImplementation(() => undefined);
+    const { calls } = stubApi(on('GET', /reports\/sales$/, { body: sales }), on('GET', /reports\/usage$/, { body: usage }));
+    renderScreen(<ReportsScreen />);
+    expect(await screen.findByText(/30,000 SDG/)).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Takings per day' })).toBeTruthy();
+    expect(await screen.findByText('2:00')).toBeTruthy();
+    expect(screen.getByText('3 GB')).toBeTruthy();
+    expect(calls[0].url.searchParams.get('from')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const exportButtons = screen.getAllByRole('button', { name: 'Export CSV' });
+    fireEvent.click(exportButtons[0]);
+    expect(download.mock.calls[0][1]).toContain('2026-11-26,8,12000.00');
+  });
+  it('has empty states', async () => {
+    stubApi(on('GET', /reports\/sales$/, { body: { ...sales, days: [], total: '0.00', count: 0 } }), on('GET', /reports\/usage$/, { body: { ...usage, days: [] } }));
+    renderScreen(<ReportsScreen />);
+    expect(await screen.findByText('No sales in this period.')).toBeTruthy();
+    expect(await screen.findByText('No usage in this period.')).toBeTruthy();
+  });
+  it('refuses a backwards range without calling the API again', async () => {
+    const { calls } = stubApi(on('GET', /reports\//, { body: { ...sales, days: [] } }));
+    renderScreen(<ReportsScreen />);
+    await screen.findByText('No sales in this period.');
+    const before = calls.length;
+    fireEvent.change(screen.getByLabelText('From'), { target: { value: '2999-01-01' } });
+    expect(await screen.findByText(/Choose a start day before the end day/)).toBeTruthy();
+    expect(calls.length).toBe(before);
+  });
+  it('shows an error state per report', async () => {
+    stubApi(on('GET', /reports\/sales$/, { status: 500, body: {} }), on('GET', /reports\/usage$/, { body: { ...usage, days: [] } }));
+    renderScreen(<ReportsScreen />);
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+});
+
+describe('settings', () => {
+  it('saves the Bankak account in Western digits and the payment window', async () => {
+    const { calls } = stubApi(
+      on('GET', /payments\/settings$/, { body: { toAccount: '1113022339320001', accountTitle: 'Shop', autoSettleExactMatches: false, referenceTtlMinutes: 60 } }),
+      on('GET', /\/users$/, { body: [{ id: 'u1', email: 'admin@shop.test', role: 'TENANT_ADMIN', tenantId: 't1', resellerId: null, locale: 'ar', isActive: true, lastLoginAt: null }] }),
+      on('PUT', /payments\/settings$/, { body: {} }),
+    );
+    renderScreen(<SettingsScreen />);
+    const account = (await screen.findByLabelText('Receiving account')) as HTMLInputElement;
+    expect(account.value).toBe('1113 0223 3932 0001');
+    fireEvent.change(account, { target: { value: '١١١٣ ٠٢٢٣ ٣٩٣٢ ٠٠٠٢' } });
+    fireEvent.change(screen.getByLabelText('Payment window (minutes)'), { target: { value: '١٢٠' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Approve exact matches automatically/ }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save' })[0]);
+    expect(await screen.findByText('Saved.')).toBeTruthy();
+    const put = calls.find((c) => c.init?.method === 'PUT')!;
+    expect(JSON.parse(String(put.init?.body))).toEqual({ toAccount: '1113 0223 3932 0002', accountTitle: 'Shop', autoSettleExactMatches: true, referenceTtlMinutes: 120 });
+    expect(await screen.findByText('admin@shop.test')).toBeTruthy();
+  });
+  it('changes the password only with a long enough new one', async () => {
+    const { calls } = stubApi(on('GET', /settings$/, { body: {} }), on('GET', /users$/, { body: [] }), on('POST', /change-password$/, { status: 204 }));
+    renderScreen(<SettingsScreen />);
+    fireEvent.change(screen.getByLabelText('Current password'), { target: { value: 'old password!!' } });
+    fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'short' } });
+    const saves = screen.getAllByRole('button', { name: 'Save' });
+    expect((saves.at(-1) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'a much longer one' } });
+    fireEvent.click(saves.at(-1)!);
+    expect(await screen.findByText('Your password was changed.')).toBeTruthy();
+    expect(JSON.parse(String(calls.find((c) => c.init?.method === 'POST')!.init?.body))).toEqual({ currentPassword: 'old password!!', newPassword: 'a much longer one' });
+  });
+  it('shows an error state when settings cannot load', async () => {
+    stubApi(on('GET', /settings$/, { status: 500, body: {} }), on('GET', /users$/, { body: [] }));
+    renderScreen(<SettingsScreen />);
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+});
+
+describe('the menu', () => {
+  const links = () => within(screen.getByRole('navigation')).getAllByRole('link').map((a) => a.getAttribute('href'));
+  it('hides the pages a provider admin cannot use', () => {
+    stubApi();
+    renderScreen(<Shell nav={ADMIN_NAV} namespace="Admin.nav">x</Shell>, { user: ADMIN });
+    expect(links()).toContain('/vouchers');
+    expect(links()).not.toContain('/tenants');
+  });
+  it('shows providers to the platform operator', () => {
+    stubApi(on('GET', /tenants$/, { body: [] }));
+    renderScreen(<Shell nav={ADMIN_NAV} namespace="Admin.nav">x</Shell>, { user: SUPER });
+    expect(links()).toContain('/tenants');
+  });
+  it('gives a cashier only the point-of-sale pages, in Arabic', () => {
+    stubApi();
+    renderScreen(<Shell nav={POS_NAV} namespace="Pos.nav">x</Shell>, { user: RESELLER, locale: 'ar' });
+    expect(links().slice(0, 4)).toEqual(['/pos/sell', '/pos/history', '/pos/wallet', '/pos/printers']); // then the language switch
+    expect(screen.getByText('ورديتي')).toBeTruthy();
+  });
+  it('signs out through this site and returns to sign-in', async () => {
+    const { calls } = stubApi(on('POST', /api\/auth\/logout$/, { status: 204 }));
+    renderScreen(<Shell nav={ADMIN_NAV} namespace="Admin.nav">x</Shell>);
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    await waitFor(() => expect(calls.some((c) => c.url.pathname === '/api/auth/logout')).toBe(true));
+  });
+});

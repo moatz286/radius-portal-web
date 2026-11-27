@@ -1,0 +1,280 @@
+'use client';
+
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
+import { createBatch, disableVoucher, enableVoucher, listPlans, listResellers, listVouchers, type VoucherFilter } from '@/lib/admin-api';
+import { VOUCHER_STATUSES, type BatchLayout, type CreatedBatch, type Plan, type Voucher, type VoucherStatus } from '@/lib/admin-types';
+import { downloadText, toCsv } from '@/lib/csv';
+import { formatDateTime, khartoumDay } from '@/lib/khartoum';
+import { cleanCodeInput, parseInteger } from '@/lib/input';
+import { loadPrintPrefs } from '@/lib/printing/rawbt';
+import { VoucherSheet, printVouchers } from '@/components/print/voucher-sheet';
+import { Modal } from '@/components/ui/modal';
+import { LoadMore } from '@/components/ui/load-more';
+import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader } from '@/components/ui/states';
+import { Badge, Button, Card, SelectField, TextField } from '@/components/ui/ui';
+import { useScope } from './auth';
+import { NeedsTenant } from './shell';
+
+const TONE: Record<VoucherStatus, 'good' | 'warn' | 'bad' | 'neutral'> = { UNUSED: 'neutral', ACTIVE: 'good', EXPIRED: 'warn', DEPLETED: 'warn', DISABLED: 'bad', REFUNDED: 'bad' };
+
+function usePlans() {
+  const { tenantId, ready } = useScope();
+  return useQuery({ queryKey: ['plans', tenantId], queryFn: () => listPlans(tenantId), enabled: ready });
+}
+
+function BatchModal({ onClose }: { onClose: () => void }) {
+  const t = useTranslations('Admin.vouchers');
+  const tc = useTranslations('Admin');
+  const { tenantId } = useScope();
+  const qc = useQueryClient();
+  const plans = usePlans();
+  const resellers = useQuery({ queryKey: ['resellers', tenantId], queryFn: () => listResellers(tenantId) });
+  const [planId, setPlanId] = useState('');
+  const [quantity, setQuantity] = useState('50');
+  const [layout, setLayout] = useState<BatchLayout>('A4');
+  const [prefix, setPrefix] = useState('');
+  const [length, setLength] = useState('8');
+  const [resellerId, setResellerId] = useState('');
+  const [result, setResult] = useState<{ batch: CreatedBatch; plan: Plan | undefined } | null>(null);
+  const active = plans.data?.filter((p) => p.isActive) ?? [];
+  const qty = parseInteger(quantity);
+  const len = parseInteger(length);
+  const valid = !!planId && qty >= 1 && qty <= 2000 && len >= 6 && len <= 20 && /^[A-Z0-9]{0,6}$/.test(prefix);
+  const make = useMutation({
+    mutationFn: () => createBatch({ tenantId, planId, quantity: qty, layout, length: len, prefix, resellerId: resellerId || undefined }),
+    onSuccess: (batch) => {
+      setResult({ batch, plan: plans.data?.find((p) => p.id === planId) });
+      void qc.invalidateQueries({ queryKey: ['vouchers'] });
+      void qc.invalidateQueries({ queryKey: ['summary'] });
+    },
+  });
+
+  if (result) {
+    const { batch, plan } = result;
+    const info = { codes: batch.codes, layout: batch.layout, planCode: plan?.code ?? '', planName: plan?.name ?? '', price: plan?.price ?? '0' };
+    return (
+      <Modal title={t('createdTitle')} onClose={onClose} closeLabel={tc('actions.close')}>
+        <div className="flex flex-col gap-3">
+          <p>{t('created', { count: batch.codes.length })}</p>
+          <ul dir="ltr" className="max-h-48 overflow-y-auto rounded-xl bg-zinc-100 p-3 text-start font-mono text-sm dark:bg-zinc-800">
+            {batch.codes.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => printVouchers(info, loadPrintPrefs().mode)}>{t('print')}</Button>
+            <Button variant="secondary" onClick={() => downloadText(`vouchers-${khartoumDay()}.csv`, toCsv([['code'], ...batch.codes.map((c) => [c])]))}>
+              {t('download')}
+            </Button>
+          </div>
+          <VoucherSheet info={info} />
+        </div>
+      </Modal>
+    );
+  }
+
+  return (
+    <Modal title={t('generate')} onClose={onClose} closeLabel={tc('actions.close')}>
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (valid) make.mutate();
+        }}
+      >
+        <SelectField label={t('plan')} value={planId} onChange={(e) => setPlanId(e.target.value)} required>
+          <option value="">{plans.isPending ? tc('state.loading') : t('choosePlan')}</option>
+          {active.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name} ({p.code})
+            </option>
+          ))}
+        </SelectField>
+        {plans.data && active.length === 0 && <p className="text-sm text-amber-800 dark:text-amber-300">{t('noActivePlans')}</p>}
+        <TextField label={t('quantity')} hint={t('quantityHint')} inputMode="numeric" ltr value={quantity} onChange={(e) => setQuantity(e.target.value)} error={quantity && !(qty >= 1 && qty <= 2000) ? t('quantityHint') : null} />
+        <SelectField label={t('layout')} value={layout} onChange={(e) => setLayout(e.target.value as BatchLayout)}>
+          <option value="A4">{t('layouts.A4')}</option>
+          <option value="T80">{t('layouts.T80')}</option>
+          <option value="T58">{t('layouts.T58')}</option>
+        </SelectField>
+        <div className="grid grid-cols-2 gap-3">
+          <TextField label={t('prefix')} hint={t('prefixHint')} ltr maxLength={6} value={prefix} onChange={(e) => setPrefix(cleanCodeInput(e.target.value).slice(0, 6))} />
+          <TextField label={t('length')} inputMode="numeric" ltr value={length} onChange={(e) => setLength(e.target.value)} error={length && !(len >= 6 && len <= 20) ? t('lengthHint') : null} />
+        </div>
+        <SelectField label={t('reseller')} hint={t('resellerHint')} value={resellerId} onChange={(e) => setResellerId(e.target.value)}>
+          <option value="">{t('noReseller')}</option>
+          {resellers.data?.filter((r) => r.isActive).map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.name}
+            </option>
+          ))}
+        </SelectField>
+        <InlineError error={make.error} />
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>
+            {tc('actions.cancel')}
+          </Button>
+          <Button type="submit" disabled={!valid || make.isPending}>
+            {make.isPending ? t('generating') : t('generate')}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+function VoucherRow({ v, planCode, onChanged }: { v: Voucher; planCode: string; onChanged: () => void }) {
+  const t = useTranslations('Admin.vouchers');
+  const tc = useTranslations('Admin');
+  const ts = useTranslations('Admin.voucherStatus');
+  const locale = useLocale();
+  const [confirm, setConfirm] = useState(false);
+  const revoke = useMutation({ mutationFn: () => disableVoucher(v.code), onSuccess: () => { setConfirm(false); onChanged(); } });
+  const restore = useMutation({ mutationFn: () => enableVoucher(v.code), onSuccess: onChanged });
+  const canRevoke = v.status === 'UNUSED' || v.status === 'ACTIVE';
+  return (
+    <li className="rounded-2xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span dir="ltr" className="font-mono text-lg font-semibold tracking-wider">{v.code}</span>
+        <Badge tone={TONE[v.status]}>{ts(v.status)}</Badge>
+      </div>
+      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        {planCode} · {t('created_at')} {formatDateTime(v.createdAt, locale)}
+        {v.expiresAt && ` · ${t('expires')} ${formatDateTime(v.expiresAt, locale)}`}
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {canRevoke && (
+          <Button variant="danger" onClick={() => setConfirm(true)}>
+            {t('revoke')}
+          </Button>
+        )}
+        {v.status === 'DISABLED' && (
+          <Button variant="secondary" onClick={() => restore.mutate()} disabled={restore.isPending}>
+            {t('restore')}
+          </Button>
+        )}
+      </div>
+      <InlineError error={restore.error} />
+      {confirm && (
+        <Modal title={t('revokeTitle')} onClose={() => setConfirm(false)} closeLabel={tc('actions.close')}>
+          <div className="flex flex-col gap-4">
+            <p className="text-sm">{t('revokeBody', { code: v.code })}</p>
+            <InlineError error={revoke.error} />
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setConfirm(false)}>
+                {tc('actions.cancel')}
+              </Button>
+              <Button variant="danger" onClick={() => revoke.mutate()} disabled={revoke.isPending}>
+                {t('revoke')}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </li>
+  );
+}
+
+/** Reads every page of the current filter (200 at a time, up to 10,000 vouchers) into a spreadsheet file. */
+async function exportAll(filter: VoucherFilter, planCode: (id: string) => string, locale: string, statusLabel: (s: VoucherStatus) => string, header: string[]) {
+  const rows: string[][] = [header];
+  let cursor: string | undefined;
+  for (let i = 0; i < 50; i++) {
+    const page = await listVouchers(filter, cursor, 200);
+    for (const v of page.items) rows.push([v.code, planCode(v.planId), statusLabel(v.status), formatDateTime(v.createdAt, locale), formatDateTime(v.activatedAt, locale), formatDateTime(v.expiresAt, locale)]);
+    if (!page.nextCursor) break;
+    cursor = page.nextCursor;
+  }
+  downloadText(`vouchers-${khartoumDay()}.csv`, toCsv(rows));
+  return rows.length - 1;
+}
+
+function Vouchers() {
+  const t = useTranslations('Admin.vouchers');
+  const ts = useTranslations('Admin.voucherStatus');
+  const locale = useLocale();
+  const qc = useQueryClient();
+  const { tenantId } = useScope();
+  const plans = usePlans();
+  const [search, setSearch] = useState('');
+  const [debounced, setDebounced] = useState('');
+  const [status, setStatus] = useState<VoucherStatus | ''>('');
+  const [planId, setPlanId] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [exported, setExported] = useState<number | null>(null);
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(search), 300);
+    return () => clearTimeout(id);
+  }, [search]);
+
+  const filter: VoucherFilter = { tenantId, status: status || undefined, planId: planId || undefined, q: debounced || undefined };
+  const q = useInfiniteQuery({
+    queryKey: ['vouchers', filter],
+    queryFn: ({ pageParam }) => listVouchers(filter, pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (p) => p.nextCursor ?? undefined,
+  });
+  const planCode = (id: string) => plans.data?.find((p) => p.id === id)?.code ?? '—';
+  const items = q.data?.pages.flatMap((p) => p.items) ?? [];
+  const exp = useMutation({
+    mutationFn: () => exportAll(filter, planCode, locale, (s) => ts(s), [t('csv.code'), t('csv.plan'), t('csv.status'), t('csv.created'), t('csv.activated'), t('csv.expires')]),
+    onSuccess: setExported,
+  });
+
+  return (
+    <>
+      <PageHeader
+        title={t('title')}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => exp.mutate()} disabled={exp.isPending}>
+              {exp.isPending ? t('exporting') : t('export')}
+            </Button>
+            <Button onClick={() => setCreating(true)}>{t('generate')}</Button>
+          </>
+        }
+      />
+      {exported !== null && <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">{t('exported', { count: exported })}</p>}
+      <InlineError error={exp.error} />
+      <Card className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <TextField label={t('search')} hint={t('searchHint')} ltr value={search} onChange={(e) => setSearch(cleanCodeInput(e.target.value).slice(0, 20))} />
+        <SelectField label={t('status')} value={status} onChange={(e) => setStatus(e.target.value as VoucherStatus | '')}>
+          <option value="">{t('all')}</option>
+          {VOUCHER_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {ts(s)}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField label={t('plan')} value={planId} onChange={(e) => setPlanId(e.target.value)}>
+          <option value="">{t('all')}</option>
+          {plans.data?.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </SelectField>
+      </Card>
+      {q.isPending && <LoadingBlock />}
+      {q.error && <ErrorState error={q.error} onRetry={() => void q.refetch()} />}
+      {q.data && items.length === 0 && <EmptyState title={debounced || status || planId ? t('noMatches') : t('empty')} hint={debounced || status || planId ? undefined : t('emptyHint')} action={!debounced && !status && !planId ? <Button onClick={() => setCreating(true)}>{t('generate')}</Button> : undefined} />}
+      <ul className="flex flex-col gap-2">
+        {items.map((v) => (
+          <VoucherRow key={v.id} v={v} planCode={planCode(v.planId)} onChanged={() => void qc.invalidateQueries({ queryKey: ['vouchers'] })} />
+        ))}
+      </ul>
+      <LoadMore hasNext={!!q.hasNextPage} loading={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()} />
+      {creating && <BatchModal onClose={() => setCreating(false)} />}
+    </>
+  );
+}
+
+export function VouchersScreen() {
+  return (
+    <NeedsTenant>
+      <Vouchers />
+    </NeedsTenant>
+  );
+}

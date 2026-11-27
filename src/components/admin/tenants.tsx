@@ -1,0 +1,118 @@
+'use client';
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { createTenant, listTenants, updateTenant } from '@/lib/admin-api';
+import type { Tenant } from '@/lib/admin-types';
+import { formatDateTime } from '@/lib/khartoum';
+import { Modal } from '@/components/ui/modal';
+import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader } from '@/components/ui/states';
+import { Badge, Button, Card, TextField } from '@/components/ui/ui';
+import { useScope } from './auth';
+
+function CreateTenant({ onClose }: { onClose: () => void }) {
+  const t = useTranslations('Admin.tenants');
+  const tc = useTranslations('Admin');
+  const qc = useQueryClient();
+  const [slug, setSlug] = useState('');
+  const [name, setName] = useState('');
+  const [currency, setCurrency] = useState('SDG');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const slugOk = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(slug);
+  const valid = slugOk && name.trim() && /^[A-Za-z]{3}$/.test(currency) && /.+@.+\..+/.test(email) && password.length >= 12;
+  const make = useMutation({
+    mutationFn: () => createTenant({ slug, name: name.trim(), currency: currency.toUpperCase(), admin: { email: email.trim(), password } }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['tenants'] });
+      onClose();
+    },
+  });
+  return (
+    <Modal title={t('create')} onClose={onClose} closeLabel={tc('actions.close')}>
+      <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (valid) make.mutate(); }}>
+        <TextField label={t('name')} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
+        <TextField label={t('slug')} hint={t('slugHint')} ltr value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').slice(0, 40))} error={slug && !slugOk ? t('slugHint') : null} />
+        <TextField label={t('currency')} ltr value={currency} onChange={(e) => setCurrency(e.target.value.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase())} />
+        <TextField label={t('adminEmail')} type="email" ltr autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <TextField label={t('adminPassword')} hint={t('passwordHint')} type="password" ltr autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={password && password.length < 12 ? t('passwordHint') : null} />
+        <InlineError error={make.error} />
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>{tc('actions.cancel')}</Button>
+          <Button type="submit" disabled={!valid || make.isPending}>{t('create')}</Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+function Row({ tn }: { tn: Tenant }) {
+  const t = useTranslations('Admin.tenants');
+  const tc = useTranslations('Admin');
+  const locale = useLocale();
+  const qc = useQueryClient();
+  const { tenantId, setTenantId } = useScope();
+  const [confirm, setConfirm] = useState(false);
+  const next = tn.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
+  const flip = useMutation({
+    mutationFn: () => updateTenant(tn.id, { status: next }),
+    onSuccess: () => {
+      setConfirm(false);
+      void qc.invalidateQueries({ queryKey: ['tenants'] });
+    },
+  });
+  return (
+    <li>
+      <Card className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-semibold">{tn.name}</p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            <bdi dir="ltr" className="font-mono">{tn.slug}</bdi> · {tn.currency} · {formatDateTime(tn.createdAt, locale)}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone={tn.status === 'ACTIVE' ? 'good' : 'bad'}>{t(`status.${tn.status}`)}</Badge>
+          <Button variant={tenantId === tn.id ? 'primary' : 'secondary'} onClick={() => setTenantId(tn.id)} aria-pressed={tenantId === tn.id}>
+            {tenantId === tn.id ? t('working') : t('workIn')}
+          </Button>
+          <Button variant="secondary" onClick={() => setConfirm(true)}>{next === 'SUSPENDED' ? t('suspend') : t('activate')}</Button>
+        </div>
+      </Card>
+      {confirm && (
+        <Modal title={next === 'SUSPENDED' ? t('suspendTitle') : t('activateTitle')} onClose={() => setConfirm(false)} closeLabel={tc('actions.close')}>
+          <div className="flex flex-col gap-4">
+            <p className="text-sm">{next === 'SUSPENDED' ? t('suspendBody', { name: tn.name }) : t('activateBody', { name: tn.name })}</p>
+            <InlineError error={flip.error} />
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setConfirm(false)}>{tc('actions.cancel')}</Button>
+              <Button variant={next === 'SUSPENDED' ? 'danger' : 'primary'} onClick={() => flip.mutate()} disabled={flip.isPending}>
+                {next === 'SUSPENDED' ? t('suspend') : t('activate')}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </li>
+  );
+}
+
+export function TenantsScreen() {
+  const t = useTranslations('Admin.tenants');
+  const tg = useTranslations('Admin.shell');
+  const { user } = useScope();
+  const [creating, setCreating] = useState(false);
+  const q = useQuery({ queryKey: ['tenants'], queryFn: listTenants, enabled: user.role === 'SUPER_ADMIN' });
+  // Only the platform operator manages providers. The menu hides this page for others and the API refuses them anyway.
+  if (user.role !== 'SUPER_ADMIN') return <EmptyState title={tg('forbidden')} />;
+  return (
+    <>
+      <PageHeader title={t('title')} subtitle={t('subtitle')} actions={<Button onClick={() => setCreating(true)}>{t('create')}</Button>} />
+      {q.isPending && <LoadingBlock />}
+      {q.error && <ErrorState error={q.error} onRetry={() => void q.refetch()} />}
+      {q.data?.length === 0 && <EmptyState title={t('empty')} />}
+      <ul className="flex flex-col gap-2">{q.data?.map((x) => <Row key={x.id} tn={x} />)}</ul>
+      {creating && <CreateTenant onClose={() => setCreating(false)} />}
+    </>
+  );
+}
