@@ -89,7 +89,7 @@ export function PayView({ tenant, id }: { tenant: string; id: string }) {
   }
 }
 
-function OpenPayment({ payment, info, onSent, onExpired }: { payment: PaymentStatus; info: PortalInfo | undefined; onSent: () => void; onExpired: () => void }) {
+export function OpenPayment({ payment, info, onSent, onExpired }: { payment: PaymentStatus; info: PortalInfo | undefined; onSent: () => void; onExpired: () => void }) {
   const t = useTranslations('Portal');
   const locale = useLocale();
   const currency = info?.currency ?? 'SDG';

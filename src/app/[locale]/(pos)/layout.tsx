@@ -6,7 +6,7 @@ import { POS_NAV, Shell } from '@/components/admin/shell';
 export default function PosLayout({ children }: { children: ReactNode }) {
   return (
     <AppProviders>
-      <RequireRole roles={['RESELLER']}>
+      <RequireRole roles={['RESELLER', 'TENANT_ADMIN', 'SUPER_ADMIN']}>
         <Shell nav={POS_NAV} namespace="Pos.nav">
           {children}
         </Shell>

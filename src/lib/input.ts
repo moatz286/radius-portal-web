@@ -23,3 +23,9 @@ export function parseInteger(input: string): number {
 export function cleanCodeInput(input: string): string {
   return toWesternDigits(input).replace(/[^A-Za-z0-9]/g, '').toUpperCase();
 }
+
+/** Cash typed by a person: an amount of zero or more, at most two decimals ("0" is allowed, unlike parseAmount), or null. */
+export function parseMoney(input: string): string | null {
+  const s = cleanAmountInput(input);
+  return /^\d{1,12}(\.\d{1,2})?$/.test(s) ? s : null;
+}

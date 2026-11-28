@@ -116,6 +116,21 @@ describe('the menu', () => {
     expect(links()).toContain('/vouchers');
     expect(links()).not.toContain('/tenants');
   });
+  it('lets a provider admin reach the till and everyone\'s shifts, and the till has a way back to the office', () => {
+    stubApi();
+    renderScreen(<Shell nav={ADMIN_NAV} namespace="Admin.nav">x</Shell>, { user: ADMIN });
+    expect(links()).toEqual(expect.arrayContaining(['/pos/sell', '/shifts']));
+    document.body.innerHTML = '';
+    renderScreen(<Shell nav={POS_NAV} namespace="Pos.nav">x</Shell>, { user: ADMIN });
+    expect(links()).toEqual(expect.arrayContaining(['/pos/sell', '/pos/shift', '/pos/printers', '/dashboard']));
+    expect(links()).not.toContain('/pos/wallet'); // an admin has no wallet
+  });
+  it('gives a platform operator the till but no shifts of their own', () => {
+    stubApi(on('GET', /tenants$/, { body: [] }));
+    renderScreen(<Shell nav={POS_NAV} namespace="Pos.nav">x</Shell>, { user: SUPER });
+    expect(links()).toEqual(expect.arrayContaining(['/pos/sell', '/pos/printers']));
+    expect(links()).not.toContain('/pos/shift');
+  });
   it('shows providers to the platform operator', () => {
     stubApi(on('GET', /tenants$/, { body: [] }));
     renderScreen(<Shell nav={ADMIN_NAV} namespace="Admin.nav">x</Shell>, { user: SUPER });
@@ -124,7 +139,7 @@ describe('the menu', () => {
   it('gives a cashier only the point-of-sale pages, in Arabic', () => {
     stubApi();
     renderScreen(<Shell nav={POS_NAV} namespace="Pos.nav">x</Shell>, { user: RESELLER, locale: 'ar' });
-    expect(links().slice(0, 4)).toEqual(['/pos/sell', '/pos/history', '/pos/wallet', '/pos/printers']); // then the language switch
+    expect(links().slice(0, 4)).toEqual(['/pos/sell', '/pos/shift', '/pos/wallet', '/pos/printers']); // then the language switch
     expect(screen.getByText('ورديتي')).toBeTruthy();
   });
   it('signs out through this site and returns to sign-in', async () => {

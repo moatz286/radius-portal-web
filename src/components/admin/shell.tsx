@@ -21,6 +21,8 @@ export const ADMIN_NAV: NavItem[] = [
   { key: 'dashboard', href: '/dashboard', roles: ADMIN_ROLES },
   { key: 'payments', href: '/payments', roles: ADMIN_ROLES },
   { key: 'vouchers', href: '/vouchers', roles: ADMIN_ROLES },
+  { key: 'sell', href: '/pos/sell', roles: ADMIN_ROLES },
+  { key: 'shifts', href: '/shifts', roles: ADMIN_ROLES },
   { key: 'sessions', href: '/sessions', roles: ADMIN_ROLES },
   { key: 'plans', href: '/plans', roles: ADMIN_ROLES },
   { key: 'resellers', href: '/resellers', roles: ADMIN_ROLES },
@@ -31,11 +33,15 @@ export const ADMIN_NAV: NavItem[] = [
   { key: 'tenants', href: '/tenants', roles: ['SUPER_ADMIN'] },
 ];
 
+const SELLERS: Role[] = ['RESELLER', 'TENANT_ADMIN', 'SUPER_ADMIN'];
+
+/** The till. A reseller sells from a wallet; a provider admin sells directly. A platform operator has no till of their own. */
 export const POS_NAV: NavItem[] = [
-  { key: 'sell', href: '/pos/sell', roles: ['RESELLER'] },
-  { key: 'shift', href: '/pos/history', roles: ['RESELLER'] },
+  { key: 'sell', href: '/pos/sell', roles: SELLERS },
+  { key: 'shift', href: '/pos/shift', roles: ['RESELLER', 'TENANT_ADMIN'] },
   { key: 'wallet', href: '/pos/wallet', roles: ['RESELLER'] },
-  { key: 'printers', href: '/pos/printers', roles: ['RESELLER'] },
+  { key: 'printers', href: '/pos/printers', roles: SELLERS },
+  { key: 'backOffice', href: '/dashboard', roles: ['TENANT_ADMIN', 'SUPER_ADMIN'] },
 ];
 
 function TenantPicker() {
