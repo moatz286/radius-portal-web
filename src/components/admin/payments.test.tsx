@@ -92,7 +92,7 @@ describe('payment review', () => {
     renderScreen(<PaymentsScreen />);
     expect(await screen.findByText('AA:BB:CC:DD:EE:01')).toBeTruthy();
     expect(screen.getByText('Weekly', { exact: false })).toBeTruthy();
-    await waitFor(() => expect(screen.getAllByTestId('reviewed')[0].textContent).toBe('Reviewed by reviewer@shop.test, 27 Nov 2026, 13:00'));
+    await waitFor(() => expect(screen.getAllByTestId('reviewed')[0].textContent).toBe('Reviewed by \u2066reviewer@shop.test\u2069, 27 Nov 2026, 13:00'));
     expect(screen.getAllByTestId('reviewed')[1].textContent).toContain('Reviewed by Automatic');
     expect(screen.getByText('Not a plan purchase')).toBeTruthy();
   });

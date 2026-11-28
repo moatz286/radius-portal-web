@@ -170,7 +170,8 @@ function Queue() {
   const rangeOk = !from || !to || from <= to;
   const filter = { tenantId, from: from || undefined, to: to || undefined, trxId };
   const users = useQuery({ queryKey: ['users', tenantId], queryFn: () => listUsers(tenantId), staleTime: 5 * 60_000 });
-  const reviewer = (id: string | null) => (id === null ? null : id === 'system' ? t('automatic') : (users.data?.find((u) => u.id === id)?.email ?? id));
+  // An e-mail address keeps reading left to right inside an Arabic sentence.
+  const reviewer = (id: string | null) => (id === null ? null : id === 'system' ? t('automatic') : isolateLtr(users.data?.find((u) => u.id === id)?.email ?? id));
   const q = useInfiniteQuery({
     queryKey: ['receipts', tab, filter],
     queryFn: ({ pageParam }) => listReceipts(tab, filter, pageParam),

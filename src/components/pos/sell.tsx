@@ -187,7 +187,10 @@ function Sell() {
           {/* The stepper reads like a number line (minus left, plus right) in both languages. */}
           <div dir="ltr" className="flex items-end gap-2">
             <Button variant="secondary" aria-label={t('less')} onClick={() => { setQtyText(String(Math.max(1, (qtyOk ? qty : 1) - 1))); changed(); }}>−</Button>
-            <TextField label={t('quantity')} inputMode="numeric" ltr value={qtyText} onChange={(e) => { setQtyText(e.target.value); changed(); }} error={qtyText && !qtyOk ? t('quantityHint') : null} fieldClassName="flex-1" />
+            {/* Only the buttons' order is fixed left to right; the field's label keeps the page's direction. */}
+            <div dir={locale === 'ar' ? 'rtl' : 'ltr'} className="flex-1">
+              <TextField label={t('quantity')} inputMode="numeric" ltr value={qtyText} onChange={(e) => { setQtyText(e.target.value); changed(); }} error={qtyText && !qtyOk ? t('quantityHint') : null} />
+            </div>
             <Button variant="secondary" aria-label={t('more')} onClick={() => { setQtyText(String(Math.min(200, (qtyOk ? qty : 0) + 1))); changed(); }}>+</Button>
           </div>
           {q && (
