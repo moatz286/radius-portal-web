@@ -42,7 +42,7 @@ const send = <T>(method: string, path: string, body?: unknown, headers?: Record<
   api<T>(path, query, { method, headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
 
 // ---- session
-export const signIn = (email: string, password: string) => call<{ user: AuthUser }>('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) });
+export const signIn = (email: string, password: string) => call<{ user: AuthUser; expiresAt: string | null }>('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) });
 export const signOut = () => call<null>('/api/auth/logout', { method: 'POST' });
 export const getMe = () => call<AuthUser>('/api/auth/me');
 

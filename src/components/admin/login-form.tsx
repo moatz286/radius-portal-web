@@ -8,7 +8,7 @@ import { signIn } from '@/lib/admin-api';
 import { ApiError } from '@/lib/api-client';
 import { Button, TextField } from '@/components/ui/ui';
 import { InlineError } from '@/components/ui/states';
-import { homeFor, useMe } from './auth';
+import { homeFor, rememberExpiry, takeExpiredFlag, useMe } from './auth';
 
 export function LoginForm() {
   const t = useTranslations('Auth');
@@ -20,6 +20,8 @@ export function LoginForm() {
   const me = useMe();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  // Sent here because the session ended: say so, once.
+  const [expired] = useState(takeExpiredFlag);
 
   // Someone who is already signed in has nothing to do here.
   useEffect(() => {
@@ -28,7 +30,8 @@ export function LoginForm() {
 
   const login = useMutation({
     mutationFn: () => signIn(email.trim(), password),
-    onSuccess: ({ user }) => {
+    onSuccess: ({ user, expiresAt }) => {
+      rememberExpiry(expiresAt);
       qc.setQueryData(['me'], user);
       router.replace(homeFor(user.role));
     },
@@ -46,6 +49,11 @@ export function LoginForm() {
         <h1 className="text-2xl font-semibold">{t('title')}</h1>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{t('subtitle')}</p>
       </div>
+      {expired && (
+        <p role="status" data-testid="expired-notice" className="rounded-xl bg-amber-50 p-3 text-sm font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+          {t('expired')}
+        </p>
+      )}
       <TextField label={t('email')} type="email" ltr autoComplete="username" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       <TextField label={t('password')} type="password" ltr autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
       {wrong ? (

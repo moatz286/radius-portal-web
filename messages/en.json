@@ -100,7 +100,8 @@
     "signIn": "Sign in",
     "signingIn": "Signing in…",
     "wrong": "The email or password is wrong.",
-    "language": "العربية"
+    "language": "العربية",
+    "expired": "Your session has ended. Please sign in again."
   },
   "Admin": {
     "shell": {

@@ -17,12 +17,14 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ message: 'The service is not reachable' }, { status: 502 });
   }
-  const data = (await upstream.json().catch(() => null)) as { accessToken?: string; expiresIn?: unknown; user?: unknown; message?: unknown } | null;
+  const data = (await upstream.json().catch(() => null)) as { accessToken?: string; expiresIn?: unknown; expiresAt?: unknown; user?: unknown; message?: unknown } | null;
   if (!upstream.ok || !data?.accessToken) {
     return NextResponse.json({ message: data?.message ?? 'Sign-in failed' }, { status: upstream.ok ? 502 : upstream.status });
   }
   // The token goes into the cookie and is never sent to the page.
-  const res = NextResponse.json({ user: data.user });
+  // `expiresAt` is not a secret: the page uses it to send the user back to sign-in when the token runs out.
+  const expiresAt = typeof data.expiresAt === 'string' ? data.expiresAt : typeof data.expiresIn === 'number' ? new Date(Date.now() + data.expiresIn * 1000).toISOString() : null;
+  const res = NextResponse.json({ user: data.user, expiresAt });
   res.cookies.set(TOKEN_COOKIE, data.accessToken, cookieOptions(data.expiresIn));
   res.headers.set('cache-control', 'no-store');
   return res;

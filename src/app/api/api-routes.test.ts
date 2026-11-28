@@ -49,10 +49,33 @@ describe('sign-in', () => {
     const res = await login(app('/api/auth/login', { method: 'POST', body: '{}', headers: { origin: 'https://evil.test' } }));
     expect(res.status).toBe(403);
   });
-  it('clears the cookie on sign-out', async () => {
+  it('revokes the token on the API, then clears the cookie, on sign-out', async () => {
+    jar.set(TOKEN_COOKIE, 'tok');
     const res = await logout(app('/api/auth/logout', { method: 'POST' }));
     expect(res.status).toBe(204);
     expect(res.headers.get('set-cookie')).toMatch(/Max-Age=0/);
+    const [url, init] = upstream.mock.calls[0];
+    expect(url).toBe('https://api.test/auth/logout');
+    expect(init.method).toBe('POST');
+    expect((init.headers as Record<string, string>).authorization).toBe('Bearer tok');
+  });
+  it('still signs this browser out when the API cannot be reached', async () => {
+    jar.set(TOKEN_COOKIE, 'tok');
+    upstream.mockRejectedValueOnce(new Error('down'));
+    const res = await logout(app('/api/auth/logout', { method: 'POST' }));
+    expect(res.status).toBe(204);
+    expect(res.headers.get('set-cookie')).toMatch(/Max-Age=0/);
+  });
+  it('does not call the API when nobody is signed in', async () => {
+    expect((await logout(app('/api/auth/logout', { method: 'POST' }))).status).toBe(204);
+    expect(upstream).not.toHaveBeenCalled();
+  });
+  it('reports when the token expires, from expiresAt or expiresIn', async () => {
+    upstream.mockResolvedValueOnce(new Response(JSON.stringify({ accessToken: 't', tokenType: 'Bearer', expiresIn: 43200, expiresAt: '2026-11-28T06:00:00.000Z', user: { id: 'u' } }), { status: 200 }));
+    expect(await (await login(app('/api/auth/login', { method: 'POST', body: '{}' }))).json()).toEqual({ user: { id: 'u' }, expiresAt: '2026-11-28T06:00:00.000Z' });
+    upstream.mockResolvedValueOnce(new Response(JSON.stringify({ accessToken: 't', expiresIn: 60, user: { id: 'u' } }), { status: 200 }));
+    const body = await (await login(app('/api/auth/login', { method: 'POST', body: '{}' }))).json();
+    expect(Date.parse(body.expiresAt) - Date.now()).toBeGreaterThan(55_000);
   });
 });
 

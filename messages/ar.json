@@ -100,7 +100,8 @@
     "signIn": "دخول",
     "signingIn": "جارٍ الدخول…",
     "wrong": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
-    "language": "English"
+    "language": "English",
+    "expired": "انتهت جلستك. يرجى تسجيل الدخول من جديد."
   },
   "Admin": {
     "shell": {

@@ -16,15 +16,22 @@ vi.mock('@/i18n/navigation', async () => {
 });
 
 function wrap(ui: React.ReactElement, locale: 'en' | 'ar' = 'en') {
+  return wrapWithClient(ui, locale);
+}
+
+function wrapWithClient(ui: React.ReactElement, locale: 'en' | 'ar' = 'en') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  return { client, ...render(
     <QueryClientProvider client={client}>
       <NextIntlClientProvider locale={locale} messages={locale === 'en' ? en : ar} onError={(e) => { throw e; }}>{ui}</NextIntlClientProvider>
     </QueryClientProvider>,
-  );
+  ) };
 }
 
-beforeEach(() => push.mockClear());
+beforeEach(() => {
+  push.mockClear();
+  sessionStorage.clear();
+});
 
 describe('sign-in', () => {
   const signedOut = on('GET', /\/api\/auth\/me$/, { status: 401, body: { message: 'Unauthorized' } });
@@ -74,6 +81,56 @@ describe('sign-in', () => {
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'x' } });
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('The service is not available right now. Please try again in a moment.')).toBeTruthy();
+  });
+});
+
+describe('a session that ends', () => {
+  it('stores when the token runs out after sign-in', async () => {
+    stubApi(on('GET', /\/api\/auth\/me$/, { status: 401, body: {} }), on('POST', /\/api\/auth\/login$/, { body: { user: ADMIN, expiresAt: '2026-11-28T06:00:00.000Z' } }));
+    wrap(<LoginForm />);
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.co' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'x' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/dashboard'));
+    expect(sessionStorage.getItem('rb_expires')).toBe('2026-11-28T06:00:00.000Z');
+  });
+
+  it('sends the user to sign-in the moment the token runs out, without waiting for a click, and revokes it', async () => {
+    sessionStorage.setItem('rb_expires', new Date(Date.now() + 400).toISOString());
+    const { calls } = stubApi(on('GET', /\/api\/auth\/me$/, { body: ADMIN }), on('POST', /\/api\/auth\/logout$/, { status: 204 }));
+    wrap(<RequireRole roles={['TENANT_ADMIN']}><p>the page</p></RequireRole>);
+    expect(await screen.findByText('the page')).toBeTruthy();
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/login'), { timeout: 3000 });
+    expect(calls.some((c) => c.url.pathname === '/api/auth/logout')).toBe(true);
+    expect(sessionStorage.getItem('rb_expired')).toBe('1');
+  });
+
+  it('sends the user to sign-in when a request answers 401 after they were signed in, and says why', async () => {
+    let signedIn = true;
+    stubApi((url) => (url.pathname === '/api/auth/me' ? (signedIn ? { body: ADMIN } : { status: 401, body: { message: 'Unauthorized' } }) : undefined));
+    const { client } = wrapWithClient(<RequireRole roles={['TENANT_ADMIN']}><p>the page</p></RequireRole>);
+    await screen.findByText('the page');
+    signedIn = false;
+    await client.invalidateQueries({ queryKey: ['me'] });
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/login'));
+    expect(sessionStorage.getItem('rb_expired')).toBe('1');
+  });
+
+  it('tells the user on the sign-in page why they are there, once', async () => {
+    sessionStorage.setItem('rb_expired', '1');
+    stubApi(on('GET', /\/api\/auth\/me$/, { status: 401, body: {} }));
+    const first = wrap(<LoginForm />);
+    expect(screen.getByTestId('expired-notice').textContent).toBe('Your session has ended. Please sign in again.');
+    first.unmount();
+    wrap(<LoginForm />);
+    expect(screen.queryByTestId('expired-notice')).toBeNull();
+  });
+
+  it('does not say the session ended to someone who simply was never signed in', async () => {
+    stubApi(on('GET', /\/api\/auth\/me$/, { status: 401, body: {} }));
+    wrap(<RequireRole roles={['TENANT_ADMIN']}><p>the page</p></RequireRole>);
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/login'));
+    expect(sessionStorage.getItem('rb_expired')).toBeNull();
   });
 });
 

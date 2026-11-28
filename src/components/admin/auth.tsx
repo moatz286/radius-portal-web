@@ -2,8 +2,8 @@
 
 import { QueryCache, QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@/i18n/navigation';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { getMe } from '@/lib/admin-api';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { getMe, signOut } from '@/lib/admin-api';
 import { ApiError } from '@/lib/api-client';
 import type { AuthUser, Role } from '@/lib/admin-types';
 import { ErrorState, LoadingBlock } from '@/components/ui/states';
@@ -19,6 +19,34 @@ export interface Scope {
 
 export const ScopeContext = createContext<Scope | null>(null);
 const TENANT_KEY = 'rb_tenant';
+/** When the sign-in runs out (not a secret), so the page can send the user back to sign-in at that moment. */
+export const EXPIRES_KEY = 'rb_expires';
+/** Set when the user was sent to sign-in because the session ended, so the sign-in page can say so. */
+export const EXPIRED_FLAG = 'rb_expired';
+
+const store = {
+  get: (k: string) => {
+    try {
+      return sessionStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set: (k: string, v: string | null) => {
+    try {
+      if (v === null) sessionStorage.removeItem(k);
+      else sessionStorage.setItem(k, v);
+    } catch {
+      /* private mode: the notice is just not shown */
+    }
+  },
+};
+export const rememberExpiry = (expiresAt: string | null) => store.set(EXPIRES_KEY, expiresAt);
+export const takeExpiredFlag = () => {
+  const v = store.get(EXPIRED_FLAG);
+  if (v) store.set(EXPIRED_FLAG, null);
+  return !!v;
+};
 
 /** The page a role starts on. */
 export const homeFor = (role: Role) => (role === 'RESELLER' ? '/pos/sell' : '/dashboard');
@@ -71,13 +99,41 @@ export function RequireRole({ roles, children }: { roles: Role[]; children: Reac
     }
   }, []);
 
+  const qc = useQueryClient();
   const user = me.data;
+  const hadUser = useRef(false);
+  if (user) hadUser.current = true;
   const signedOut = me.error instanceof ApiError && me.error.status === 401;
   const wrongRole = !!user && !roles.includes(user.role);
   useEffect(() => {
-    if (signedOut) router.replace('/login');
-    else if (wrongRole && user) router.replace(homeFor(user.role));
+    if (signedOut) {
+      // Someone who was signed in and now is not: the session ran out (or was revoked), so say so.
+      if (hadUser.current) store.set(EXPIRED_FLAG, '1');
+      router.replace('/login');
+    } else if (wrongRole && user) router.replace(homeFor(user.role));
   }, [signedOut, wrongRole, user, router]);
+
+  // There is no refresh token: when the token runs out the user signs in again, at that moment, not at the next click.
+  const signedIn = !!user;
+  useEffect(() => {
+    if (!signedIn) return;
+    const at = Date.parse(store.get(EXPIRES_KEY) ?? '');
+    if (Number.isNaN(at)) return;
+    const end = () => {
+      store.set(EXPIRED_FLAG, '1');
+      store.set(EXPIRES_KEY, null);
+      void signOut().catch(() => undefined); // drops the cookie
+      qc.clear();
+      router.replace('/login');
+    };
+    const wait = at - Date.now();
+    if (wait <= 0) {
+      end();
+      return;
+    }
+    const id = setTimeout(end, Math.min(wait, 2_000_000_000));
+    return () => clearTimeout(id);
+  }, [signedIn, qc, router]);
 
   const value = useMemo<Scope | null>(
     () => (user ? { user, tenantId: user.role === 'SUPER_ADMIN' ? tenantId : undefined, setTenantId, ready: user.role !== 'SUPER_ADMIN' || !!tenantId } : null),
@@ -100,10 +156,7 @@ export function useResetSession() {
   const qc = useQueryClient();
   return () => {
     qc.clear();
-    try {
-      sessionStorage.removeItem(TENANT_KEY);
-    } catch {
-      /* ignore */
-    }
+    store.set(TENANT_KEY, null);
+    store.set(EXPIRES_KEY, null);
   };
 }
