@@ -1,4 +1,4 @@
-import { ApiError } from './api-client';
+import { ApiError, apiErrorFrom } from './api-client';
 import type {
   AuthUser, BatchLayout, CreatedBatch, LiveSession, NasDevice, Page, Plan, Receipt, Reseller, Sale, SalesReport, Summary,
   Tenant, TenantUser, Transaction, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
@@ -33,10 +33,7 @@ async function call<T>(url: string, init: RequestInit = {}): Promise<T> {
   } catch {
     /* not JSON */
   }
-  if (!res.ok) {
-    const m = (body as { message?: string | string[] } | null)?.message;
-    throw new ApiError(res.status, Array.isArray(m) ? m.join('; ') : (m ?? res.statusText));
-  }
+  if (!res.ok) throw apiErrorFrom(res.status, body, res.statusText);
   return body as T;
 }
 

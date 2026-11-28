@@ -35,11 +35,12 @@ describe('live sessions', () => {
     expect(calls.some((c) => c.url.pathname === '/api/v1/sessions/77/disconnect' && c.init?.method === 'POST')).toBe(true);
   });
   it('explains a refused disconnect', async () => {
-    stubApi(open([session]), on('POST', /disconnect$/, { status: 409, body: { message: 'A disconnect for this session is already queued' } }));
+    stubApi(open([session]), on('POST', /disconnect$/, { status: 409, body: { statusCode: 409, message: 'A disconnect for this session is already queued', code: 'SESSION_ALREADY_QUEUED' } }));
     renderScreen(<SessionsScreen />);
     fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Disconnect' }));
-    expect(await screen.findByText('A disconnect for this session is already queued')).toBeTruthy();
+    expect(await screen.findByText('A disconnect for this session is already waiting, or its router is not registered.')).toBeTruthy();
+    expect(screen.queryByText('A disconnect for this session is already queued')).toBeNull(); // the API's English text is never shown
   });
   it('has empty states and no disconnect for finished sessions', async () => {
     const { calls } = stubApi(on('GET', /sessions$/, (url) => ({ body: { items: url.searchParams.get('state') === 'closed' ? [{ ...session, stoppedAt: '2026-11-27T11:00:00Z' }] : [], nextCursor: null } })));
@@ -199,11 +200,11 @@ describe('ledger', () => {
     await waitFor(() => expect(calls.some((c) => c.url.pathname === '/api/v1/sales/tx1/refund')).toBe(true));
   });
   it('says when a refund is refused because vouchers were used', async () => {
-    stubApi(on('GET', /resellers$/, { body: [reseller] }), on('GET', /transactions$/, { body: { items: [sale], nextCursor: null } }), on('POST', /refund$/, { status: 409, body: { message: 'Some of these vouchers are already in use; they cannot be refunded' } }));
+    stubApi(on('GET', /resellers$/, { body: [reseller] }), on('GET', /transactions$/, { body: { items: [sale], nextCursor: null } }), on('POST', /refund$/, { status: 409, body: { statusCode: 409, message: 'Some of these vouchers are already in use; they cannot be refunded', code: 'REFUND_VOUCHERS_IN_USE' } }));
     renderScreen(<LedgerScreen />);
     fireEvent.click(await screen.findByRole('button', { name: 'Refund' }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Refund' }));
-    expect(await screen.findByText(/already in use/)).toBeTruthy();
+    expect(await screen.findByText('Some of these vouchers were already used, so the sale cannot be refunded.')).toBeTruthy();
   });
   it('has an empty state', async () => {
     stubApi(on('GET', /resellers$/, { body: [] }), on('GET', /transactions$/, { body: { items: [], nextCursor: null } }));

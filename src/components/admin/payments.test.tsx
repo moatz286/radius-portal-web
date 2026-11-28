@@ -60,12 +60,12 @@ describe('payment review', () => {
   });
 
   it('shows why an approval failed and keeps the dialog open', async () => {
-    stubApi(queue([receipt()]), on('POST', /approve$/, { status: 409, body: { message: 'This Trx. ID was already used' } }));
+    stubApi(queue([receipt()]), on('POST', /approve$/, { status: 409, body: { statusCode: 409, message: 'This Trx. ID was already used', code: 'PAYMENT_ALREADY_COMPLETE' } }));
     renderScreen(<PaymentsScreen />);
     fireEvent.click(await screen.findByRole('button', { name: 'Approve' }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Approve' }));
-    expect(await screen.findByText('This cannot be done in the current state.')).toBeTruthy();
-    expect(screen.getByText('This Trx. ID was already used')).toBeTruthy();
+    expect(await screen.findByText('This payment is already complete.')).toBeTruthy();
+    expect(screen.queryByText('This Trx. ID was already used')).toBeNull(); // the API's English text is not shown
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 

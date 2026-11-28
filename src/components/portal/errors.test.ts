@@ -17,10 +17,17 @@ describe('which message a failure gets', () => {
     expect(errorKey(e(410), 'upload')).toBe('errors.expired');
     expect(errorKey(e(404), 'load')).toBe('errors.notFound');
   });
-  it('tells apart the three kinds of 409 on an upload', () => {
-    expect(errorKey(e(409, 'A receipt is already waiting for review'), 'upload')).toBe('errors.awaiting');
-    expect(errorKey(e(409, 'Too many receipts were uploaded for this payment; contact the provider'), 'upload')).toBe('errors.tooManyReceipts');
-    expect(errorKey(e(409, 'This receipt or Trx. ID was already used for a payment'), 'upload')).toBe('errors.duplicate');
+  it('tells apart the kinds of 409 on an upload by their code, whatever the English text says', () => {
+    const c = (code: string, message = 'unrelated words') => new ApiError(409, message, code);
+    expect(errorKey(c('RECEIPT_ALREADY_PENDING'), 'upload')).toBe('errors.awaiting');
+    expect(errorKey(c('RECEIPT_TOO_MANY'), 'upload')).toBe('errors.tooManyReceipts');
+    expect(errorKey(c('RECEIPT_DUPLICATE_TRX'), 'upload')).toBe('errors.duplicate');
+    expect(errorKey(c('PAYMENT_ALREADY_COMPLETE'), 'upload')).toBe('errors.alreadyPaid');
+    expect(errorKey(c('PAYMENT_NOT_OPEN'), 'upload')).toBe('errors.notOpen');
+    expect(errorKey(new ApiError(410, 'x', 'PAYMENT_EXPIRED'), 'upload')).toBe('errors.expired');
+  });
+  it('does not read the English message any more', () => {
+    expect(errorKey(e(409, 'A receipt is already waiting for review'), 'upload')).toBe('errors.duplicate');
   });
   it('treats a 409 when starting a purchase as "not accepting payments"', () => {
     expect(errorKey(e(409, 'This provider is not accepting payments yet'), 'purchase')).toBe('errors.notAccepting');

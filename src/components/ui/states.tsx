@@ -2,7 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { adminErrorKey, errorDetail } from '@/components/admin/errors';
+import { errorDetail } from '@/components/admin/errors';
+import { useErrorText } from '@/components/admin/use-error-text';
 import { Button, Card } from './ui';
 
 /** Grey shapes while a list loads. The words are for screen readers only. */
@@ -30,10 +31,11 @@ export function EmptyState({ title, hint, action }: { title: string; hint?: stri
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const t = useTranslations('Admin');
+  const text = useErrorText();
   const detail = errorDetail(error);
   return (
     <Card role="alert" className="flex flex-col items-start gap-2 border-red-300 bg-red-50 dark:border-red-900 dark:bg-red-950">
-      <p className="font-semibold text-red-900 dark:text-red-100">{t(`errors.${adminErrorKey(error)}` as 'errors.generic')}</p>
+      <p className="font-semibold text-red-900 dark:text-red-100">{text(error)}</p>
       {detail && (
         <p dir="ltr" className="text-xs text-red-900/80 dark:text-red-100/80">
           {detail}
@@ -50,12 +52,12 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
 
 /** A mutation's failure shown inline, near the button that caused it. */
 export function InlineError({ error }: { error: unknown }) {
-  const t = useTranslations('Admin');
+  const text = useErrorText();
   if (!error) return null;
   const detail = errorDetail(error);
   return (
     <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">
-      {t(`errors.${adminErrorKey(error)}` as 'errors.generic')}
+      {text(error)}
       {detail && (
         <span dir="ltr" className="mt-0.5 block text-xs font-normal">
           {detail}

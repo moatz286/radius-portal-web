@@ -5,10 +5,22 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** The API's machine-readable reason (docs/frontend-api.md). Switch on this, never on `message`. */
+    readonly code: string | null = null,
+    /** The rest of the error body: some codes carry fields such as `available` or `retailTotal`. */
+    readonly extra: Record<string, unknown> = {},
   ) {
     super(message);
     this.name = 'ApiError';
   }
+}
+
+/** Reads an error answer: `{ statusCode, error, message, code?, ...extra }`. A validation error has no code. */
+export function apiErrorFrom(status: number, body: unknown, fallback: string): ApiError {
+  const b = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
+  const { statusCode: _s, error: _e, message, code, ...extra } = b;
+  const text = Array.isArray(message) ? message.join('; ') : typeof message === 'string' ? message : fallback;
+  return new ApiError(status, text, typeof code === 'string' ? code : null, extra);
 }
 
 /**
@@ -36,10 +48,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   } catch {
     /* not JSON */
   }
-  if (!res.ok) {
-    const m = (body as { message?: string | string[] } | null)?.message;
-    throw new ApiError(res.status, Array.isArray(m) ? m.join('; ') : (m ?? res.statusText));
-  }
+  if (!res.ok) throw apiErrorFrom(res.status, body, res.statusText);
   return body as T;
 }
 

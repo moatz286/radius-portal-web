@@ -66,14 +66,16 @@ describe('ReceiptForm', () => {
   });
 
   it.each([
-    [409, 'This receipt or Trx. ID was already used for a payment', 'This receipt or transaction number was already used for a payment.'],
-    [409, 'A receipt is already waiting for review', 'A receipt is already waiting to be checked.'],
-    [429, 'ThrottlerException: Too Many Requests', 'Too many attempts. Please wait a minute and try again.'],
-    [410, 'This payment has expired', 'This payment has expired. Please start again.'],
-    [413, 'The image is larger than 5 MB', 'The image is larger than 5 MB. Send a smaller screenshot.'],
-    [503, 'unavailable', 'The service is not available right now. Please try again in a moment.'],
-  ])('shows the right message when the server answers %i (%s)', async (status, message, shown) => {
-    stubApi(on('POST', /\/receipt$/, { status, body: { message } }));
+    [409, 'RECEIPT_DUPLICATE_TRX', 'This receipt or transaction number was already used for a payment.'],
+    [409, 'RECEIPT_ALREADY_PENDING', 'A receipt is already waiting to be checked.'],
+    [409, 'RECEIPT_TOO_MANY', 'Too many receipts were sent for this payment. Please contact the provider.'],
+    [409, 'PAYMENT_ALREADY_COMPLETE', 'This payment is already complete.'],
+    [429, undefined, 'Too many attempts. Please wait a minute and try again.'],
+    [410, 'PAYMENT_EXPIRED', 'This payment has expired. Please start again.'],
+    [413, undefined, 'The image is larger than 5 MB. Send a smaller screenshot.'],
+    [503, undefined, 'The service is not available right now. Please try again in a moment.'],
+  ])('shows the right message when the server answers %i %s (by code, whatever the English text says)', async (status, code, shown) => {
+    stubApi(on('POST', /\/receipt$/, { status, body: { statusCode: status, message: 'Unrelated English text', ...(code ? { code } : {}) } }));
     const { onSent, trx, pick, submit } = setup();
     fireEvent.change(trx, { target: { value: '20540662887' } });
     pick(file());

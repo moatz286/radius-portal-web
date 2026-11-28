@@ -83,7 +83,9 @@
       "tooManyReceipts": "Too many receipts were sent for this payment. Please contact the provider.",
       "expired": "This payment has expired. Please start again.",
       "notAccepting": "This provider is not taking online payments yet.",
-      "notFound": "We could not find that."
+      "notFound": "We could not find that.",
+      "alreadyPaid": "This payment is already complete.",
+      "notOpen": "The payment changed while the receipt was being sent. Please check its status."
     },
     "notFound": {
       "title": "Page not found",
@@ -151,7 +153,24 @@
       "conflict": "This cannot be done in the current state.",
       "invalid": "Some of the details are not valid.",
       "tooMany": "Too many attempts. Please wait a minute and try again.",
-      "insufficient": "The wallet balance is not enough for this sale."
+      "insufficient": "The wallet balance is not enough for this sale.",
+      "code": {
+        "WALLET_INSUFFICIENT": "The wallet balance is not enough for this sale. You can spend up to {available}.",
+        "IDEMPOTENCY_KEY_REUSED": "This request was already used for a different action. Please try again.",
+        "TENDER_TOO_LOW": "The cash received ({received}) is less than the price ({retailTotal}).",
+        "SALE_ALREADY_REFUNDED": "This sale was already refunded.",
+        "REFUND_VOUCHERS_IN_USE": "Some of these vouchers were already used, so the sale cannot be refunded.",
+        "RECEIPT_ALREADY_PENDING": "A receipt is already waiting to be checked for this payment.",
+        "RECEIPT_TOO_MANY": "Too many receipts were sent for this payment. Please contact the provider.",
+        "RECEIPT_DUPLICATE_TRX": "This receipt or transaction number was already used for another payment.",
+        "PAYMENT_ALREADY_COMPLETE": "This payment is already complete.",
+        "PAYMENT_NOT_OPEN": "The payment changed while the receipt was being sent. Please check its status.",
+        "PAYMENT_EXPIRED": "This payment has expired. Please start again.",
+        "SESSION_ALREADY_QUEUED": "A disconnect for this session is already waiting, or its router is not registered.",
+        "SHIFT_ALREADY_OPEN": "You already have an open shift.",
+        "SHIFT_CLOSED": "This shift is already closed.",
+        "NO_OPEN_SHIFT": "There is no open shift."
+      }
     },
     "units": {
       "gb": "{value} GB",
