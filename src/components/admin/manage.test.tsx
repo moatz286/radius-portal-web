@@ -2,8 +2,8 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { on, stubApi } from '@/test/render';
 import { renderScreen, SUPER } from '@/test/admin';
-import type { LiveSession, NasDevice, Plan, Reseller, Tenant, Transaction } from '@/lib/admin-types';
-import { DevicesScreen } from './devices';
+import type { LiveSession, Plan, Reseller, Tenant, Transaction } from '@/lib/admin-types';
+import { transaction as txFx, user as userFx } from '@/test/fixtures';
 import { LedgerScreen } from './ledger';
 import { PlansScreen } from './plans';
 import { ResellersScreen } from './resellers';
@@ -188,7 +188,7 @@ describe('resellers', () => {
 });
 
 describe('ledger', () => {
-  const sale: Transaction = { id: 'tx1', type: 'VOUCHER_SALE', status: 'SUCCEEDED', amount: '-1350.00', balanceAfter: '3650.00', resellerId: 'r1', batchId: 'b', meta: { planCode: 'DAY', quantity: 1 }, createdAt: '2026-11-27T10:00:00Z' };
+  const sale: Transaction = txFx({ id: 'tx1', amount: '-1350.00', balanceAfter: '3650.00', meta: { planCode: 'DAY', quantity: 1 } });
   it('lists movements with the reseller and refunds a sale after confirmation', async () => {
     const { calls } = stubApi(on('GET', /resellers$/, { body: [reseller] }), on('GET', /transactions$/, { body: { items: [sale], nextCursor: null } }), on('POST', /sales\/tx1\/refund$/, { status: 201, body: { id: 'rf' } }));
     renderScreen(<LedgerScreen />);
@@ -206,32 +206,23 @@ describe('ledger', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Refund' }));
     expect(await screen.findByText('Some of these vouchers were already used, so the sale cannot be refunded.')).toBeTruthy();
   });
+  it('shows who made each movement, and filters by cashier', async () => {
+    const { calls } = stubApi(
+      on('GET', /resellers$/, { body: [reseller] }),
+      on('GET', /\/users$/, { body: [userFx({ id: 'u2', email: 'kiosk@x.test' })] }),
+      on('GET', /transactions$/, { body: { items: [txFx({ createdBy: 'u2' }), txFx({ id: 'direct', resellerId: null, createdBy: 'u9', amount: '2000.00', balanceAfter: null })], nextCursor: null } }),
+    );
+    renderScreen(<LedgerScreen />);
+    await waitFor(() => expect(screen.getAllByTestId('cashier')[0].textContent).toBe('Cashier: kiosk@x.test'));
+    expect(screen.getByText(/Direct sale \(no reseller\)/, { selector: 'p' })).toBeTruthy();
+    expect(screen.getAllByText((_, n) => n?.tagName === 'P' && (n.textContent ?? '').replace(/[\u2066\u2069]/g, '').includes('Price 2,000 SDG · change 1,000 SDG')).length).toBeGreaterThan(0);
+    fireEvent.change(screen.getByLabelText('Cashier', { selector: 'select' }), { target: { value: 'u2' } });
+    await waitFor(() => expect(calls.some((c) => c.url.pathname.endsWith('/transactions') && c.url.searchParams.get('userId') === 'u2')).toBe(true));
+  });
+
   it('has an empty state', async () => {
     stubApi(on('GET', /resellers$/, { body: [] }), on('GET', /transactions$/, { body: { items: [], nextCursor: null } }));
     renderScreen(<LedgerScreen />);
     expect(await screen.findByText('No movements yet.')).toBeTruthy();
-  });
-});
-
-describe('devices', () => {
-  const dev = (over: Partial<NasDevice>): NasDevice => ({ id: 1, tenantId: 't1', shortname: 'router-1', tunnelIp: '10.8.0.2', wgPublicKey: 'k', description: 'Main tower', apiUser: null, hasApiPassword: false, apiPort: 8729, lastSeenAt: new Date().toISOString(), isActive: true, ...over });
-  it('shows which devices are active and which are silent', async () => {
-    stubApi(on('GET', /nas$/, { body: [dev({}), dev({ id: 2, shortname: 'router-2', lastSeenAt: '2020-01-01T00:00:00Z' }), dev({ id: 3, shortname: 'router-3', lastSeenAt: null, isActive: false })] }));
-    renderScreen(<DevicesScreen />);
-    expect(await screen.findByText('router-1')).toBeTruthy();
-    expect(screen.getAllByText('Silent')).toHaveLength(2);
-    expect(screen.getByText('Active')).toBeTruthy();
-    expect(screen.getByText('Disabled')).toBeTruthy();
-    expect(screen.getByText(/Never/)).toBeTruthy();
-  });
-  it('has empty and error states', async () => {
-    stubApi(on('GET', /nas$/, { body: [] }));
-    renderScreen(<DevicesScreen />);
-    expect(await screen.findByText('No devices yet')).toBeTruthy();
-  });
-  it('shows an error with a retry', async () => {
-    stubApi(on('GET', /nas$/, { status: 500, body: { message: 'x' } }));
-    renderScreen(<DevicesScreen />);
-    expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 });

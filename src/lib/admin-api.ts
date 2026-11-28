@@ -1,7 +1,7 @@
 import { ApiError, apiErrorFrom } from './api-client';
 import type {
-  AuthUser, BatchLayout, CreatedBatch, LiveSession, NasDevice, Page, Plan, Receipt, Reseller, Sale, SalesReport, Summary,
-  Tenant, TenantUser, Transaction, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
+  AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
+  Sale, SalesReport, Shift, Summary, Tenant, TenantUser, TopUp, Transaction, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
 } from './admin-types';
 
 /**
@@ -60,13 +60,40 @@ export const updatePlan = (id: string, input: Partial<Omit<Plan, 'id' | 'tenantI
 // ---- vouchers
 export interface VoucherFilter { tenantId?: string; status?: VoucherStatus; planId?: string; batchId?: string; resellerId?: string; q?: string }
 export const listVouchers = (f: VoucherFilter, cursor?: string, limit = 50) => api<Page<Voucher>>('vouchers', { ...f, cursor, limit });
+/**
+ * The server builds the spreadsheet (UTF-8 with a byte order mark, Khartoum dates, 10 requests a minute per user). A plain link
+ * cannot send the sign-in, so it is fetched and saved from here.
+ */
+export async function exportVouchers(f: VoucherFilter): Promise<{ blob: Blob; filename: string }> {
+  let res: Response;
+  try {
+    res = await fetch(withQuery('/api/v1/vouchers/export', f as Query), { credentials: 'same-origin', cache: 'no-store', headers: CSRF, signal: AbortSignal.timeout(120_000) });
+  } catch (e) {
+    throw new ApiError(0, e instanceof Error ? e.message : 'Network error');
+  }
+  if (!res.ok) {
+    let body: unknown = null;
+    try {
+      body = JSON.parse(await res.text());
+    } catch {
+      /* not JSON */
+    }
+    throw apiErrorFrom(res.status, body, res.statusText);
+  }
+  const named = /filename="?([^";]+)"?/i.exec(res.headers.get('content-disposition') ?? '')?.[1];
+  return { blob: await res.blob(), filename: named ?? 'vouchers.csv' };
+}
 export const getVoucher = (code: string) => api<VoucherDetail>(`vouchers/${encodeURIComponent(code)}`);
 export const disableVoucher = (code: string) => send<Voucher>('POST', `vouchers/${encodeURIComponent(code)}/disable`);
 export const enableVoucher = (code: string) => send<Voucher>('POST', `vouchers/${encodeURIComponent(code)}/enable`);
 export const createBatch = (input: { tenantId?: string; planId: string; quantity: number; resellerId?: string; layout: BatchLayout; length?: number; prefix?: string }) => send<CreatedBatch>('POST', 'voucher-batches', input);
 
 // ---- payment review
-export const listReceipts = (decision: Receipt['decision'], tenantId?: string, cursor?: string) => api<Page<Receipt>>('payments/receipts', { decision, tenantId, cursor, limit: 20 });
+export type ReceiptDecision = Receipt['decision'] | 'ALL';
+/** `from` and `to` are Khartoum days (by upload time); `trxId` is exactly 11 Western digits. Waiting receipts come oldest first, the rest newest first. */
+export interface ReceiptFilter { tenantId?: string; from?: string; to?: string; trxId?: string }
+export const listReceipts = (decision: ReceiptDecision, f: ReceiptFilter = {}, cursor?: string) =>
+  api<Page<Receipt>>('payments/receipts', { decision, ...f, cursor, limit: 20 });
 export const approveReceipt = (id: string) => send<unknown>('POST', `payments/receipts/${id}/approve`);
 export const rejectReceipt = (id: string, reason: string) => send<unknown>('POST', `payments/receipts/${id}/reject`, { reason });
 /** The receipt picture, as a blob URL: the endpoint needs the cookie, so an <img src> to the API itself would not work. */
@@ -82,16 +109,42 @@ export const updatePaymentSettings = (input: import('./admin-types').PaymentSett
 export const listSessions = (f: { tenantId?: string; state: 'open' | 'closed'; username?: string }, cursor?: string) => api<Page<LiveSession>>('sessions', { ...f, cursor, limit: 50 });
 export const disconnectSession = (id: string) => send<{ commandId: string; status: string }>('POST', `sessions/${id}/disconnect`);
 export const listNas = (tenantId?: string) => api<NasDevice[]>('nas', { tenantId });
+export interface DeviceInput { shortname: string; tunnelIp: string; wgPublicKey: string; description?: string; apiUser?: string; apiPassword?: string; apiPort?: number; tenantId?: string }
+export const createNas = (input: DeviceInput) => send<CreatedDevice>('POST', 'nas', input);
+export type DeviceChanges = Partial<{ shortname: string; description: string | null; apiUser: string | null; apiPassword: string | null; apiPort: number; wgPublicKey: string; isActive: boolean }>;
+/** Any of the fields, at least one. The tunnel address cannot be changed. */
+export const updateNas = (id: number, changes: DeviceChanges) => send<NasDevice>('PATCH', `nas/${id}`, changes);
+export const rotateNasSecret = (id: number) => send<RotatedSecret>('POST', `nas/${id}/rotate-secret`);
+export const getProvision = (id: number) => api<Provision>(`nas/${id}/provision`);
 
 // ---- resellers, wallet, ledger
 export const listResellers = (tenantId?: string) => api<Reseller[]>('resellers', { tenantId });
 export const createReseller = (input: { tenantId?: string; name: string; phone?: string; creditLimit: string; discountPct: string; user: { email: string; password: string } }) => send<Reseller>('POST', 'resellers', input);
 export const updateReseller = (id: string, input: Partial<Pick<Reseller, 'name' | 'phone' | 'creditLimit' | 'discountPct' | 'isActive'>>) => send<Reseller>('PATCH', `resellers/${id}`, input);
 export const adjustWallet = (resellerId: string, input: { amount: string; reason: string }, key: string) => send<Transaction>('POST', `resellers/${resellerId}/adjustments`, input, { 'idempotency-key': key });
-export const listTransactions = (f: { tenantId?: string; resellerId?: string; type?: Transaction['type'] }, cursor?: string, limit = 50) => api<Page<Transaction>>('transactions', { ...f, cursor, limit });
+export const listTransactions = (f: { tenantId?: string; resellerId?: string; userId?: string; type?: Transaction['type'] }, cursor?: string, limit = 50) => api<Page<Transaction>>('transactions', { ...f, cursor, limit });
 export const getWallet = () => api<Wallet>('wallet');
-export const sell = (input: { planId: string; quantity: number; layout: BatchLayout }, key: string) => send<Sale>('POST', 'pos/sales', input, { 'idempotency-key': key });
+export interface SaleInput { planId: string; quantity: number; layout: BatchLayout; tender?: { method: 'CASH'; received: string } }
+export const sell = (input: SaleInput, key: string) => send<Sale>('POST', 'pos/sales', input, { 'idempotency-key': key });
 export const refundSale = (id: string) => send<Transaction>('POST', `sales/${id}/refund`);
+
+// ---- shifts (a cashier's till: one open at a time)
+export const openShift = (input: { openingFloat?: string; notes?: string }) => send<Shift>('POST', 'pos/shifts/open', input);
+export const closeShift = (id: string, input: { countedCash: string; notes?: string }) => send<Shift>('POST', `pos/shifts/${id}/close`, input);
+/** The user's open shift, or null (the API answers 404 NO_OPEN_SHIFT when there is none). */
+export async function currentShift(): Promise<Shift | null> {
+  try {
+    return await api<Shift>('pos/shifts/current');
+  } catch (e) {
+    if (e instanceof ApiError && e.code === 'NO_OPEN_SHIFT') return null;
+    throw e;
+  }
+}
+export interface ShiftFilter { tenantId?: string; status?: 'OPEN' | 'CLOSED'; userId?: string; from?: string; to?: string }
+export const listShifts = (f: ShiftFilter, cursor?: string) => api<Page<Shift>>('pos/shifts', { ...f, cursor, limit: 20 });
+
+// ---- reseller top-up: pay by Bankak, send the receipt, wait for approval (the receipt upload and status poll are public, see api-client)
+export const startTopUp = (amount: string) => send<TopUp>('POST', 'wallet/topups', { amount });
 
 // ---- users
 export const listUsers = (tenantId?: string) => api<TenantUser[]>('users', { tenantId });

@@ -3,9 +3,9 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { createBatch, disableVoucher, enableVoucher, listPlans, listResellers, listVouchers, type VoucherFilter } from '@/lib/admin-api';
+import { createBatch, disableVoucher, enableVoucher, exportVouchers, listPlans, listResellers, listVouchers, type VoucherFilter } from '@/lib/admin-api';
 import { VOUCHER_STATUSES, type BatchLayout, type CreatedBatch, type Plan, type Voucher, type VoucherStatus } from '@/lib/admin-types';
-import { downloadText, toCsv } from '@/lib/csv';
+import { downloadBlob, downloadText, toCsv } from '@/lib/csv';
 import { formatDateTime, khartoumDay } from '@/lib/khartoum';
 import { cleanCodeInput, parseInteger } from '@/lib/input';
 import { loadPrintPrefs } from '@/lib/printing/rawbt';
@@ -125,7 +125,7 @@ function BatchModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-function VoucherRow({ v, planCode, onChanged }: { v: Voucher; planCode: string; onChanged: () => void }) {
+function VoucherRow({ v, onChanged }: { v: Voucher; onChanged: () => void }) {
   const t = useTranslations('Admin.vouchers');
   const tc = useTranslations('Admin');
   const ts = useTranslations('Admin.voucherStatus');
@@ -141,9 +141,14 @@ function VoucherRow({ v, planCode, onChanged }: { v: Voucher; planCode: string; 
         <Badge tone={TONE[v.status]}>{ts(v.status)}</Badge>
       </div>
       <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-        {planCode} · {t('created_at')} {formatDateTime(v.createdAt, locale)}
+        <bdi dir="ltr">{v.planCode}</bdi> {v.planName} · {t('created_at')} {formatDateTime(v.createdAt, locale)}
         {v.expiresAt && ` · ${t('expires')} ${formatDateTime(v.expiresAt, locale)}`}
       </p>
+      {v.resellerName && (
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          {t('rowReseller')}: {v.resellerName}
+        </p>
+      )}
       <div className="mt-2 flex flex-wrap gap-2">
         {canRevoke && (
           <Button variant="danger" onClick={() => setConfirm(true)}>
@@ -177,24 +182,9 @@ function VoucherRow({ v, planCode, onChanged }: { v: Voucher; planCode: string; 
   );
 }
 
-/** Reads every page of the current filter (200 at a time, up to 10,000 vouchers) into a spreadsheet file. */
-async function exportAll(filter: VoucherFilter, planCode: (id: string) => string, locale: string, statusLabel: (s: VoucherStatus) => string, header: string[]) {
-  const rows: string[][] = [header];
-  let cursor: string | undefined;
-  for (let i = 0; i < 50; i++) {
-    const page = await listVouchers(filter, cursor, 200);
-    for (const v of page.items) rows.push([v.code, planCode(v.planId), statusLabel(v.status), formatDateTime(v.createdAt, locale), formatDateTime(v.activatedAt, locale), formatDateTime(v.expiresAt, locale)]);
-    if (!page.nextCursor) break;
-    cursor = page.nextCursor;
-  }
-  downloadText(`vouchers-${khartoumDay()}.csv`, toCsv(rows));
-  return rows.length - 1;
-}
-
 function Vouchers() {
   const t = useTranslations('Admin.vouchers');
   const ts = useTranslations('Admin.voucherStatus');
-  const locale = useLocale();
   const qc = useQueryClient();
   const { tenantId } = useScope();
   const plans = usePlans();
@@ -203,7 +193,7 @@ function Vouchers() {
   const [status, setStatus] = useState<VoucherStatus | ''>('');
   const [planId, setPlanId] = useState('');
   const [creating, setCreating] = useState(false);
-  const [exported, setExported] = useState<number | null>(null);
+  const [exported, setExported] = useState<string | null>(null);
   useEffect(() => {
     const id = setTimeout(() => setDebounced(search), 300);
     return () => clearTimeout(id);
@@ -216,11 +206,14 @@ function Vouchers() {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (p) => p.nextCursor ?? undefined,
   });
-  const planCode = (id: string) => plans.data?.find((p) => p.id === id)?.code ?? '—';
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
+  // The server builds the file (UTF-8 with a byte order mark, Khartoum dates). It allows 10 exports a minute per user.
   const exp = useMutation({
-    mutationFn: () => exportAll(filter, planCode, locale, (s) => ts(s), [t('csv.code'), t('csv.plan'), t('csv.status'), t('csv.created'), t('csv.activated'), t('csv.expires')]),
-    onSuccess: setExported,
+    mutationFn: () => exportVouchers(filter),
+    onSuccess: ({ blob, filename }) => {
+      downloadBlob(filename, blob);
+      setExported(filename);
+    },
   });
 
   return (
@@ -236,7 +229,7 @@ function Vouchers() {
           </>
         }
       />
-      {exported !== null && <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">{t('exported', { count: exported })}</p>}
+      {exported !== null && <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">{t('exported', { file: exported })}</p>}
       <InlineError error={exp.error} />
       <Card className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <TextField label={t('search')} hint={t('searchHint')} ltr value={search} onChange={(e) => setSearch(cleanCodeInput(e.target.value).slice(0, 20))} />
@@ -262,7 +255,7 @@ function Vouchers() {
       {q.data && items.length === 0 && <EmptyState title={debounced || status || planId ? t('noMatches') : t('empty')} hint={debounced || status || planId ? undefined : t('emptyHint')} action={!debounced && !status && !planId ? <Button onClick={() => setCreating(true)}>{t('generate')}</Button> : undefined} />}
       <ul className="flex flex-col gap-2">
         {items.map((v) => (
-          <VoucherRow key={v.id} v={v} planCode={planCode(v.planId)} onChanged={() => void qc.invalidateQueries({ queryKey: ['vouchers'] })} />
+          <VoucherRow key={v.id} v={v} onChanged={() => void qc.invalidateQueries({ queryKey: ['vouchers'] })} />
         ))}
       </ul>
       <LoadMore hasNext={!!q.hasNextPage} loading={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()} />

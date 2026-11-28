@@ -2,15 +2,16 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { on, stubApi } from '@/test/render';
 import { renderScreen } from '@/test/admin';
-import type { Plan, Voucher } from '@/lib/admin-types';
+import type { VoucherStatus } from '@/lib/admin-types';
+import { plan as planFx, voucher as voucherFx } from '@/test/fixtures';
 import * as csv from '@/lib/csv';
 import { VouchersScreen } from './vouchers';
 
-const plan: Plan = { id: 'p1', tenantId: 't1', code: 'DAY', name: 'Daily', price: '1500.00', validitySeconds: 86_400, uptimeSeconds: null, dataMiB: null, downKbps: 2048, upKbps: 512, simultaneousUse: 1, macBind: false, idleTimeout: null, interimInterval: 300, isActive: true };
-const v = (code: string, status: Voucher['status'] = 'UNUSED'): Voucher => ({ id: code, code, planId: 'p1', batchId: 'b1', resellerId: null, status, soldAt: null, activatedAt: null, expiresAt: null, createdAt: '2026-11-27T10:00:00Z' });
+const plan = planFx({ id: 'p1', code: 'DAY', name: 'Daily', price: '1500.00' });
+const v = (code: string, status: VoucherStatus = 'UNUSED') => voucherFx({ id: code, code, status, planCode: 'DAY', planName: 'Daily', batchId: 'b1', resellerId: null, resellerName: null });
 const plansRoute = on('GET', /\/api\/v1\/plans$/, { body: [plan] });
 const resellersRoute = on('GET', /\/api\/v1\/resellers$/, { body: [{ id: 'r1', name: 'Corner Shop', isActive: true }] });
-const list = (items: Voucher[], nextCursor: string | null = null) => on('GET', /\/api\/v1\/vouchers$/, { body: { items, nextCursor } });
+const list = (items: ReturnType<typeof v>[], nextCursor: string | null = null) => on('GET', /\/api\/v1\/vouchers$/, { body: { items, nextCursor } });
 
 beforeEach(() => {
   vi.restoreAllMocks();
@@ -108,18 +109,40 @@ describe('vouchers', () => {
     expect(calls.some((c) => c.init?.method === 'POST')).toBe(false);
   });
 
-  it('exports every page of the current filter as CSV with Khartoum times', async () => {
-    const download = vi.spyOn(csv, 'downloadText').mockImplementation(() => undefined);
-    stubApi(plansRoute, (url) => (url.pathname.endsWith('/vouchers') ? { body: url.searchParams.get('cursor') ? { items: [v('SECOND01')], nextCursor: null } : { items: [v('FIRST001')], nextCursor: 'FIRST001' } } : undefined));
+  it('downloads the export the server builds, with the current filters, under the name the server gives it', async () => {
+    const download = vi.spyOn(csv, 'downloadBlob').mockImplementation(() => undefined);
+    const body = '\uFEFFCode,Status,Plan code,Plan,Reseller,Batch,Sold at,Activated at,Expires at,Created at\r\nABCD2345,UNUSED,WEEK,Weekly,Kiosk One,b1,,,,2026-11-27 12:00:00\r\n';
+    const { calls } = stubApi(plansRoute, list([v('AB12CD34')]), on('GET', /\/vouchers\/export$/, { raw: body, headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="vouchers-2026-11-27.csv"' } }));
     renderScreen(<VouchersScreen />);
-    await screen.findByText('FIRST001');
+    await screen.findByText('AB12CD34');
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'ACTIVE' } });
+    await waitFor(() => expect(calls.some((c) => c.url.pathname === '/api/v1/vouchers' && c.url.searchParams.get('status') === 'ACTIVE')).toBe(true));
     fireEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
-    expect(await screen.findByText('2 vouchers exported.')).toBeTruthy();
-    const [name, text] = download.mock.calls[0];
-    expect(name).toMatch(/^vouchers-\d{4}-\d{2}-\d{2}\.csv$/);
-    expect(text).toContain('FIRST001,DAY,Unused');
-    expect(text).toContain('SECOND01,DAY,Unused');
-    expect(text).toContain('12:00'); // 10:00 UTC is 12:00 in Khartoum
+    expect(await screen.findByText('Saved vouchers-2026-11-27.csv.')).toBeTruthy();
+    const exp = calls.find((c) => c.url.pathname === '/api/v1/vouchers/export')!;
+    expect(exp.url.searchParams.get('status')).toBe('ACTIVE');
+    expect(exp.url.searchParams.get('cursor')).toBeNull(); // the export is not paged
+    const [name, blob] = download.mock.calls[0];
+    expect(name).toBe('vouchers-2026-11-27.csv');
+    expect(await (blob as Blob).text()).toContain('Kiosk One');
+  });
+
+  it('says so when the export is asked for more than 10 times a minute', async () => {
+    vi.spyOn(csv, 'downloadBlob').mockImplementation(() => undefined);
+    stubApi(plansRoute, list([v('AB12CD34')]), on('GET', /\/vouchers\/export$/, { status: 429, body: { statusCode: 429, message: 'ThrottlerException: Too Many Requests' } }));
+    renderScreen(<VouchersScreen />);
+    await screen.findByText('AB12CD34');
+    fireEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
+    expect(await screen.findByText('Too many attempts. Please wait a minute and try again.')).toBeTruthy();
+  });
+
+  it('shows the plan name and the reseller on each voucher without a second lookup', async () => {
+    const { calls } = stubApi(on('GET', /\/vouchers$/, { body: { items: [voucherFx({ code: 'ZZ99YY88' }), voucherFx({ id: 'v2', code: 'QQ11WW22', resellerName: null })], nextCursor: null } }), on('GET', /\/plans$/, { body: [] }));
+    renderScreen(<VouchersScreen />);
+    expect(await screen.findByText('ZZ99YY88')).toBeTruthy();
+    expect(screen.getAllByText(/Weekly/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Reseller: Kiosk One')).toHaveLength(1);
+    expect(calls.filter((c) => c.url.pathname.endsWith('/vouchers')).length).toBe(1);
   });
 
   it('shows an error state with retry when the list fails', async () => {

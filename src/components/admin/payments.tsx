@@ -3,19 +3,20 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { approveReceipt, fetchReceiptImage, listReceipts, rejectReceipt } from '@/lib/admin-api';
+import { approveReceipt, fetchReceiptImage, listReceipts, listUsers, rejectReceipt, type ReceiptDecision } from '@/lib/admin-api';
 import type { Check, Receipt } from '@/lib/admin-types';
 import { formatMoney, isolateLtr } from '@/lib/format';
 import { formatDateTime } from '@/lib/khartoum';
 import { Modal } from '@/components/ui/modal';
 import { LoadMore } from '@/components/ui/load-more';
 import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader } from '@/components/ui/states';
-import { Badge, Button, Card, Field, cx } from '@/components/ui/ui';
+import { Badge, Button, Card, Field, TextField, cx } from '@/components/ui/ui';
+import { cleanTrxInput } from '@/lib/trx';
 import { useScope } from './auth';
 import { NeedsTenant } from './shell';
 
-type Decision = Receipt['decision'];
-const TABS: Decision[] = ['PENDING', 'APPROVED', 'REJECTED'];
+type Decision = ReceiptDecision;
+const TABS: Decision[] = ['PENDING', 'APPROVED', 'REJECTED', 'ALL'];
 
 const TONE = { pass: 'good', fail: 'bad', unverified: 'warn' } as const;
 
@@ -91,7 +92,7 @@ function Dialog({ receipt, mode, onClose }: { receipt: Receipt; mode: 'approve' 
   );
 }
 
-function ReceiptCard({ r, canDecide }: { r: Receipt; canDecide: boolean }) {
+function ReceiptCard({ r, canDecide, reviewer }: { r: Receipt; canDecide: boolean; reviewer: (id: string | null) => string | null }) {
   const t = useTranslations('Admin.payments');
   const locale = useLocale();
   const [view, setView] = useState(false);
@@ -123,12 +124,21 @@ function ReceiptCard({ r, canDecide }: { r: Receipt; canDecide: boolean }) {
         <dd className={cx(!!readAmount && readAmount !== Number(r.reference.amount).toFixed(2) && 'font-bold text-red-700 dark:text-red-400')}>{readAmount ? formatMoney(readAmount, locale) : t('notRead')}</dd>
         <dt className="text-zinc-600 dark:text-zinc-400">{t('ocrWhen')}</dt>
         <dd><bdi dir="ltr">{p?.localDate ? `${p.localDate} ${p.localTime ?? ''}` : t('notRead')}</bdi></dd>
+        <dt className="text-zinc-600 dark:text-zinc-400">{t('plan')}</dt>
+        <dd>{r.plan ? <><bdi dir="ltr">{r.plan.code}</bdi> {r.plan.name}</> : t('noPlan')}</dd>
+        <dt className="text-zinc-600 dark:text-zinc-400">{t('device')}</dt>
+        <dd className="font-mono"><bdi dir="ltr">{r.customerMac ?? '—'}</bdi></dd>
         <dt className="text-zinc-600 dark:text-zinc-400">{t('ocrTo')}</dt>
         <dd className="font-mono"><bdi dir="ltr">{p?.toAccount ?? t('notRead')}</bdi></dd>
       </dl>
       {mismatch && <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-400">{t('mismatch')}</p>}
       <Checks checks={r.checks} />
       {r.rejectReason && <p className="text-sm">{t('rejectedBecause')}: {r.rejectReason}</p>}
+      {r.reviewedAt && (
+        <p className="text-sm text-zinc-600 dark:text-zinc-400" data-testid="reviewed">
+          {t('reviewedBy', { who: reviewer(r.reviewedBy) ?? '—', when: formatDateTime(r.reviewedAt, locale) })}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={() => setView(true)}>
           {t('viewImage')}
@@ -152,29 +162,46 @@ function Queue() {
   const t = useTranslations('Admin.payments');
   const { tenantId } = useScope();
   const [tab, setTab] = useState<Decision>('PENDING');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [trx, setTrx] = useState('');
+  // The search only runs on a whole 11-digit number (Arabic digits are converted as it is typed).
+  const trxId = trx.length === 11 ? trx : undefined;
+  const rangeOk = !from || !to || from <= to;
+  const filter = { tenantId, from: from || undefined, to: to || undefined, trxId };
+  const users = useQuery({ queryKey: ['users', tenantId], queryFn: () => listUsers(tenantId), staleTime: 5 * 60_000 });
+  const reviewer = (id: string | null) => (id === null ? null : id === 'system' ? t('automatic') : (users.data?.find((u) => u.id === id)?.email ?? id));
   const q = useInfiniteQuery({
-    queryKey: ['receipts', tenantId, tab],
-    queryFn: ({ pageParam }) => listReceipts(tab, tenantId, pageParam),
+    queryKey: ['receipts', tab, filter],
+    queryFn: ({ pageParam }) => listReceipts(tab, filter, pageParam),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (p) => p.nextCursor ?? undefined,
     refetchInterval: tab === 'PENDING' ? 30_000 : false,
+    enabled: rangeOk,
   });
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
+  const filtered = !!(from || to || trxId);
   return (
     <>
       <div role="tablist" aria-label={t('title')} className="flex gap-1 overflow-x-auto rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800">
         {TABS.map((d) => (
-          <button key={d} role="tab" type="button" aria-selected={tab === d} onClick={() => setTab(d)} className={cx('min-h-10 flex-1 rounded-lg px-3 text-sm font-medium', tab === d ? 'bg-white shadow dark:bg-zinc-950' : 'text-zinc-600 dark:text-zinc-400')}>
+          <button key={d} role="tab" type="button" aria-selected={tab === d} onClick={() => setTab(d)} className={cx('min-h-10 flex-1 whitespace-nowrap rounded-lg px-3 text-sm font-medium', tab === d ? 'bg-white shadow dark:bg-zinc-950' : 'text-zinc-600 dark:text-zinc-400')}>
             {t(`tab.${d}`)}
           </button>
         ))}
       </div>
-      {q.isPending && <LoadingBlock rows={2} />}
+      <Card className="grid grid-cols-2 gap-3">
+        <TextField label={t('from')} type="date" ltr max={to || undefined} value={from} onChange={(e) => setFrom(e.target.value)} />
+        <TextField label={t('to')} type="date" ltr min={from || undefined} value={to} onChange={(e) => setTo(e.target.value)} />
+        <TextField fieldClassName="col-span-2" label={t('searchTrx')} hint={t('searchTrxHint')} inputMode="numeric" ltr value={trx} onChange={(e) => setTrx(cleanTrxInput(e.target.value))} />
+        {!rangeOk && <p role="alert" className="col-span-2 text-sm font-medium text-red-700 dark:text-red-400">{t('badRange')}</p>}
+      </Card>
+      {q.isPending && rangeOk && <LoadingBlock rows={2} />}
       {q.error && <ErrorState error={q.error} onRetry={() => void q.refetch()} />}
-      {q.data && items.length === 0 && <EmptyState title={t(`empty.${tab}`)} hint={tab === 'PENDING' ? t('emptyHint') : undefined} />}
+      {q.data && items.length === 0 && <EmptyState title={filtered ? t('noMatches') : t(`empty.${tab}`)} hint={tab === 'PENDING' && !filtered ? t('emptyHint') : undefined} />}
       <div className="flex flex-col gap-3">
         {items.map((r) => (
-          <ReceiptCard key={r.id} r={r} canDecide />
+          <ReceiptCard key={r.id} r={r} canDecide reviewer={reviewer} />
         ))}
       </div>
       <LoadMore hasNext={!!q.hasNextPage} loading={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()} />

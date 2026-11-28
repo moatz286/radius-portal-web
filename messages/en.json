@@ -127,7 +127,9 @@
       "reports": "Reports",
       "devices": "Devices",
       "settings": "Settings",
-      "tenants": "Providers"
+      "tenants": "Providers",
+      "sell": "Sell vouchers",
+      "shifts": "Shifts"
     },
     "roles": {
       "SUPER_ADMIN": "Platform operator",
@@ -208,12 +210,14 @@
       "tab": {
         "PENDING": "To review",
         "APPROVED": "Approved",
-        "REJECTED": "Rejected"
+        "REJECTED": "Rejected",
+        "ALL": "All"
       },
       "empty": {
         "PENDING": "No receipts waiting",
         "APPROVED": "Nothing approved yet",
-        "REJECTED": "Nothing rejected"
+        "REJECTED": "Nothing rejected",
+        "ALL": "No receipts yet"
       },
       "emptyHint": "New receipts appear here as customers send them.",
       "reference": "Reference",
@@ -256,7 +260,18 @@
       "rejectTitle": "Reject this receipt",
       "rejectBody": "The customer will see the reason and can send another receipt for {amount} (reference {code}).",
       "reason": "Reason",
-      "reasonHint": "At least 3 characters. The customer will read this."
+      "reasonHint": "At least 3 characters. The customer will read this.",
+      "from": "From",
+      "to": "To",
+      "badRange": "Choose a start day before the end day.",
+      "searchTrx": "Search by transaction number",
+      "searchTrxHint": "All 11 digits of the Trx. ID.",
+      "noMatches": "No receipts match these filters.",
+      "plan": "Plan",
+      "noPlan": "Not a plan purchase",
+      "device": "Customer's device",
+      "automatic": "Automatic",
+      "reviewedBy": "Reviewed by {who}, {when}"
     },
     "vouchers": {
       "title": "Vouchers",
@@ -264,7 +279,7 @@
       "generating": "Generating…",
       "export": "Export CSV",
       "exporting": "Exporting…",
-      "exported": "{count, plural, one {# voucher exported.} other {# vouchers exported.}}",
+      "exported": "Saved {file}.",
       "search": "Search by code",
       "searchHint": "The start of a code is enough.",
       "status": "Status",
@@ -307,7 +322,8 @@
         "created": "Created",
         "activated": "First used",
         "expires": "Expires"
-      }
+      },
+      "rowReseller": "Reseller"
     },
     "sessions": {
       "title": "Live sessions",
@@ -442,7 +458,12 @@
         "ONLINE_SALE": "Online sale",
         "REFUND": "Refund",
         "ADJUSTMENT": "Adjustment"
-      }
+      },
+      "cashier": "Cashier",
+      "cashierFilter": "Cashier",
+      "direct": "Direct sale (no reseller)",
+      "retail": "Price {amount}",
+      "change": "change {amount}"
     },
     "reports": {
       "title": "Reports",
@@ -466,14 +487,63 @@
     },
     "devices": {
       "title": "Devices",
-      "subtitle": "Routers connected to the platform.",
+      "subtitle": "Routers connected to the platform, and whether they are working.",
       "empty": "No devices yet",
-      "emptyHint": "Devices are registered by the platform operator.",
-      "online": "Active",
-      "silent": "Silent",
-      "disabled": "Disabled",
-      "lastSeen": "Last seen",
-      "never": "Never"
+      "emptyHint": "Add a router, then paste the set-up script into it.",
+      "never": "Never",
+      "add": "Add a device",
+      "edit": "Edit",
+      "script": "Set-up script",
+      "rotate": "New secret",
+      "health": {
+        "online": "Online",
+        "degraded": "Degraded",
+        "offline": "Offline",
+        "unknown": "Not known",
+        "disabled": "Disabled"
+      },
+      "reason": {
+        "no_data": "No information yet: the router has not been probed and has sent no accounting."
+      },
+      "lastProbe": "Last probe",
+      "probeFailed": "failed",
+      "version": "RouterOS version",
+      "board": "Board",
+      "uptime": "Uptime",
+      "cpu": "CPU",
+      "lastAccounting": "Last accounting",
+      "openSessions": "Sessions online",
+      "failedCommands": "Failed commands",
+      "name": "Name",
+      "tunnelIp": "Tunnel address",
+      "tunnelIpHint": "The router's address inside the tunnel, such as 10.200.1.2.",
+      "tunnelIpFixed": "The tunnel address is the device's identity and cannot be changed. Add a new device instead.",
+      "wgKey": "WireGuard public key",
+      "wgKeyHint": "44 characters, ending with =.",
+      "description": "Description (optional)",
+      "apiLogin": "Router login for health checks (optional)",
+      "apiLoginHint": "A read-only user on the router lets the platform read its version, uptime and CPU.",
+      "apiUser": "User name",
+      "apiPassword": "Password",
+      "apiPasswordKeep": "Leave empty to keep the current password.",
+      "apiPasswordNeedsUser": "Enter the user name too.",
+      "removePassword": "Remove the saved password",
+      "apiPort": "API port",
+      "apiPortHint": "A number from 1 to 65535.",
+      "active": "Switched on",
+      "deactivateNote": "A switched-off device stops working within about a minute.",
+      "duplicate": "A device with this tunnel address or this WireGuard key already exists.",
+      "secretTitle": "RADIUS secret",
+      "secret": "RADIUS secret",
+      "secretOnce": "Copy this secret now. It is shown only once and cannot be read again.",
+      "savedIt": "I have saved it",
+      "createdIntro": "{name} was added. Put this secret on the router with the set-up script below.",
+      "rotatedIntro": "The secret of {name} was replaced. The old one stops working within about a minute: put the new one on the router.",
+      "missingSettings": "The platform has not set these server details yet, so the script shows them as placeholders in angle brackets:",
+      "provisionTitle": "Set-up script: {name}",
+      "provisionHelp": "Paste this into the router's terminal. The RADIUS secret is not shown here: replace the RADIUS shared secret placeholder with the secret you saved, or get a new secret.",
+      "rotateTitle": "New secret for {name}?",
+      "rotateBody": "The router stops working with the platform until you put the new secret on it. You will see the new secret once."
     },
     "settings": {
       "title": "Settings",
@@ -502,7 +572,8 @@
       "sell": "Sell",
       "shift": "My shift",
       "wallet": "Wallet",
-      "printers": "Printing"
+      "printers": "Printing",
+      "backOffice": "Back office"
     },
     "sell": {
       "title": "Sell a voucher",
@@ -524,19 +595,77 @@
       "replayed": "This sale was already made. Nothing more was charged.",
       "charged": "{total} charged to your wallet. Balance: {balance}.",
       "print": "Print",
-      "newSale": "New sale"
+      "newSale": "New sale",
+      "priceCharged": "Price",
+      "cashReceived": "Cash received",
+      "changeDue": "Change due",
+      "walletCharged": "Charged to the wallet",
+      "walletBalance": "Wallet balance",
+      "noShiftNote": "No shift was open, so this sale is not counted in any shift.",
+      "shiftOpen": "Shift open since {time}",
+      "shiftManage": "Shift",
+      "noShift": "No shift is open: sales are not counted in a till.",
+      "openShiftLink": "Open a shift",
+      "directSaleNote": "A direct sale: no wallet is charged. The price goes straight to the till.",
+      "resumed": "The last sale did not get an answer. Press Sell to confirm it: it is never sold twice.",
+      "cashReceivedOptional": "Cash received (optional)",
+      "cashHint": "Type what the customer handed over to see the change.",
+      "cashInvalid": "Enter an amount, such as 3000.",
+      "cashTooLow": "The cash is less than the price."
     },
     "shift": {
       "title": "My shift",
-      "subtitle": "What you sold on the chosen day, in Khartoum time.",
+      "subtitle": "Open your till, sell, then close it with the cash you counted.",
       "day": "Day",
       "cash": "Cash to have in the drawer",
       "sales": "Sales",
       "vouchers": "Vouchers",
-      "walletCost": "Charged to your wallet",
-      "empty": "No sales on this day.",
+      "walletCost": "Charged to the wallet",
+      "empty": "No shifts match.",
       "reprint": "Print again",
-      "refunded": "Refunded"
+      "refunded": "Refunded",
+      "current": "Open shift",
+      "noOpenTitle": "No shift is open",
+      "noOpenHint": "Open a shift to count your sales and cash against it.",
+      "openingFloat": "Opening float",
+      "floatHint": "The cash already in the drawer. Leave empty for none.",
+      "notes": "Notes (optional)",
+      "openShift": "Open shift",
+      "opening": "Opening…",
+      "closeShift": "Close shift",
+      "closeTitle": "Close this shift",
+      "closeHelp": "The drawer should hold {expected}. Count it and enter what is there.",
+      "countedCash": "Counted cash",
+      "countedHint": "The cash in the drawer now.",
+      "amountInvalid": "Enter an amount, such as 2950.",
+      "closedTitle": "Shift closed",
+      "status": {
+        "OPEN": "Open",
+        "CLOSED": "Closed"
+      },
+      "openedAt": "Opened {when}",
+      "closedAt": "closed {when}",
+      "salesCount": "Sales",
+      "vouchersSold": "Vouchers sold",
+      "retailTotal": "Charged to customers",
+      "cashTotal": "Cash taken",
+      "refunds": "{count, plural, one {# refund} other {# refunds}}",
+      "cashRefunds": "Cash refunded",
+      "expectedCash": "Cash expected in the drawer",
+      "variance": "Difference",
+      "balanced": "Balanced",
+      "short": "Short by {amount}",
+      "over": "Over by {amount}",
+      "history": "Shifts",
+      "statusFilter": "Status",
+      "all": "All",
+      "cashier": "Cashier",
+      "from": "From",
+      "to": "To",
+      "badRange": "Choose a start day before the end day.",
+      "operatorNone": "Shifts belong to a provider's users. Choose a provider's admin account to see them.",
+      "adminTitle": "Shifts",
+      "adminSubtitle": "Every cashier's shifts, with the cash they expected and counted."
     },
     "wallet": {
       "title": "Wallet",
@@ -560,6 +689,24 @@
       "T58": "Thermal 58 mm",
       "A4": "A4 sheet",
       "test": "Print a test ticket"
+    },
+    "topup": {
+      "start": "Top up the wallet",
+      "title": "Top up the wallet",
+      "help": "Pay the amount by Bankak, send us the receipt, and the provider adds it to your wallet.",
+      "amount": "Amount to add",
+      "amountInvalid": "Enter an amount above zero.",
+      "noAccount": "The provider has not set up a receiving account yet. Please contact them.",
+      "continue": "Continue",
+      "starting": "Please wait…",
+      "waitingTitle": "We received your receipt",
+      "waitingBody": "The provider is checking it. This page updates by itself once it is approved.",
+      "paidTitle": "Top-up complete",
+      "paidBody": "{amount} was added to your wallet.",
+      "done": "Done",
+      "expiredTitle": "This top-up has expired",
+      "expiredBody": "The time to pay ran out. Start again if you still want to top up.",
+      "startAgain": "Start again"
     }
   }
 }

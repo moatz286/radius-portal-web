@@ -3,7 +3,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { listResellers, listTransactions, refundSale } from '@/lib/admin-api';
+import { listResellers, listTransactions, listUsers, refundSale } from '@/lib/admin-api';
 import type { Transaction, TransactionType } from '@/lib/admin-types';
 import { formatMoney } from '@/lib/format';
 import { formatDateTime } from '@/lib/khartoum';
@@ -16,7 +16,7 @@ import { NeedsTenant } from './shell';
 
 const TYPES: TransactionType[] = ['TOPUP', 'VOUCHER_SALE', 'ONLINE_SALE', 'REFUND', 'ADJUSTMENT'];
 
-function Row({ tx, reseller }: { tx: Transaction; reseller: string }) {
+function Row({ tx, reseller, cashier }: { tx: Transaction; reseller: string; cashier: string | null }) {
   const t = useTranslations('Admin.ledger');
   const tc = useTranslations('Admin');
   const locale = useLocale();
@@ -43,6 +43,17 @@ function Row({ tx, reseller }: { tx: Transaction; reseller: string }) {
             {reseller} · {formatDateTime(tx.createdAt, locale)}
             {tx.meta?.reason && ` · ${tx.meta.reason}`}
           </p>
+          {cashier && (
+            <p className="text-sm text-zinc-600 dark:text-zinc-400" data-testid="cashier">
+              {t('cashier')}: <bdi dir="ltr">{cashier}</bdi>
+            </p>
+          )}
+          {tx.meta?.retailTotal && tx.type === 'VOUCHER_SALE' && (
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              {t('retail', { amount: formatMoney(tx.meta.retailTotal, locale) })}
+              {tx.meta.tender && ` · ${t('change', { amount: formatMoney(tx.meta.tender.change, locale) })}`}
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-3">
           <div className="text-end">
@@ -74,19 +85,23 @@ function Ledger() {
   const { tenantId } = useScope();
   const [type, setType] = useState<TransactionType | ''>('');
   const [resellerId, setResellerId] = useState('');
+  const [userId, setUserId] = useState('');
+  const users = useQuery({ queryKey: ['users', tenantId], queryFn: () => listUsers(tenantId), staleTime: 5 * 60_000 });
   const resellers = useQuery({ queryKey: ['resellers', tenantId], queryFn: () => listResellers(tenantId) });
   const q = useInfiniteQuery({
-    queryKey: ['transactions', tenantId, type, resellerId],
-    queryFn: ({ pageParam }) => listTransactions({ tenantId, type: type || undefined, resellerId: resellerId || undefined }, pageParam),
+    queryKey: ['transactions', tenantId, type, resellerId, userId],
+    queryFn: ({ pageParam }) => listTransactions({ tenantId, type: type || undefined, resellerId: resellerId || undefined, userId: userId || undefined }, pageParam),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (p) => p.nextCursor ?? undefined,
   });
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
-  const name = (id: string | null) => resellers.data?.find((r) => r.id === id)?.name ?? '—';
+  // A sale with no reseller is an admin's direct sale: the money went straight to the till, not through a wallet.
+  const name = (id: string | null) => (id === null ? t('direct') : (resellers.data?.find((r) => r.id === id)?.name ?? '—'));
+  const who = (id: string | null) => (id === null ? null : (users.data?.find((u) => u.id === id)?.email ?? null));
   return (
     <>
       <PageHeader title={t('title')} />
-      <Card className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <Card className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <SelectField label={t('typeLabel')} value={type} onChange={(e) => setType(e.target.value as TransactionType | '')}>
           <option value="">{t('all')}</option>
           {TYPES.map((x) => <option key={x} value={x}>{t(`type.${x}`)}</option>)}
@@ -95,11 +110,15 @@ function Ledger() {
           <option value="">{t('all')}</option>
           {resellers.data?.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
         </SelectField>
+        <SelectField label={t('cashierFilter')} value={userId} onChange={(e) => setUserId(e.target.value)}>
+          <option value="">{t('all')}</option>
+          {users.data?.map((u) => <option key={u.id} value={u.id}>{u.email}</option>)}
+        </SelectField>
       </Card>
       {q.isPending && <LoadingBlock />}
       {q.error && <ErrorState error={q.error} onRetry={() => void q.refetch()} />}
       {q.data && items.length === 0 && <EmptyState title={t('empty')} />}
-      <ul className="flex flex-col gap-2">{items.map((tx) => <Row key={tx.id} tx={tx} reseller={name(tx.resellerId)} />)}</ul>
+      <ul className="flex flex-col gap-2">{items.map((tx) => <Row key={tx.id} tx={tx} reseller={name(tx.resellerId)} cashier={who(tx.createdBy)} />)}</ul>
       <LoadMore hasNext={!!q.hasNextPage} loading={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()} />
     </>
   );

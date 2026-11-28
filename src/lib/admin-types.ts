@@ -50,6 +50,10 @@ export interface Voucher {
   id: string;
   code: string;
   planId: string;
+  planCode: string;
+  planName: string;
+  /** Null for stock that has no reseller. */
+  resellerName: string | null;
   batchId: string | null;
   resellerId: string | null;
   status: VoucherStatus;
@@ -101,7 +105,13 @@ export interface Receipt {
   checks: Check[] | null;
   parsed: ParsedReceipt | null;
   uploadedAt: string;
+  reviewedAt: string | null;
+  /** A user id, or "system" for an automatic settlement. Null while waiting. */
+  reviewedBy: string | null;
   imageUrl: string;
+  /** Null for top-ups and for purchases made without a hotspot hand-over. */
+  plan: { id: string; code: string; name: string } | null;
+  customerMac: string | null;
   reference: { id: string; code: string; kind: string; amount: string; status: string; expiresAt: string };
 }
 
@@ -121,6 +131,8 @@ export interface LiveSession {
   terminateCause: string | null;
 }
 
+export type DeviceHealthStatus = 'online' | 'degraded' | 'offline' | 'unknown' | 'disabled';
+
 export interface NasDevice {
   id: number;
   tenantId: string;
@@ -131,8 +143,28 @@ export interface NasDevice {
   apiUser: string | null;
   hasApiPassword: boolean;
   apiPort: number;
-  lastSeenAt: string | null;
   isActive: boolean;
+  lastSeenAt: string | null;
+  health: { status: DeviceHealthStatus; reason: string };
+  lastAccountingAt: string | null;
+  openSessions: number;
+  failedCommands: number;
+  probe: { at: string | null; ok: boolean | null; error: string | null; version: string | null; board: string | null; uptimeSeconds: number | null; cpuLoad: number | null };
+}
+
+/** POST /nas and POST /nas/:id/rotate-secret show the RADIUS secret once, with the router script that contains it. */
+export interface DeviceSecret {
+  radiusSecret: string;
+  routerosScript: string;
+  missingSettings: string[];
+}
+export type CreatedDevice = NasDevice & DeviceSecret & { note?: string };
+export interface RotatedSecret extends DeviceSecret {
+  id: number;
+}
+export interface Provision {
+  routerosScript: string;
+  missingSettings: string[];
 }
 
 export interface Reseller {
@@ -148,7 +180,15 @@ export interface Reseller {
   isActive: boolean;
 }
 
+export type PaymentState = 'OPEN' | 'AWAITING_REVIEW' | 'PAID' | 'EXPIRED' | 'CANCELLED';
+
 export type TransactionType = 'TOPUP' | 'VOUCHER_SALE' | 'ONLINE_SALE' | 'REFUND' | 'ADJUSTMENT';
+
+export interface Tender {
+  method: 'CASH';
+  received: string;
+  change: string;
+}
 
 export interface Transaction {
   id: string;
@@ -158,7 +198,24 @@ export interface Transaction {
   balanceAfter: string | null;
   resellerId: string | null;
   batchId: string | null;
-  meta: { planCode?: string; quantity?: number; reason?: string; unitPrice?: string; discountPct?: string; refundOf?: string } | null;
+  /** The user who made it. Null on older rows and on online sales. */
+  createdBy: string | null;
+  shiftId: string | null;
+  meta: {
+    planId?: string;
+    planCode?: string;
+    quantity?: number;
+    unitPrice?: string;
+    discountPct?: string;
+    retailTotal?: string;
+    walletCost?: string;
+    /** True for an admin's direct sale. */
+    direct?: boolean;
+    tender?: Tender | null;
+    reason?: string;
+    refundOf?: string;
+    retailRefunded?: string;
+  } | null;
   createdAt: string;
 }
 
@@ -169,12 +226,54 @@ export interface Wallet extends Reseller {
 export interface Sale {
   transactionId: string;
   batchId: string | null;
+  /** What left the wallet: "0.00" for an admin's direct sale. */
   total: string;
+  /** Price x quantity, before any reseller discount. */
+  retailTotal: string;
+  tender: Tender | null;
+  /** Null for an admin's direct sale. */
   balance: string | null;
   layout: BatchLayout;
+  shiftId: string | null;
   plan: { id: string; code: string; name: string; price: string } | null;
   codes: string[];
   replayed?: boolean;
+}
+
+export interface ShiftTotals {
+  salesCount: number;
+  vouchersSold: number;
+  retailTotal: string;
+  walletCost: string;
+  refundCount: number;
+  refunds: string;
+  cashTotal: string;
+  cashRefunds: string;
+}
+
+export interface Shift {
+  id: string;
+  status: 'OPEN' | 'CLOSED';
+  openedAt: string;
+  closedAt: string | null;
+  notes: string | null;
+  cashier: { id: string; email: string; resellerName: string | null };
+  openingFloat: string;
+  totals: ShiftTotals;
+  expectedCash: string;
+  countedCash: string | null;
+  /** Counted minus expected; negative means the till is short. Null until closed. */
+  variance: string | null;
+}
+
+export interface TopUp {
+  id: string;
+  code: string;
+  amount: string;
+  kind: 'TOPUP';
+  status: PaymentState;
+  expiresAt: string;
+  payTo: { account: string; title: string };
 }
 
 export interface Summary {

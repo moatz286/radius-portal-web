@@ -18,7 +18,7 @@ export function renderPortal(ui: ReactElement, locale: 'en' | 'ar' = 'en') {
   );
 }
 
-type Reply = { status?: number; body?: unknown };
+type Reply = { status?: number; body?: unknown; /** A reply that is not JSON, such as a CSV file */ raw?: string; headers?: Record<string, string> };
 export type Route = (url: URL, init: RequestInit | undefined) => Reply | undefined;
 
 /** Replaces fetch with a function that answers from `routes`; records every call. */
@@ -29,7 +29,7 @@ export function stubApi(...routes: Route[]) {
     calls.push({ url, init });
     for (const route of routes) {
       const reply = route(url, init);
-      if (reply) return new Response(reply.body === undefined ? null : JSON.stringify(reply.body), { status: reply.status ?? 200 });
+      if (reply) return new Response(reply.raw !== undefined ? reply.raw : reply.body === undefined ? null : JSON.stringify(reply.body), { status: reply.status ?? 200, headers: reply.headers });
     }
     return new Response(JSON.stringify({ message: 'No such route in the test' }), { status: 404 });
   });

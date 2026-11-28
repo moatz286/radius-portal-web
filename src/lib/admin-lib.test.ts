@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { Transaction } from './admin-types';
 import { toCsv } from './csv';
 import { concatBytes, ticketBytes } from './printing/escpos';
 import { rawbtUrl } from './printing/rawbt';
@@ -7,7 +6,7 @@ import { printCss } from './printing/css';
 import { emptyPlanForm, planFormToPayload, planToForm } from './plan-form';
 import { cleanAmountInput, cleanCodeInput, parseAmount, parseInteger } from './input';
 import { addDays, formatDateTime, formatDay, khartoumDay } from './khartoum';
-import { quote, shiftTotals } from './shift';
+import { quote } from './quote';
 import { describeBytes, formatMoney, sumMoney } from './format';
 import { withQuery } from './admin-api';
 
@@ -76,30 +75,6 @@ describe('quote', () => {
     expect(quote('1500.00', 2, '10')).toEqual({ retail: '3000.00', walletCost: '2700.00' });
     expect(quote('0.05', 1, '10')).toEqual({ retail: '0.05', walletCost: '0.05' }); // 0.045 rounds up
     expect(quote('100.00', 3, '33.33')).toEqual({ retail: '300.00', walletCost: '200.01' });
-  });
-});
-
-const tx = (over: Partial<Transaction>): Transaction => ({ id: 'x', type: 'VOUCHER_SALE', status: 'SUCCEEDED', amount: '-900.00', balanceAfter: '0.00', resellerId: 'r1', batchId: 'b', meta: { planCode: 'DAY', quantity: 2, unitPrice: '500.00' }, createdAt: '2026-11-27T10:00:00Z', ...over });
-
-describe('shift totals', () => {
-  it('counts one Khartoum day, leaves out refunded sales, and separates cash from the wallet cost', () => {
-    const totals = shiftTotals(
-      [
-        tx({ id: 'a' }),
-        tx({ id: 'b', amount: '-450.00', meta: { planCode: 'DAY', quantity: 1, unitPrice: '500.00' } }),
-        tx({ id: 'c' }), // refunded below
-        tx({ id: 'r', type: 'REFUND', amount: '900.00', meta: { refundOf: 'c' } }),
-        tx({ id: 'old', createdAt: '2026-11-26T10:00:00Z' }),
-        tx({ id: 'late', createdAt: '2026-11-27T22:30:00Z' }), // 00:30 on the 28th in Khartoum
-      ],
-      '2026-11-27',
-    );
-    expect(totals.sales.map((s) => s.tx.id)).toEqual(['a', 'b', 'c']);
-    expect(totals.count).toBe(2);
-    expect(totals.vouchers).toBe(3);
-    expect(totals.retail).toBe('1500.00');
-    expect(totals.walletCost).toBe('1350.00');
-    expect(totals.sales.find((s) => s.tx.id === 'c')?.refunded).toBe(true);
   });
 });
 

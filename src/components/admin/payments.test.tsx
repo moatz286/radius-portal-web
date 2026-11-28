@@ -3,14 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { on, stubApi } from '@/test/render';
 import { renderScreen } from '@/test/admin';
 import type { Receipt } from '@/lib/admin-types';
+import { receipt as receiptFx, user as userFx } from '@/test/fixtures';
 import { PaymentsScreen } from './payments';
 
-const receipt = (over: Partial<Receipt> = {}): Receipt => ({
-  id: 'r1', claimedTrxId: '12345678901', decision: 'PENDING', rejectReason: null, uploadedAt: '2026-11-27T10:00:00Z', imageUrl: '/payments/receipts/r1/image',
-  checks: [{ code: 'amount_exact', result: 'pass', detail: 'ok' }, { code: 'trx_unused', result: 'unverified', detail: '' }, { code: 'to_account', result: 'fail', detail: 'different account' }],
-  parsed: { trxId: '12345678901', amountMinor: 150_000, localDate: '2026-11-27', localTime: '12:00:00', occurredAt: null, fromAccount: '1', toAccount: '1113022339320001', status: 'SUCCESS', issues: [] },
-  reference: { id: 'ref1', code: 'K7M2QX', kind: 'ONLINE_SALE', amount: '1500.00', status: 'AWAITING_REVIEW', expiresAt: '2026-11-28T10:00:00Z' }, ...over,
-});
+const receipt = receiptFx;
 const queue = (items: Receipt[]) => on('GET', /\/api\/v1\/payments\/receipts$/, { body: { items, nextCursor: null } });
 
 describe('payment review', () => {
@@ -22,7 +18,7 @@ describe('payment review', () => {
     expect(screen.getByText('Passed')).toBeTruthy();
     expect(screen.getByText('Failed')).toBeTruthy();
     expect(screen.getByText('Not checked')).toBeTruthy();
-    expect(screen.getAllByText('12345678901')).toHaveLength(2); // typed and read
+    expect(screen.getAllByText('20000000001')).toHaveLength(2); // typed and read
     expect(screen.queryByText(/different from the one the customer typed/)).toBeNull();
   });
 
@@ -83,6 +79,65 @@ describe('payment review', () => {
     renderScreen(<PaymentsScreen />);
     expect(await screen.findByText('The service is not available right now. Please try again in a moment.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
+  it('shows the plan, the customer device and who reviewed it, and "Automatic" for a system settlement', async () => {
+    stubApi(
+      on('GET', /\/users$/, { body: [userFx({ id: 'u9', email: 'reviewer@shop.test' })] }),
+      queue([
+        receipt({ id: 'a', decision: 'APPROVED', reviewedAt: '2026-11-27T11:00:00.000Z', reviewedBy: 'u9' }),
+        receipt({ id: 'b', decision: 'APPROVED', reviewedAt: '2026-11-27T11:05:00.000Z', reviewedBy: 'system', plan: null, customerMac: null }),
+      ]),
+    );
+    renderScreen(<PaymentsScreen />);
+    expect(await screen.findByText('AA:BB:CC:DD:EE:01')).toBeTruthy();
+    expect(screen.getByText('Weekly', { exact: false })).toBeTruthy();
+    await waitFor(() => expect(screen.getAllByTestId('reviewed')[0].textContent).toBe('Reviewed by reviewer@shop.test, 27 Nov 2026, 13:00'));
+    expect(screen.getAllByTestId('reviewed')[1].textContent).toContain('Reviewed by Automatic');
+    expect(screen.getByText('Not a plan purchase')).toBeTruthy();
+  });
+
+  it('keeps the order the server sends: waiting receipts come oldest first', async () => {
+    stubApi(queue([receipt({ id: 'old', reference: { ...receipt().reference, code: 'OLDEST1' } }), receipt({ id: 'new', reference: { ...receipt().reference, code: 'NEWEST2' } })]));
+    renderScreen(<PaymentsScreen />);
+    await screen.findByText('OLDEST1');
+    const codes = screen.getAllByText(/OLDEST1|NEWEST2/).map((n) => n.textContent);
+    expect(codes).toEqual(['OLDEST1', 'NEWEST2']);
+  });
+
+  it('has an All tab that asks for every decision', async () => {
+    const { calls } = stubApi(queue([receipt({ decision: 'REJECTED', rejectReason: 'Wrong amount' })]));
+    renderScreen(<PaymentsScreen />);
+    await screen.findByText('K7M2QX');
+    fireEvent.click(screen.getByRole('tab', { name: 'All' }));
+    await waitFor(() => expect(calls.some((c) => c.url.searchParams.get('decision') === 'ALL')).toBe(true));
+    expect(await screen.findByText('Rejected')).toBeTruthy();
+  });
+
+  it('filters by Khartoum day and does not run a backwards range', async () => {
+    const { calls } = stubApi(queue([]));
+    renderScreen(<PaymentsScreen />);
+    await screen.findByText('No receipts waiting');
+    fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-11-20' } });
+    fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-11-27' } });
+    await waitFor(() => expect(calls.some((c) => c.url.searchParams.get('from') === '2026-11-20' && c.url.searchParams.get('to') === '2026-11-27')).toBe(true));
+    expect(await screen.findByText('No receipts match these filters.')).toBeTruthy();
+    const before = calls.length;
+    fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-11-01' } });
+    expect(await screen.findByText('Choose a start day before the end day.')).toBeTruthy();
+    expect(calls.length).toBe(before);
+  });
+
+  it('searches by Trx. ID only when all 11 digits are in, and converts Arabic digits', async () => {
+    const { calls } = stubApi(queue([receipt()]));
+    renderScreen(<PaymentsScreen />);
+    await screen.findByText('K7M2QX');
+    const box = screen.getByLabelText('Search by transaction number') as HTMLInputElement;
+    fireEvent.change(box, { target: { value: '٢٠٠٠٠٠٠٠٠٠' } }); // 10 digits
+    expect(box.value).toBe('2000000000');
+    expect(calls.some((c) => c.url.searchParams.has('trxId'))).toBe(false);
+    fireEvent.change(box, { target: { value: '٢٠٠٠٠٠٠٠٠٠١' } }); // 11 digits
+    await waitFor(() => expect(calls.some((c) => c.url.searchParams.get('trxId') === '20000000001')).toBe(true));
   });
 
   it('works in Arabic', async () => {
