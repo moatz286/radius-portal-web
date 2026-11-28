@@ -18,7 +18,9 @@ export class ApiError extends Error {
 /** Reads an error answer: `{ statusCode, error, message, code?, ...extra }`. A validation error has no code. */
 export function apiErrorFrom(status: number, body: unknown, fallback: string): ApiError {
   const b = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
-  const { statusCode: _s, error: _e, message, code, ...extra } = b;
+  const extra: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(b)) if (!['statusCode', 'error', 'message', 'code'].includes(k)) extra[k] = v;
+  const { message, code } = b;
   const text = Array.isArray(message) ? message.join('; ') : typeof message === 'string' ? message : fallback;
   return new ApiError(status, text, typeof code === 'string' ? code : null, extra);
 }

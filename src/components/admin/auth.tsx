@@ -102,7 +102,9 @@ export function RequireRole({ roles, children }: { roles: Role[]; children: Reac
   const qc = useQueryClient();
   const user = me.data;
   const hadUser = useRef(false);
-  if (user) hadUser.current = true;
+  useEffect(() => {
+    if (user) hadUser.current = true;
+  }, [user]);
   const signedOut = me.error instanceof ApiError && me.error.status === 401;
   const wrongRole = !!user && !roles.includes(user.role);
   useEffect(() => {
