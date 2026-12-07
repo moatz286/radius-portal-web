@@ -4,7 +4,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import { createSubscriber, getSubscriberSummary, listPlans, listSubscribers, type SubscriberFilter } from '@/lib/admin-api';
+import { createSubscriber, getSubscriberSummary, listGroups, listPlans, listSubscribers, type SubscriberFilter } from '@/lib/admin-api';
 import type { Subscriber, SubscriberCreated, SubscriberStatus } from '@/lib/admin-types';
 import { SUBSCRIBER_STATUSES } from '@/lib/admin-types';
 import { formatMoney } from '@/lib/format';
@@ -158,18 +158,22 @@ function Subscribers() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<SubscriberStatus | ''>('');
   const [planId, setPlanId] = useState('');
+  const [groupId, setGroupId] = useState('');
   const [quick, setQuick] = useState<'' | 'online' | 'debtors' | 'expiring'>('');
   const filter: SubscriberFilter = {
     tenantId,
     q: search.trim() || undefined,
     status: status || undefined,
     planId: planId || undefined,
+    groupId: groupId && groupId !== 'none' ? groupId : undefined,
+    ungrouped: groupId === 'none' ? true : undefined,
     online: quick === 'online' ? true : undefined,
     debtors: quick === 'debtors' ? true : undefined,
     expiringInDays: quick === 'expiring' ? 3 : undefined,
   };
   const summary = useQuery({ queryKey: ['subscribers', 'summary', tenantId], queryFn: () => getSubscriberSummary(tenantId) });
   const plans = useQuery({ queryKey: ['plans', tenantId], queryFn: () => listPlans(tenantId), staleTime: 60_000 });
+  const groups = useQuery({ queryKey: ['groups', tenantId], queryFn: () => listGroups(tenantId), staleTime: 60_000 });
   const q = useInfiniteQuery({
     queryKey: ['subscribers', 'list', filter],
     queryFn: ({ pageParam }) => listSubscribers(filter, pageParam),
@@ -202,7 +206,7 @@ function Subscribers() {
           <Tile label={t('summary.debtors', { amount: formatMoney(s.totalDebt, locale) })} value={s.debtors} active={quick === 'debtors'} onClick={() => pick('debtors')} />
         </div>
       )}
-      <Card className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <Card className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         <TextField label={t('search')} type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('searchHint')} />
         <SelectField label={t('statusLabel')} value={status} onChange={(e) => setStatus(e.target.value as SubscriberStatus | '')}>
           <option value="">{t('all')}</option>
@@ -211,6 +215,11 @@ function Subscribers() {
         <SelectField label={t('plan')} value={planId} onChange={(e) => setPlanId(e.target.value)}>
           <option value="">{t('all')}</option>
           {plans.data?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </SelectField>
+        <SelectField label={t('group')} value={groupId} onChange={(e) => setGroupId(e.target.value)}>
+          <option value="">{t('all')}</option>
+          <option value="none">{t('noGroup')}</option>
+          {groups.data?.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
         </SelectField>
       </Card>
       {q.isPending && <LoadingBlock />}

@@ -5,7 +5,7 @@ import { renderScreen } from '@/test/admin';
 import { on, stubApi } from '@/test/render';
 import { RemindersCard } from './settings-reminders';
 import { StaffRolesCard, UserRole } from './settings-roles';
-import { CustomerAppCard, SubscriberPolicyCard } from './settings-subscribers';
+import { CustomerAppCard, GroupsCard, SubscriberPolicyCard } from './settings-subscribers';
 
 const body = (calls: { init?: RequestInit }[], method: string) => JSON.parse(calls.filter((c) => c.init?.method === method).at(-1)!.init!.body as string);
 
@@ -162,5 +162,32 @@ describe('staff roles', () => {
     stubApi(on('GET', /staff-roles$/, { body: [] }));
     renderScreen(<UserRole user={{ id: 'u8', email: 'c@x.test', role: 'RESELLER', tenantId: 't1', resellerId: 'r1', locale: 'en', isActive: true, lastLoginAt: null }} />);
     expect(screen.queryByRole('button', { name: 'Change role' })).toBeNull();
+  });
+});
+
+describe('customer groups', () => {
+  it('adds, renames and deletes a group', async () => {
+    const group = { id: 'g1', name: 'North tower', notes: null, subscribers: 12 };
+    const { calls } = stubApi(
+      on('GET', /subscriber-groups$/, { body: [group] }),
+      on('POST', /subscriber-groups$/, { status: 201, body: group }),
+      on('PATCH', /subscriber-groups\/g1$/, { body: group }),
+      on('DELETE', /subscriber-groups\/g1$/, { body: { deleted: true, released: 12 } }),
+    );
+    renderScreen(<GroupsCard />);
+    expect(await screen.findByText('North tower')).toBeTruthy();
+    expect(screen.getByText(/12 customers/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('New group'), { target: { value: 'South' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add group' }));
+    await waitFor(() => expect(calls.some((c) => c.init?.method === 'POST')).toBe(true));
+    expect(body(calls, 'POST')).toMatchObject({ name: 'South' });
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    fireEvent.change(within(await screen.findByRole('dialog')).getByLabelText('Group name'), { target: { value: 'North' } });
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(calls.some((c) => c.init?.method === 'PATCH')).toBe(true));
+    expect(body(calls, 'PATCH')).toEqual({ name: 'North' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(calls.some((c) => c.init?.method === 'DELETE')).toBe(true));
   });
 });

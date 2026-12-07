@@ -2,7 +2,7 @@ import { ApiError, apiErrorFrom } from './api-client';
 import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, ImportReport, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
-  MessageLogItem, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
+  MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
   Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
 } from './admin-types';
 
@@ -159,13 +159,13 @@ export const getSales = (f: { tenantId?: string; from?: string; to?: string }) =
 export const getUsage = (f: { tenantId?: string; from?: string; to?: string }) => api<UsageReport>('reports/usage', f);
 
 // ---- subscribers
-export interface SubscriberFilter { tenantId?: string; status?: SubscriberStatus; planId?: string; resellerId?: string; q?: string; online?: boolean; debtors?: boolean; expiringInDays?: number }
+export interface SubscriberFilter { tenantId?: string; status?: SubscriberStatus; planId?: string; resellerId?: string; groupId?: string; ungrouped?: boolean; q?: string; online?: boolean; debtors?: boolean; expiringInDays?: number }
 export const listSubscribers = (f: SubscriberFilter, cursor?: string, limit = 50) => api<Page<Subscriber>>('subscribers', { ...f, cursor, limit });
 export const getSubscriberSummary = (tenantId?: string) => api<SubscriberSummary>('subscribers/summary', { tenantId });
 export const getSubscriber = (id: string) => api<SubscriberDetail>(`subscribers/${id}`);
 export interface SubscriberInput { username: string; fullName: string; planId: string; service?: 'PPPOE' | 'HOTSPOT'; password?: string; phone?: string; address?: string; notes?: string; staticIp?: string; boundMac?: string; activate?: boolean; tenantId?: string }
 export const createSubscriber = (input: SubscriberInput, key: string) => send<SubscriberCreated>('POST', 'subscribers', input, { 'idempotency-key': key });
-export type SubscriberChanges = Partial<{ fullName: string; phone: string | null; address: string | null; notes: string | null; staticIp: string | null; boundMac: string | null; planId: string; autoRenew: boolean }>;
+export type SubscriberChanges = Partial<{ fullName: string; phone: string | null; address: string | null; notes: string | null; staticIp: string | null; boundMac: string | null; planId: string; autoRenew: boolean; groupId: string | null }>;
 export const updateSubscriber = (id: string, changes: SubscriberChanges) => send<Subscriber>('PATCH', `subscribers/${id}`, changes);
 export interface RenewInput { periods?: number; planId?: string; payWith?: 'BALANCE'; allowDebt?: boolean; tender?: { method: 'CASH'; received: string } }
 export const renewSubscriber = (id: string, input: RenewInput, key: string) => send<{ subscriber: Subscriber; transactionId: string; total: string; retailTotal: string }>('POST', `subscribers/${id}/renew`, input, { 'idempotency-key': key });
@@ -221,3 +221,7 @@ export const createStaffRole = (input: { tenantId?: string; name: string; descri
 export const updateStaffRole = (id: string, input: { name?: string; description?: string | null; permissions?: string[] }) => send<StaffRole>('PATCH', `staff-roles/${id}`, input);
 export const deleteStaffRole = (id: string) => send<null>('DELETE', `staff-roles/${id}`);
 export const setUserRole = (id: string, staffRoleId: string | null) => send<TenantUser>('PATCH', `users/${id}`, { staffRoleId });
+export const listGroups = (tenantId?: string) => api<SubscriberGroup[]>('subscriber-groups', { tenantId });
+export const createGroup = (input: { tenantId?: string; name: string; notes?: string }) => send<SubscriberGroup>('POST', 'subscriber-groups', input);
+export const updateGroup = (id: string, input: { name?: string; notes?: string | null }) => send<SubscriberGroup>('PATCH', `subscriber-groups/${id}`, input);
+export const deleteGroup = (id: string) => send<{ deleted: boolean; released: number }>('DELETE', `subscriber-groups/${id}`);

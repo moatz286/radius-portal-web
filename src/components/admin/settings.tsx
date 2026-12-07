@@ -15,7 +15,7 @@ import { useScope } from './auth';
 import { NeedsTenant } from './shell';
 import { RemindersCard } from './settings-reminders';
 import { StaffRolesCard, UserRole } from './settings-roles';
-import { CustomerAppCard, SubscriberPolicyCard } from './settings-subscribers';
+import { CustomerAppCard, GroupsCard, SubscriberPolicyCard } from './settings-subscribers';
 
 function PaymentSettingsCard() {
   const t = useTranslations('Admin.settings');
@@ -127,6 +127,7 @@ export function SettingsScreen() {
       <NeedsTenant>
         <PaymentSettingsCard />
         <SubscriberPolicyCard />
+        <GroupsCard />
         <CustomerAppCard />
         <RemindersCard />
         <UsersCard />

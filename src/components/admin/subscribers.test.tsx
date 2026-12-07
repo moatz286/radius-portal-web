@@ -14,7 +14,7 @@ const ID = '11111111-1111-4111-8111-111111111111';
 
 const list = (items = [subscriber(), subscriber({ id: '2', username: 'omar', fullName: 'Omar Salih', status: 'EXPIRED', daysLeft: -3, balance: '-500.00', online: true })]) =>
   on('GET', /\/api\/v1\/subscribers$/, { body: { items, nextCursor: null } });
-const base = [on('GET', /subscribers\/summary$/, { body: summary }), on('GET', /\/api\/v1\/plans$/, { body: [plan()] })];
+const base = [on('GET', /subscribers\/summary$/, { body: summary }), on('GET', /\/api\/v1\/plans$/, { body: [plan()] }), on('GET', /subscriber-groups$/, { body: [{ id: 'g1', name: 'North tower', notes: null, subscribers: 3 }] })];
 
 describe('subscribers list', () => {
   it('shows the counts and each customer with status, time left and what they owe', async () => {
@@ -37,6 +37,17 @@ describe('subscribers list', () => {
     await waitFor(() => expect(calls.some((c) => c.url.pathname === '/api/v1/subscribers' && c.url.searchParams.get('online') === 'true')).toBe(true));
     fireEvent.click(screen.getByRole('button', { name: /Owing/ }));
     await waitFor(() => expect(calls.some((c) => c.url.searchParams.get('debtors') === 'true' && !c.url.searchParams.get('online'))).toBe(true));
+  });
+
+  it('filters by group, or by having none', async () => {
+    const { calls } = stubApi(list(), ...base);
+    renderScreen(<SubscribersScreen />);
+    await screen.findByText('Ali Hassan');
+    await screen.findByRole('option', { name: 'North tower' });
+    fireEvent.change(screen.getByLabelText('Group'), { target: { value: 'g1' } });
+    await waitFor(() => expect(calls.some((c) => c.url.searchParams.get('groupId') === 'g1')).toBe(true));
+    fireEvent.change(screen.getByLabelText('Group'), { target: { value: 'none' } });
+    await waitFor(() => expect(calls.some((c) => c.url.searchParams.get('ungrouped') === 'true')).toBe(true));
   });
 
   it('has an empty state', async () => {

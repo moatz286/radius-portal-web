@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import {
-  disableSubscriber, disconnectSubscriber, enableSubscriber, exportSubscriberSessions, getSubscriber, getSubscriberLedger, getUsageHistory, listPlans,
+  disableSubscriber, disconnectSubscriber, enableSubscriber, exportSubscriberSessions, getSubscriber, getSubscriberLedger, getUsageHistory, listGroups, listPlans,
   listSubscriberSessions, refundSubscriberCharge, renewSubscriber, resetSubscriberPassword, topUpSubscriber, updateSubscriber,
 } from '@/lib/admin-api';
 import type { SubscriberDetail, SubscriberQuota, UsageDay } from '@/lib/admin-types';
@@ -187,9 +187,10 @@ function EditModal({ s, onClose }: { s: SubscriberDetail; onClose: () => void })
   const t = useTranslations('Admin.subscribers');
   const tc = useTranslations('Admin');
   const qc = useQueryClient();
-  const [f, setF] = useState({ fullName: s.fullName, phone: s.phone ?? '', address: s.address ?? '', notes: s.notes ?? '', autoRenew: s.autoRenew });
+  const groups = useQuery({ queryKey: ['groups', s.id], queryFn: () => listGroups(), staleTime: 60_000 });
+  const [f, setF] = useState({ fullName: s.fullName, phone: s.phone ?? '', address: s.address ?? '', notes: s.notes ?? '', autoRenew: s.autoRenew, groupId: s.groupId ?? '' });
   const save = useMutation({
-    mutationFn: () => updateSubscriber(s.id, { fullName: f.fullName.trim(), phone: f.phone.trim() || null, address: f.address.trim() || null, notes: f.notes.trim() || null, autoRenew: f.autoRenew }),
+    mutationFn: () => updateSubscriber(s.id, { fullName: f.fullName.trim(), phone: f.phone.trim() || null, address: f.address.trim() || null, notes: f.notes.trim() || null, autoRenew: f.autoRenew, groupId: f.groupId || null }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['subscriber', s.id] });
       void qc.invalidateQueries({ queryKey: ['subscribers'] });
@@ -203,6 +204,10 @@ function EditModal({ s, onClose }: { s: SubscriberDetail; onClose: () => void })
         <TextField label={t('phone')} ltr inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
         <TextField label={t('address')} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} />
         <TextField label={t('notes')} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} />
+        <SelectField label={t('group')} value={f.groupId} onChange={(e) => setF({ ...f, groupId: e.target.value })}>
+          <option value="">{t('noGroup')}</option>
+          {groups.data?.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+        </SelectField>
         <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" checked={f.autoRenew} onChange={(e) => setF({ ...f, autoRenew: e.target.checked })} className="h-5 w-5" />
           {t('autoRenew')}

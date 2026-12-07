@@ -525,3 +525,10 @@ export interface StaffRole {
   permissions: string[];
   users: number;
 }
+
+export interface SubscriberGroup {
+  id: string;
+  name: string;
+  notes: string | null;
+  subscribers: number;
+}

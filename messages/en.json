@@ -734,6 +734,18 @@
             "manage": "Customer reminders and the send log"
           }
         }
+      },
+      "groups": {
+        "title": "Customer groups",
+        "hint": "Your own labels for sets of customers, such as a neighbourhood or a tower. Filter the list by them.",
+        "empty": "No groups yet.",
+        "count": "{count, plural, one {# customer} other {# customers}}",
+        "rename": "Rename",
+        "delete": "Delete",
+        "name": "Group name",
+        "newName": "New group",
+        "add": "Add group",
+        "deleteBody": "Delete the group {name}? Its customers stay, with no group."
       }
     },
     "subscribers": {
@@ -853,7 +865,8 @@
       "enableBody": "The customer can sign in again.",
       "disable": "Disable",
       "disableBody": "The login is closed and open sessions are ended until you enable it again.",
-      "import": "Import"
+      "import": "Import",
+      "noGroup": "No group"
     },
     "import": {
       "back": "← All subscribers",
