@@ -20,6 +20,7 @@ const ADMIN_ROLES: Role[] = ['SUPER_ADMIN', 'TENANT_ADMIN'];
 export const ADMIN_NAV: NavItem[] = [
   { key: 'dashboard', href: '/dashboard', roles: ADMIN_ROLES },
   { key: 'payments', href: '/payments', roles: ADMIN_ROLES },
+  { key: 'subscribers', href: '/subscribers', roles: ADMIN_ROLES },
   { key: 'vouchers', href: '/vouchers', roles: ADMIN_ROLES },
   { key: 'sell', href: '/pos/sell', roles: ADMIN_ROLES },
   { key: 'shifts', href: '/shifts', roles: ADMIN_ROLES },

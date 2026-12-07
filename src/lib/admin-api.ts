@@ -1,7 +1,8 @@
 import { ApiError, apiErrorFrom } from './api-client';
 import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
-  Sale, SalesReport, Shift, Summary, Tenant, TenantUser, TopUp, Transaction, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
+  Sale, SalesReport, Shift, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
+  Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
 } from './admin-types';
 
 /**
@@ -155,3 +156,38 @@ export const changePassword = (currentPassword: string, newPassword: string) => 
 export const getSummary = (tenantId?: string) => api<Summary>('reports/summary', { tenantId });
 export const getSales = (f: { tenantId?: string; from?: string; to?: string }) => api<SalesReport>('reports/sales', f);
 export const getUsage = (f: { tenantId?: string; from?: string; to?: string }) => api<UsageReport>('reports/usage', f);
+
+// ---- subscribers
+export interface SubscriberFilter { tenantId?: string; status?: SubscriberStatus; planId?: string; resellerId?: string; q?: string; online?: boolean; debtors?: boolean; expiringInDays?: number }
+export const listSubscribers = (f: SubscriberFilter, cursor?: string, limit = 50) => api<Page<Subscriber>>('subscribers', { ...f, cursor, limit });
+export const getSubscriberSummary = (tenantId?: string) => api<SubscriberSummary>('subscribers/summary', { tenantId });
+export const getSubscriber = (id: string) => api<SubscriberDetail>(`subscribers/${id}`);
+export interface SubscriberInput { username: string; fullName: string; planId: string; service?: 'PPPOE' | 'HOTSPOT'; password?: string; phone?: string; address?: string; notes?: string; staticIp?: string; boundMac?: string; activate?: boolean; tenantId?: string }
+export const createSubscriber = (input: SubscriberInput, key: string) => send<SubscriberCreated>('POST', 'subscribers', input, { 'idempotency-key': key });
+export type SubscriberChanges = Partial<{ fullName: string; phone: string | null; address: string | null; notes: string | null; staticIp: string | null; boundMac: string | null; planId: string; autoRenew: boolean }>;
+export const updateSubscriber = (id: string, changes: SubscriberChanges) => send<Subscriber>('PATCH', `subscribers/${id}`, changes);
+export interface RenewInput { periods?: number; planId?: string; payWith?: 'BALANCE'; allowDebt?: boolean; tender?: { method: 'CASH'; received: string } }
+export const renewSubscriber = (id: string, input: RenewInput, key: string) => send<{ subscriber: Subscriber; transactionId: string; total: string; retailTotal: string }>('POST', `subscribers/${id}/renew`, input, { 'idempotency-key': key });
+export const topUpSubscriber = (id: string, input: { amount: string; method?: 'CASH' | 'TRANSFER'; note?: string }, key: string) => send<unknown>('POST', `subscribers/${id}/balance`, input, { 'idempotency-key': key });
+export const addSubscriberDebt = (id: string, input: { amount: string; note?: string }, key: string) => send<unknown>('POST', `subscribers/${id}/debt`, input, { 'idempotency-key': key });
+export const setSubscriberExpiry = (id: string, expiresAt: string) => send<Subscriber>('POST', `subscribers/${id}/expiry`, { expiresAt });
+export const disableSubscriber = (id: string) => send<Subscriber>('POST', `subscribers/${id}/disable`);
+export const enableSubscriber = (id: string) => send<Subscriber>('POST', `subscribers/${id}/enable`);
+export const disconnectSubscriber = (id: string) => send<{ queued: number }>('POST', `subscribers/${id}/disconnect`);
+export const resetSubscriberPassword = (id: string, password?: string) => send<{ password: string }>('POST', `subscribers/${id}/password`, password ? { password } : {});
+export const deleteSubscriber = (id: string) => send<{ deleted: boolean }>('DELETE', `subscribers/${id}`);
+export const refundSubscriberCharge = (id: string, transactionId: string) => send<{ subscriber: Subscriber }>('POST', `subscribers/${id}/charges/${transactionId}/refund`);
+export const getSubscriberLedger = (id: string, cursor?: string) => api<{ balance: string; items: SubscriberLedgerEntry[]; nextCursor: string | null }>(`subscribers/${id}/ledger`, { cursor, limit: 20 });
+export const getUsageHistory = (id: string, from?: string, to?: string) => api<UsageHistory>(`subscribers/${id}/usage-history`, { from, to });
+export const listSubscriberSessions = (id: string, cursor?: string) => api<{ items: SubscriberSession[]; nextCursor: string | null }>(`subscribers/${id}/sessions`, { cursor, limit: 25 });
+export async function exportSubscriberSessions(id: string): Promise<{ blob: Blob; filename: string }> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/v1/subscribers/${encodeURIComponent(id)}/sessions/export`, { credentials: 'same-origin', cache: 'no-store', headers: CSRF, signal: AbortSignal.timeout(120_000) });
+  } catch (e) {
+    throw new ApiError(0, e instanceof Error ? e.message : 'Network error');
+  }
+  if (!res.ok) throw apiErrorFrom(res.status, null, res.statusText);
+  const named = /filename="?([^";]+)"?/i.exec(res.headers.get('content-disposition') ?? '')?.[1];
+  return { blob: await res.blob(), filename: named ?? 'sessions.csv' };
+}

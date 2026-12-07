@@ -57,3 +57,14 @@ export const device = (over: Partial<NasDevice> = {}): NasDevice => ({
 export const user = (over: Record<string, unknown> = {}) => ({
   id: 'u2', email: 'kiosk@x.test', role: 'RESELLER', tenantId: 't1', resellerId: 'r1', locale: 'ar', isActive: true, lastLoginAt: null, ...over,
 });
+
+export const subscriber = (over: Partial<import('@/lib/admin-types').Subscriber> = {}): import('@/lib/admin-types').Subscriber => ({
+  id: '11111111-1111-4111-8111-111111111111', username: 'ali.home', fullName: 'Ali Hassan', phone: '0912345678', address: null, notes: null, service: 'PPPOE', status: 'ACTIVE',
+  planId: 'p1', planCode: 'WEEK', planName: 'Weekly', resellerId: null, resellerName: null, groupId: null, groupName: null, staticIp: null, boundMac: null,
+  activatedAt: '2026-11-20T10:00:00.000Z', expiresAt: '2026-12-20T10:00:00.000Z', balance: '0.00', debtSince: null, disabledReason: null, autoRenew: false, autoRenewError: null,
+  daysLeft: 12, createdAt: '2026-11-20T10:00:00.000Z', online: false, usage: { seconds: 0, bytes: 0, lastSessionAt: null }, ...over,
+});
+
+export const subscriberDetail = (over: Partial<import('@/lib/admin-types').SubscriberDetail> = {}): import('@/lib/admin-types').SubscriberDetail => ({
+  ...subscriber(), throttled: false, recentSessions: [], renewals: [], ...over,
+});

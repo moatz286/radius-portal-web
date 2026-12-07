@@ -314,3 +314,123 @@ export interface TenantUser {
   isActive: boolean;
   lastLoginAt: string | null;
 }
+
+// ---- subscribers (docs/subscribers.md)
+
+export type SubscriberStatus = 'PENDING' | 'ACTIVE' | 'EXPIRED' | 'DISABLED';
+export const SUBSCRIBER_STATUSES: SubscriberStatus[] = ['PENDING', 'ACTIVE', 'EXPIRED', 'DISABLED'];
+
+export interface SubscriberQuota {
+  data: { capBytes: number | null; usedBytes: number; remainingBytes: number | null };
+  time: { capSeconds: number | null; usedSeconds: number; remainingSeconds: number | null };
+}
+
+export interface Subscriber {
+  id: string;
+  username: string;
+  fullName: string;
+  phone: string | null;
+  address: string | null;
+  notes: string | null;
+  service: 'PPPOE' | 'HOTSPOT';
+  status: SubscriberStatus;
+  planId: string;
+  planCode: string | null;
+  planName: string | null;
+  resellerId: string | null;
+  resellerName: string | null;
+  groupId: string | null;
+  groupName: string | null;
+  staticIp: string | null;
+  boundMac: string | null;
+  activatedAt: string | null;
+  expiresAt: string | null;
+  /** Credit when positive, debt when negative. */
+  balance: string;
+  debtSince: string | null;
+  disabledReason: 'ADMIN' | 'DEBT' | null;
+  autoRenew: boolean;
+  autoRenewError: string | null;
+  daysLeft: number | null;
+  createdAt: string;
+  online?: boolean;
+  usage?: { seconds: number; bytes: number; lastSessionAt: string | null };
+  quota?: SubscriberQuota;
+}
+
+export interface SubscriberSession {
+  id: string;
+  startedAt: string;
+  stoppedAt: string | null;
+  seconds: number | null;
+  inputOctets: number | null;
+  outputOctets: number | null;
+  ip: string | null;
+  mac: string | null;
+  device: string | null;
+  terminateCause: string | null;
+}
+
+export interface SubscriberRenewal {
+  transactionId: string;
+  at: string;
+  amount: string;
+  periods: number;
+  planCode: string | null;
+  expiresAt: string | null;
+  createdBy: string | null;
+}
+
+export interface SubscriberDetail extends Subscriber {
+  throttled: boolean;
+  recentSessions: SubscriberSession[];
+  renewals: SubscriberRenewal[];
+}
+
+export interface SubscriberSummary {
+  total: number;
+  pending: number;
+  active: number;
+  expired: number;
+  disabled: number;
+  online: number;
+  expiringIn3Days: number;
+  debtors: number;
+  totalDebt: string;
+  totalCredit: string;
+}
+
+export interface SubscriberCreated {
+  subscriber: Subscriber;
+  /** Shown once; null when the same request was replayed. */
+  password: string | null;
+  activation: { transactionId: string; total: string; retailTotal: string; balance: string | null } | null;
+}
+
+export interface UsageDay {
+  day: string;
+  sessions: number;
+  seconds: number;
+  inputOctets: number;
+  outputOctets: number;
+}
+
+export interface UsageHistory {
+  subscriberId: string;
+  username: string;
+  from: string;
+  to: string;
+  totals: { sessions: number; seconds: number; inputOctets: number; outputOctets: number; averageBytesPerDay: number; busiestDay: { day: string; bytes: number } | null };
+  days: UsageDay[];
+}
+
+export interface SubscriberLedgerEntry {
+  id: string;
+  kind: string;
+  amount: string;
+  balanceAfter: string;
+  note: string | null;
+  method: string | null;
+  transactionId: string | null;
+  createdAt: string;
+}
