@@ -693,7 +693,66 @@
       "enable": "تفعيل",
       "enableBody": "يمكن للعميل الدخول من جديد.",
       "disable": "تعطيل",
-      "disableBody": "يُغلق الدخول وتُنهى الجلسات المفتوحة حتى تعيد التفعيل."
+      "disableBody": "يُغلق الدخول وتُنهى الجلسات المفتوحة حتى تعيد التفعيل.",
+      "import": "استيراد"
+    },
+    "import": {
+      "back": "← كل المشتركين",
+      "title": "استيراد المشتركين",
+      "subtitle": "انقل العملاء من نظام آخر بملف CSV. لا يُحتسب أي مبلغ.",
+      "file": "ملف CSV",
+      "chooseFile": "اختر ملفًا",
+      "noFile": "لم يُختر ملف",
+      "columns": "السطر الأول: أسماء الأعمدة. المطلوب: username وname. الاختياري: password وplan (رمز الباقة) وexpires (2026-12-31) وbalance (الدين بالسالب) وgroup وphone وaddress وnotes وservice وstaticip وmac.",
+      "defaultPlan": "الباقة للأسطر التي بلا باقة",
+      "defaultPlanHint": "تُستخدم عندما لا يحدد السطر باقة",
+      "noDefaultPlan": "بلا: كل سطر يحدد باقته",
+      "createGroups": "إنشاء المجموعات غير الموجودة",
+      "tooBig": "الملف كبير جدًا. قسّمه إلى ملفات أصغر.",
+      "check": "فحص الملف",
+      "apply": "استيراد",
+      "checkedTitle": "تم الفحص ولم يُحفظ شيء بعد",
+      "doneTitle": "تم الاستيراد",
+      "summary": {
+        "rows": "الأسطر",
+        "ok": "سليمة",
+        "failed": "بها مشاكل",
+        "withBalance": "برصيد"
+      },
+      "groupsWould": "{count, plural, one {ستُنشأ مجموعة جديدة} two {ستُنشأ مجموعتان جديدتان} few {ستُنشأ # مجموعات جديدة} many {ستُنشأ # مجموعة جديدة} other {ستُنشأ # مجموعة جديدة}}",
+      "groupsCreated": "{count, plural, one {أُنشئت مجموعة} two {أُنشئت مجموعتان} few {أُنشئت # مجموعات} many {أُنشئت # مجموعة} other {أُنشئت # مجموعة}}",
+      "ignored": "أعمدة متجاهلة: {columns}",
+      "problems": "{count, plural, one {سطر واحد به مشكلة وسيُتخطى} two {سطران بهما مشكلة وسيُتخطيان} few {# أسطر بها مشاكل وستُتخطى} many {# سطرًا بها مشاكل وستُتخطى} other {# سطر بها مشاكل وستُتخطى}}",
+      "line": "السطر {row}",
+      "moreProblems": "و{count} أخرى.",
+      "passwordsTitle": "{count, plural, one {أُنشئت كلمة مرور واحدة} two {أُنشئت كلمتا مرور} few {أُنشئت # كلمات مرور} many {أُنشئت # كلمة مرور} other {أُنشئت # كلمة مرور}}",
+      "passwordsBody": "هذه الأسطر بلا كلمة مرور. تظهر الآن فقط: نزّلها وسلّمها للعملاء.",
+      "downloadPasswords": "تنزيل كلمات المرور",
+      "username": "اسم المستخدم",
+      "password": "كلمة المرور",
+      "codes": {
+        "UNKNOWN": "لم يُقبل السطر",
+        "INVALID_USERNAME": "اسم المستخدم غير صالح (من 3 إلى 40 حرفًا إنجليزيًا صغيرًا أو أرقامًا أو . _ -)",
+        "DUPLICATE_IN_FILE": "اسم المستخدم مكرر في الملف",
+        "USERNAME_TAKEN": "اسم المستخدم مستخدم من قبل",
+        "INVALID_NAME": "الاسم ناقص أو طويل جدًا",
+        "INVALID_PASSWORD": "كلمة المرور غير صالحة",
+        "PLAN_NOT_FOUND": "الباقة غير موجودة",
+        "INVALID_SERVICE": "الخدمة يجب أن تكون PPPOE أو HOTSPOT",
+        "INVALID_EXPIRY": "تاريخ الانتهاء غير صالح",
+        "INVALID_BALANCE": "الرصيد غير صالح",
+        "INVALID_IP": "عنوان IP غير صالح",
+        "INVALID_MAC": "عنوان MAC غير صالح",
+        "GROUP_NOT_FOUND": "المجموعة غير موجودة"
+      },
+      "fileErrors": {
+        "CSV_EMPTY": "الملف فارغ.",
+        "CSV_UNREADABLE": "تعذّرت قراءة الملف كجدول.",
+        "CSV_MISSING_COLUMNS": "يجب أن يسمّي السطر الأول العمودين username وname على الأقل.",
+        "CSV_TOO_MANY_ROWS": "الملف فيه أكثر من 2000 سطر. قسّمه إلى ملفات أصغر.",
+        "PLAN_NOT_FOUND": "لم يُعثر على الباقة الافتراضية.",
+        "RESELLER_NOT_FOUND": "لم يُعثر على الموزّع."
+      }
     }
   },
   "Pos": {

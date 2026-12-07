@@ -181,7 +181,17 @@ function Subscribers() {
   const pick = (k: typeof quick) => setQuick((cur) => (cur === k ? '' : k));
   return (
     <>
-      <PageHeader title={t('title')} actions={<Button onClick={() => setCreating(true)}>{t('create')}</Button>} />
+      <PageHeader
+        title={t('title')}
+        actions={
+          <>
+            <Link href="/subscribers/import" className="inline-flex min-h-11 items-center rounded-xl border border-zinc-300 px-4 text-sm font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+              {t('import')}
+            </Link>
+            <Button onClick={() => setCreating(true)}>{t('create')}</Button>
+          </>
+        }
+      />
       {s && (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
           <Tile label={t('summary.total')} value={s.total} active={quick === '' && !status} onClick={() => { setQuick(''); setStatus(''); }} />

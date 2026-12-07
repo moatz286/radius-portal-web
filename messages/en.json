@@ -693,7 +693,66 @@
       "enable": "Enable",
       "enableBody": "The customer can sign in again.",
       "disable": "Disable",
-      "disableBody": "The login is closed and open sessions are ended until you enable it again."
+      "disableBody": "The login is closed and open sessions are ended until you enable it again.",
+      "import": "Import"
+    },
+    "import": {
+      "back": "← All subscribers",
+      "title": "Import subscribers",
+      "subtitle": "Move customers in from another system with a CSV file. Nothing is charged.",
+      "file": "CSV file",
+      "chooseFile": "Choose a file",
+      "noFile": "No file chosen",
+      "columns": "First line: column names. Needed: username, name. Optional: password, plan (a plan code), expires (2026-12-31), balance (a debt is negative), group, phone, address, notes, service, staticip, mac.",
+      "defaultPlan": "Plan for rows without one",
+      "defaultPlanHint": "Used when a row has no plan column value",
+      "noDefaultPlan": "None: every row names its plan",
+      "createGroups": "Create groups that do not exist yet",
+      "tooBig": "This file is too big. Split it into smaller files.",
+      "check": "Check the file",
+      "apply": "Import",
+      "checkedTitle": "Checked, nothing was saved yet",
+      "doneTitle": "Imported",
+      "summary": {
+        "rows": "Rows",
+        "ok": "Good",
+        "failed": "With problems",
+        "withBalance": "With a balance"
+      },
+      "groupsWould": "{count, plural, one {# new group will be created} other {# new groups will be created}}",
+      "groupsCreated": "{count, plural, one {# group created} other {# groups created}}",
+      "ignored": "Ignored columns: {columns}",
+      "problems": "{count, plural, one {# row has a problem and will be skipped} other {# rows have problems and will be skipped}}",
+      "line": "Line {row}",
+      "moreProblems": "And {count} more.",
+      "passwordsTitle": "{count, plural, one {# password was made} other {# passwords were made}}",
+      "passwordsBody": "These rows had no password. They are shown only now: download them and hand them to the customers.",
+      "downloadPasswords": "Download the passwords",
+      "username": "Username",
+      "password": "Password",
+      "codes": {
+        "UNKNOWN": "The row was not accepted",
+        "INVALID_USERNAME": "The username is not valid (3-40 lowercase letters, digits, . _ -)",
+        "DUPLICATE_IN_FILE": "The username appears twice in the file",
+        "USERNAME_TAKEN": "The username is already taken",
+        "INVALID_NAME": "The name is missing or too long",
+        "INVALID_PASSWORD": "The password is not valid",
+        "PLAN_NOT_FOUND": "The plan was not found",
+        "INVALID_SERVICE": "The service must be PPPOE or HOTSPOT",
+        "INVALID_EXPIRY": "The end date is not valid",
+        "INVALID_BALANCE": "The balance is not valid",
+        "INVALID_IP": "The IP address is not valid",
+        "INVALID_MAC": "The MAC address is not valid",
+        "GROUP_NOT_FOUND": "The group was not found"
+      },
+      "fileErrors": {
+        "CSV_EMPTY": "The file is empty.",
+        "CSV_UNREADABLE": "The file could not be read as a table.",
+        "CSV_MISSING_COLUMNS": "The first line must name at least the columns username and name.",
+        "CSV_TOO_MANY_ROWS": "The file has more than 2000 rows. Split it into smaller files.",
+        "PLAN_NOT_FOUND": "The default plan was not found.",
+        "RESELLER_NOT_FOUND": "The reseller was not found."
+      }
     }
   },
   "Pos": {

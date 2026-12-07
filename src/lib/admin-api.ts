@@ -1,7 +1,7 @@
 import { ApiError, apiErrorFrom } from './api-client';
 import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
-  Sale, SalesReport, Shift, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
+  Sale, SalesReport, Shift, ImportReport, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
 } from './admin-types';
 
@@ -191,3 +191,4 @@ export async function exportSubscriberSessions(id: string): Promise<{ blob: Blob
   const named = /filename="?([^";]+)"?/i.exec(res.headers.get('content-disposition') ?? '')?.[1];
   return { blob: await res.blob(), filename: named ?? 'sessions.csv' };
 }
+export const importSubscribers = (input: { csv: string; planId?: string; createGroups?: boolean; dryRun: boolean; tenantId?: string }) => send<ImportReport>('POST', 'subscribers/import', input);

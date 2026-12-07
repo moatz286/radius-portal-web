@@ -434,3 +434,20 @@ export interface SubscriberLedgerEntry {
   transactionId: string | null;
   createdAt: string;
 }
+
+export interface ImportRow {
+  row: number;
+  username: string;
+  ok: boolean;
+  error?: { code: string; message: string };
+  /** A password that was made for the row; shown once. */
+  password?: string;
+}
+
+export interface ImportReport {
+  dryRun: boolean;
+  fileError: string | null;
+  summary: { rows: number; ok: number; failed: number; newGroups: number; withBalance: number; generatedPasswords: number };
+  ignoredColumns: string[];
+  rows: ImportRow[];
+}
