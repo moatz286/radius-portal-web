@@ -28,6 +28,7 @@ export const ADMIN_NAV: NavItem[] = [
   { key: 'shifts', href: '/shifts', roles: ADMIN_ROLES },
   { key: 'sessions', href: '/sessions', roles: ADMIN_ROLES },
   { key: 'plans', href: '/plans', roles: ADMIN_ROLES },
+  { key: 'addons', href: '/addons', roles: ADMIN_ROLES, permission: 'subscribers.setup' },
   { key: 'resellers', href: '/resellers', roles: ADMIN_ROLES },
   { key: 'ledger', href: '/ledger', roles: ADMIN_ROLES },
   { key: 'reports', href: '/reports', roles: ADMIN_ROLES, permission: 'reports.view' },

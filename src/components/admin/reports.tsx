@@ -3,12 +3,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { getSales, getUsage } from '@/lib/admin-api';
+import { getSales, getTopUsage, getUsage } from '@/lib/admin-api';
 import { downloadText, toCsv } from '@/lib/csv';
 import { describeBytes, formatAmount, formatMoney, formatSeconds } from '@/lib/format';
 import { addDays, formatDay, khartoumDay } from '@/lib/khartoum';
 import { EmptyState, ErrorState, LoadingBlock, PageHeader } from '@/components/ui/states';
-import { Button, Card, TextField } from '@/components/ui/ui';
+import { Button, Card, SelectField, TextField } from '@/components/ui/ui';
+import { Link } from '@/i18n/navigation';
 import { useScope } from './auth';
 import { NeedsTenant } from './shell';
 
@@ -35,6 +36,8 @@ function Reports() {
   const rangeOk = /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) && from <= to && Date.parse(to) - Date.parse(from) < 366 * 86_400_000;
   const sales = useQuery({ queryKey: ['sales', tenantId, from, to], queryFn: () => getSales({ tenantId, from, to }), enabled: rangeOk });
   const usage = useQuery({ queryKey: ['usage', tenantId, from, to], queryFn: () => getUsage({ tenantId, from, to }), enabled: rangeOk });
+  const [sort, setSort] = useState<'bytes' | 'seconds'>('bytes');
+  const top = useQuery({ queryKey: ['top-usage', tenantId, from, to, sort], queryFn: () => getTopUsage({ tenantId, from, to, sort, limit: 20 }), enabled: rangeOk });
   const bytes = (n: number) => { const b = describeBytes(n); return u(b.unit, { value: b.value }); };
 
   return (
@@ -93,6 +96,32 @@ function Reports() {
             <tbody>
               {usage.data.days.map((d) => (
                 <tr key={d.day} className="border-t border-zinc-200 dark:border-zinc-800"><td className="py-1.5">{formatDay(d.day, locale)}</td><td>{d.sessions}</td><td dir="ltr" className="text-start">{formatSeconds(d.seconds)}</td><td><bdi dir="ltr">{bytes(d.outputOctets)}</bdi></td><td><bdi dir="ltr">{bytes(d.inputOctets)}</bdi></td></tr>
+              ))}
+            </tbody>
+          </table></div>
+        ))}
+      </section>
+
+      <section aria-labelledby="top-h" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="top-h" className="text-lg font-semibold">{t('top')}</h2>
+          <SelectField label={t('topSort')} value={sort} onChange={(e) => setSort(e.target.value as 'bytes' | 'seconds')}>
+            <option value="bytes">{t('topByData')}</option>
+            <option value="seconds">{t('topByTime')}</option>
+          </SelectField>
+        </div>
+        {top.isPending && rangeOk && <LoadingBlock rows={2} />}
+        {top.error && <ErrorState error={top.error} onRetry={() => void top.refetch()} />}
+        {top.data && (top.data.items.length === 0 ? <EmptyState title={t('noTop')} /> : (
+          <div className="overflow-x-auto"><table className="w-full text-sm [&_td]:whitespace-nowrap [&_td]:px-2 [&_th]:whitespace-nowrap [&_th]:px-2">
+            <thead><tr><th className="py-1 text-start font-medium">#</th><th className="text-start font-medium">{t('customer')}</th><th className="text-start font-medium">{t('hours')}</th><th className="text-start font-medium">{t('download')}</th><th className="text-start font-medium">{t('upload')}</th></tr></thead>
+            <tbody>
+              {top.data.items.map((r) => (
+                <tr key={r.subscriberId} className="border-t border-zinc-200 dark:border-zinc-800">
+                  <td className="py-1.5">{r.rank}</td>
+                  <td><Link href={`/subscribers/${r.subscriberId}`} className="underline">{r.fullName}</Link> <bdi dir="ltr" className="font-mono text-zinc-500">{r.username}</bdi></td>
+                  <td dir="ltr" className="text-start">{formatSeconds(r.seconds)}</td><td><bdi dir="ltr">{bytes(r.outputOctets)}</bdi></td><td><bdi dir="ltr">{bytes(r.inputOctets)}</bdi></td>
+                </tr>
               ))}
             </tbody>
           </table></div>

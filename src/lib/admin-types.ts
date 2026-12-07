@@ -547,3 +547,27 @@ export interface TrashedSubscriber extends Subscriber {
   trashedAt: string;
   purgeAt: string;
 }
+
+export interface AddOn {
+  id: string;
+  code: string;
+  name: string;
+  price: string;
+  extraMiB: number | null;
+  extraSeconds: number | null;
+  isActive: boolean;
+}
+
+export interface TopUsageRow {
+  rank: number;
+  subscriberId: string;
+  username: string;
+  fullName: string;
+  planCode: string;
+  sessions: number;
+  seconds: number;
+  inputOctets: number;
+  outputOctets: number;
+  totalBytes: number;
+}
+export interface TopUsage { from: string; to: string; sort: 'bytes' | 'seconds'; items: TopUsageRow[] }

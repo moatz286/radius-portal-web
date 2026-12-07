@@ -6,7 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import {
   disableSubscriber, disconnectSubscriber, enableSubscriber, exportSubscriberSessions, getSubscriber, getSubscriberLedger, getUsageHistory, listGroups, listPlans,
-  listSubscriberSessions, refundSubscriberCharge, renewSubscriber, resetSubscriberPassword, topUpSubscriber, updateSubscriber,
+  buyAddOn, listAddOns, listSubscriberSessions, refundSubscriberCharge, renewSubscriber, resetSubscriberPassword, topUpSubscriber, updateSubscriber,
 } from '@/lib/admin-api';
 import type { SubscriberDetail, SubscriberQuota, UsageDay } from '@/lib/admin-types';
 import { downloadBlob } from '@/lib/csv';
@@ -115,6 +115,50 @@ function RenewModal({ s, onClose }: { s: SubscriberDetail; onClose: () => void }
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>{tc('actions.cancel')}</Button>
           <Button type="submit" disabled={!valid || save.isPending}>{t('renew')}</Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+function BuyAddOnModal({ s, onClose }: { s: SubscriberDetail; onClose: () => void }) {
+  const t = useTranslations('Admin.subscribers');
+  const tc = useTranslations('Admin');
+  const qc = useQueryClient();
+  const list = useQuery({ queryKey: ['addons', 'buy'], queryFn: () => listAddOns(), staleTime: 60_000 });
+  const [key] = useState(newKey);
+  const [addOnId, setAddOnId] = useState('');
+  const [payWith, setPayWith] = useState<'' | 'BALANCE'>('');
+  const [allowDebt, setAllowDebt] = useState(false);
+  const save = useMutation({
+    mutationFn: () => buyAddOn(s.id, { addOnId, payWith: payWith || undefined, allowDebt: payWith === 'BALANCE' ? allowDebt : undefined }, key),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['subscriber', s.id] });
+      void qc.invalidateQueries({ queryKey: ['subscribers'] });
+      onClose();
+    },
+  });
+  return (
+    <Modal title={t('buyAddOn')} onClose={onClose} closeLabel={tc('actions.close')}>
+      <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (addOnId) save.mutate(); }}>
+        <SelectField label={t('addOn')} value={addOnId} onChange={(e) => setAddOnId(e.target.value)}>
+          <option value="">{t('pickAddOn')}</option>
+          {list.data?.filter((a) => a.isActive).map((a) => <option key={a.id} value={a.id}>{a.name} · {a.price}</option>)}
+        </SelectField>
+        <SelectField label={t('payWith')} value={payWith} onChange={(e) => setPayWith(e.target.value as '' | 'BALANCE')}>
+          <option value="">{t('payDirect')}</option>
+          <option value="BALANCE">{t('payBalance')}</option>
+        </SelectField>
+        {payWith === 'BALANCE' && (
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input type="checkbox" checked={allowDebt} onChange={(e) => setAllowDebt(e.target.checked)} className="h-5 w-5" />
+            {t('allowDebt')}
+          </label>
+        )}
+        <InlineError error={save.error} />
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>{tc('actions.cancel')}</Button>
+          <Button type="submit" disabled={!addOnId || save.isPending}>{t('buyAddOn')}</Button>
         </div>
       </form>
     </Modal>
@@ -416,7 +460,7 @@ function RenewalsSection({ s }: { s: SubscriberDetail }) {
 
 // ---- the screen
 
-type Dialog = null | 'renew' | 'topUp' | 'password' | 'edit' | 'disable' | 'enable' | 'disconnect';
+type Dialog = null | 'renew' | 'topUp' | 'password' | 'edit' | 'disable' | 'enable' | 'disconnect' | 'addon';
 
 export function SubscriberDetailScreen({ id }: { id: string }) {
   const t = useTranslations('Admin.subscribers');
@@ -444,6 +488,7 @@ export function SubscriberDetailScreen({ id }: { id: string }) {
               <>
                 <Button onClick={() => setDialog('renew')} disabled={s.status === 'DISABLED'}>{t('renew')}</Button>
                 <Button variant="secondary" onClick={() => setDialog('topUp')}>{t('topUp')}</Button>
+                <Button variant="secondary" onClick={() => setDialog('addon')} disabled={s.status === 'DISABLED'}>{t('buyAddOn')}</Button>
                 <Button variant="secondary" onClick={() => setDialog('edit')}>{t('edit')}</Button>
               </>
             }
@@ -491,6 +536,7 @@ export function SubscriberDetailScreen({ id }: { id: string }) {
           <SessionsSection id={id} username={s.username} />
           <LedgerSection id={id} />
           {dialog === 'renew' && <RenewModal s={s} onClose={close} />}
+          {dialog === 'addon' && <BuyAddOnModal s={s} onClose={close} />}
           {dialog === 'topUp' && <TopUpModal s={s} onClose={close} />}
           {dialog === 'password' && <PasswordModal s={s} onClose={close} />}
           {dialog === 'edit' && <EditModal s={s} onClose={close} />}

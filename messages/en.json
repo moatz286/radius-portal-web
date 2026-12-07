@@ -130,7 +130,8 @@
       "tenants": "Providers",
       "sell": "Sell vouchers",
       "shifts": "Shifts",
-      "subscribers": "Subscribers"
+      "subscribers": "Subscribers",
+      "addons": "Add-ons"
     },
     "roles": {
       "SUPER_ADMIN": "Platform operator",
@@ -510,7 +511,13 @@
       "hours": "Online time (h:mm)",
       "download": "Downloaded",
       "upload": "Uploaded",
-      "export": "Export CSV"
+      "export": "Export CSV",
+      "top": "Heaviest users",
+      "topSort": "Rank by",
+      "topByData": "Data used",
+      "topByTime": "Online time",
+      "customer": "Customer",
+      "noTop": "No usage to rank in this period."
     },
     "devices": {
       "title": "Devices",
@@ -888,7 +895,10 @@
           "disable": "Disable {count, plural, one {# customer} other {# customers}}? Their open sessions end.",
           "delete": "Move {count, plural, one {# customer} other {# customers}} to the trash? They can be restored for 30 days."
         }
-      }
+      },
+      "buyAddOn": "Buy an add-on",
+      "addOn": "Add-on",
+      "pickAddOn": "Choose an add-on"
     },
     "import": {
       "back": "← All subscribers",
@@ -964,6 +974,25 @@
       "purge": "Delete for good",
       "purgeBody": "Delete {count, plural, one {# customer} other {# customers}} for good? The login goes. The ledgers and accounting history stay. This cannot be undone.",
       "emptyBody": "Delete everything in the trash for good? This cannot be undone."
+    },
+    "addons": {
+      "title": "Add-ons",
+      "subtitle": "Extra data or time a customer can buy on top of their plan.",
+      "create": "New add-on",
+      "edit": "Edit add-on",
+      "editShort": "Edit",
+      "empty": "No add-ons yet",
+      "emptyHint": "Add a top-up pack, such as 5 GB extra.",
+      "inactive": "Off",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "code": "Code",
+      "name": "Name",
+      "price": "Price",
+      "giveOne": "Give extra data, extra time, or both.",
+      "extraData": "Extra data (GB)",
+      "extraTime": "Extra time (hours)",
+      "invalid": "Check the fields: a name, a price, and extra data or at least one minute of time."
     }
   },
   "Pos": {

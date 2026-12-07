@@ -35,10 +35,13 @@ describe('overview', () => {
 describe('reports', () => {
   const sales = { from: '2026-11-01', to: '2026-11-27', total: '30000.00', count: 20, days: [{ day: '2026-11-26', count: 8, revenue: '12000.00' }, { day: '2026-11-27', count: 12, revenue: '18000.00' }] };
   const usage = { from: '2026-11-01', to: '2026-11-27', days: [{ day: '2026-11-27', sessions: 40, seconds: 7200, inputOctets: 1024 ** 2 * 300, outputOctets: 1024 ** 3 * 3 }] };
+const top = { from: '2026-11-01', to: '2026-11-27', sort: 'bytes', items: [{ rank: 1, subscriberId: 's1', username: 'heavy.user', fullName: 'Heavy User', planCode: 'P1', sessions: 4, seconds: 3600, inputOctets: 1024 ** 2, outputOctets: 1024 ** 3 * 7, totalBytes: 1 }] };
+  const noTop = on('GET', /subscribers\/top-usage$/, { body: { ...top, items: [] } });
   it('shows sales and usage and exports each as CSV', async () => {
     const download = vi.spyOn(csv, 'downloadText').mockImplementation(() => undefined);
-    const { calls } = stubApi(on('GET', /reports\/sales$/, { body: sales }), on('GET', /reports\/usage$/, { body: usage }));
+    const { calls } = stubApi(on('GET', /reports\/sales$/, { body: sales }), on('GET', /reports\/usage$/, { body: usage }), on('GET', /subscribers\/top-usage$/, { body: top }));
     renderScreen(<ReportsScreen />);
+    expect(await screen.findByText('Heavy User')).toBeTruthy();
     expect(await screen.findByText(/30,000 SDG/)).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Takings per day' })).toBeTruthy();
     expect(await screen.findByText('2:00')).toBeTruthy();
@@ -49,13 +52,14 @@ describe('reports', () => {
     expect(download.mock.calls[0][1]).toContain('2026-11-26,8,12000.00');
   });
   it('has empty states', async () => {
-    stubApi(on('GET', /reports\/sales$/, { body: { ...sales, days: [], total: '0.00', count: 0 } }), on('GET', /reports\/usage$/, { body: { ...usage, days: [] } }));
+    stubApi(on('GET', /reports\/sales$/, { body: { ...sales, days: [], total: '0.00', count: 0 } }), on('GET', /reports\/usage$/, { body: { ...usage, days: [] } }), noTop);
     renderScreen(<ReportsScreen />);
+    expect(await screen.findByText('No usage to rank in this period.')).toBeTruthy();
     expect(await screen.findByText('No sales in this period.')).toBeTruthy();
     expect(await screen.findByText('No usage in this period.')).toBeTruthy();
   });
   it('refuses a backwards range without calling the API again', async () => {
-    const { calls } = stubApi(on('GET', /reports\//, { body: { ...sales, days: [] } }));
+    const { calls } = stubApi(on('GET', /reports\//, { body: { ...sales, days: [] } }), noTop);
     renderScreen(<ReportsScreen />);
     await screen.findByText('No sales in this period.');
     const before = calls.length;
@@ -64,7 +68,7 @@ describe('reports', () => {
     expect(calls.length).toBe(before);
   });
   it('shows an error state per report', async () => {
-    stubApi(on('GET', /reports\/sales$/, { status: 500, body: {} }), on('GET', /reports\/usage$/, { body: { ...usage, days: [] } }));
+    stubApi(on('GET', /reports\/sales$/, { status: 500, body: {} }), on('GET', /reports\/usage$/, { body: { ...usage, days: [] } }), noTop);
     renderScreen(<ReportsScreen />);
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
   });

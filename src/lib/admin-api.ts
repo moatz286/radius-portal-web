@@ -2,7 +2,7 @@ import { ApiError, apiErrorFrom } from './api-client';
 import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
-  MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
+  AddOn, TopUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
   Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
 } from './admin-types';
 
@@ -230,3 +230,10 @@ export const bulkSubscribers = (action: BulkAction, ids: string[], key: string, 
 export const listTrash = (q: string, cursor?: string, tenantId?: string) => api<{ retentionDays: number; items: TrashedSubscriber[]; nextCursor: string | null }>('subscribers/trash', { q, cursor, limit: 50, tenantId });
 export const restoreFromTrash = (ids: string[], tenantId?: string) => send<BulkResult>('POST', 'subscribers/trash/restore', { ids, tenantId });
 export const purgeTrash = (input: { ids: string[] } | { all: true }, tenantId?: string) => send<BulkResult>('POST', 'subscribers/trash/purge', { ...input, tenantId });
+
+// ---- add-ons and top usage
+export const listAddOns = (tenantId?: string) => api<AddOn[]>('addons', { tenantId });
+export const createAddOn = (input: { tenantId?: string; code: string; name: string; price: string; extraMiB: number | null; extraSeconds: number | null }) => send<AddOn>('POST', 'addons', input);
+export const updateAddOn = (id: string, input: Partial<Pick<AddOn, 'name' | 'price' | 'extraMiB' | 'extraSeconds' | 'isActive'>>) => send<AddOn>('PATCH', `addons/${id}`, input);
+export const buyAddOn = (subscriberId: string, input: { addOnId: string; payWith?: 'BALANCE'; allowDebt?: boolean }, key: string) => send<{ addOn: Pick<AddOn, 'id' | 'code' | 'name' | 'extraMiB' | 'extraSeconds'> }>('POST', `subscribers/${subscriberId}/addons`, input, { 'idempotency-key': key });
+export const getTopUsage = (f: { tenantId?: string; from?: string; to?: string; sort?: 'bytes' | 'seconds'; limit?: number }) => api<TopUsage>('subscribers/top-usage', f);
