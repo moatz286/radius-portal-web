@@ -9,6 +9,8 @@ export interface AuthUser {
   role: Role;
   email: string;
   locale: string;
+  /** null: everything (an administrator without a staff role, and every non-administrator). A list: only these kinds of administrator work. */
+  permissions?: string[] | null;
 }
 
 export interface Page<T> {

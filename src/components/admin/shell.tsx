@@ -13,13 +13,15 @@ interface NavItem {
   key: string;
   href: string;
   roles: Role[];
+  /** A staff role must hold this to see the page. */
+  permission?: string;
 }
 
 const ADMIN_ROLES: Role[] = ['SUPER_ADMIN', 'TENANT_ADMIN'];
 
 export const ADMIN_NAV: NavItem[] = [
   { key: 'dashboard', href: '/dashboard', roles: ADMIN_ROLES },
-  { key: 'payments', href: '/payments', roles: ADMIN_ROLES },
+  { key: 'payments', href: '/payments', roles: ADMIN_ROLES, permission: 'payments.review' },
   { key: 'subscribers', href: '/subscribers', roles: ADMIN_ROLES },
   { key: 'vouchers', href: '/vouchers', roles: ADMIN_ROLES },
   { key: 'sell', href: '/pos/sell', roles: ADMIN_ROLES },
@@ -28,8 +30,8 @@ export const ADMIN_NAV: NavItem[] = [
   { key: 'plans', href: '/plans', roles: ADMIN_ROLES },
   { key: 'resellers', href: '/resellers', roles: ADMIN_ROLES },
   { key: 'ledger', href: '/ledger', roles: ADMIN_ROLES },
-  { key: 'reports', href: '/reports', roles: ADMIN_ROLES },
-  { key: 'devices', href: '/nas', roles: ADMIN_ROLES },
+  { key: 'reports', href: '/reports', roles: ADMIN_ROLES, permission: 'reports.view' },
+  { key: 'devices', href: '/nas', roles: ADMIN_ROLES, permission: 'devices.manage' },
   { key: 'settings', href: '/settings', roles: ADMIN_ROLES },
   { key: 'tenants', href: '/tenants', roles: ['SUPER_ADMIN'] },
 ];
@@ -87,7 +89,7 @@ export function Shell({ nav, namespace, children }: { nav: NavItem[]; namespace:
       router.replace('/login');
     },
   });
-  const items = nav.filter((n) => n.roles.includes(user.role));
+  const items = nav.filter((n) => n.roles.includes(user.role) && (!n.permission || !user.permissions || user.permissions.includes(n.permission)));
 
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
