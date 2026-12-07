@@ -532,3 +532,18 @@ export interface SubscriberGroup {
   notes: string | null;
   subscribers: number;
 }
+
+export type BulkAction = 'renew' | 'disconnect' | 'disable' | 'enable' | 'delete';
+
+export interface BulkResult {
+  action: string;
+  requested: number;
+  succeeded: number;
+  failed: number;
+  results: { id: string; username: string | null; ok: boolean; code?: string; message?: string }[];
+}
+
+export interface TrashedSubscriber extends Subscriber {
+  trashedAt: string;
+  purgeAt: string;
+}

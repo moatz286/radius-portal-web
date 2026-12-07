@@ -1,7 +1,7 @@
 import { ApiError, apiErrorFrom } from './api-client';
 import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
-  Sale, SalesReport, Shift, ImportReport, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
+  Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
   Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
 } from './admin-types';
@@ -225,3 +225,8 @@ export const listGroups = (tenantId?: string) => api<SubscriberGroup[]>('subscri
 export const createGroup = (input: { tenantId?: string; name: string; notes?: string }) => send<SubscriberGroup>('POST', 'subscriber-groups', input);
 export const updateGroup = (id: string, input: { name?: string; notes?: string | null }) => send<SubscriberGroup>('PATCH', `subscriber-groups/${id}`, input);
 export const deleteGroup = (id: string) => send<{ deleted: boolean; released: number }>('DELETE', `subscriber-groups/${id}`);
+export const bulkSubscribers = (action: BulkAction, ids: string[], key: string, extra: { periods?: number; tenantId?: string } = {}) =>
+  send<BulkResult>('POST', 'subscribers/bulk', { action, ids, ...extra }, { 'idempotency-key': key });
+export const listTrash = (q: string, cursor?: string, tenantId?: string) => api<{ retentionDays: number; items: TrashedSubscriber[]; nextCursor: string | null }>('subscribers/trash', { q, cursor, limit: 50, tenantId });
+export const restoreFromTrash = (ids: string[], tenantId?: string) => send<BulkResult>('POST', 'subscribers/trash/restore', { ids, tenantId });
+export const purgeTrash = (input: { ids: string[] } | { all: true }, tenantId?: string) => send<BulkResult>('POST', 'subscribers/trash/purge', { ...input, tenantId });

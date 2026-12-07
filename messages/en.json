@@ -866,7 +866,29 @@
       "disable": "Disable",
       "disableBody": "The login is closed and open sessions are ended until you enable it again.",
       "import": "Import",
-      "noGroup": "No group"
+      "noGroup": "No group",
+      "trash": "Trash",
+      "select": "Select {name}",
+      "bulk": {
+        "selected": "{count, plural, one {# customer selected} other {# customers selected}}",
+        "clear": "Clear",
+        "doneTitle": "Done",
+        "summary": "{ok} done, {failed} refused.",
+        "action": {
+          "renew": "Renew one period",
+          "disconnect": "Disconnect",
+          "enable": "Enable",
+          "disable": "Disable",
+          "delete": "Move to trash"
+        },
+        "ask": {
+          "renew": "Renew one period for {count, plural, one {# customer} other {# customers}}? Each is charged as a normal renewal.",
+          "disconnect": "End the open sessions of {count, plural, one {# customer} other {# customers}}?",
+          "enable": "Enable {count, plural, one {# customer} other {# customers}}?",
+          "disable": "Disable {count, plural, one {# customer} other {# customers}}? Their open sessions end.",
+          "delete": "Move {count, plural, one {# customer} other {# customers}} to the trash? They can be restored for 30 days."
+        }
+      }
     },
     "import": {
       "back": "← All subscribers",
@@ -925,6 +947,23 @@
         "PLAN_NOT_FOUND": "The default plan was not found.",
         "RESELLER_NOT_FOUND": "The reseller was not found."
       }
+    },
+    "trash": {
+      "back": "← All subscribers",
+      "title": "Trash",
+      "subtitle": "Deleted customers can be restored for {days} days, then they are removed for good.",
+      "empty": "Empty the trash",
+      "none": "The trash is empty.",
+      "noneHint": "Customers you delete wait here before they are removed.",
+      "search": "Search",
+      "select": "Select {name}",
+      "deletedOn": "Deleted {date}",
+      "goneOn": "removed for good {date}",
+      "selected": "{count, plural, one {# selected} other {# selected}}",
+      "restore": "Restore",
+      "purge": "Delete for good",
+      "purgeBody": "Delete {count, plural, one {# customer} other {# customers}} for good? The login goes. The ledgers and accounting history stay. This cannot be undone.",
+      "emptyBody": "Delete everything in the trash for good? This cannot be undone."
     }
   },
   "Pos": {

@@ -50,6 +50,28 @@ describe('subscribers list', () => {
     await waitFor(() => expect(calls.some((c) => c.url.searchParams.get('ungrouped') === 'true')).toBe(true));
   });
 
+  it('acts on the selected customers and reports the ones that were refused', async () => {
+    const { calls } = stubApi(
+      on('POST', /subscribers\/bulk$/, { body: { action: 'disable', requested: 2, succeeded: 1, failed: 1, results: [{ id: '11111111-1111-4111-8111-111111111111', username: 'ali.home', ok: true }, { id: '2', username: 'omar', ok: false, code: 'SUBSCRIBER_ONLINE' }] } }),
+      list(),
+      ...base,
+    );
+    renderScreen(<SubscribersScreen />);
+    fireEvent.click(await screen.findByLabelText('Select Ali Hassan'));
+    fireEvent.click(screen.getByLabelText('Select Omar Salih'));
+    expect(screen.getByText('2 customers selected')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Disable' }));
+    expect(calls.some((c) => c.init?.method === 'POST')).toBe(false); // asks first
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Disable' }));
+    expect(await screen.findByText('1 done, 1 refused.')).toBeTruthy();
+    expect(screen.getByText('This subscriber is online. Disconnect them first.', { exact: false })).toBeTruthy();
+    const post = calls.find((c) => c.init?.method === 'POST')!;
+    expect(JSON.parse(post.init!.body as string)).toMatchObject({ action: 'disable', ids: ['11111111-1111-4111-8111-111111111111', '2'] });
+    expect((post.init!.headers as Record<string, string>)['idempotency-key']).toBeTruthy();
+    fireEvent.click(within(screen.getByRole('dialog')).getAllByRole('button', { name: 'Close' }).at(-1)!);
+    await waitFor(() => expect(screen.queryByText('2 customers selected')).toBeNull());
+  });
+
   it('has an empty state', async () => {
     stubApi(list([]), ...base);
     renderScreen(<SubscribersScreen />);

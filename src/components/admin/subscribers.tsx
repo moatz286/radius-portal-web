@@ -4,8 +4,9 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import { createSubscriber, getSubscriberSummary, listGroups, listPlans, listSubscribers, type SubscriberFilter } from '@/lib/admin-api';
-import type { Subscriber, SubscriberCreated, SubscriberStatus } from '@/lib/admin-types';
+import { bulkSubscribers, createSubscriber, getSubscriberSummary, listGroups, listPlans, listSubscribers, type SubscriberFilter } from '@/lib/admin-api';
+import type { BulkAction, BulkResult, Subscriber, SubscriberCreated, SubscriberStatus } from '@/lib/admin-types';
+import { isKnownCode } from '@/lib/error-codes';
 import { SUBSCRIBER_STATUSES } from '@/lib/admin-types';
 import { formatMoney } from '@/lib/format';
 import { formatDateTime } from '@/lib/khartoum';
@@ -122,13 +123,14 @@ function CreateForm({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Row({ s }: { s: Subscriber }) {
+function Row({ s, selected, onToggle }: { s: Subscriber; selected: boolean; onToggle: () => void }) {
   const t = useTranslations('Admin.subscribers');
   const locale = useLocale();
   const debt = Number(s.balance) < 0;
   return (
-    <li>
-      <Link href={`/subscribers/${s.id}`} className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-emerald-600">
+    <li className="flex items-center gap-2">
+      <input type="checkbox" checked={selected} onChange={onToggle} aria-label={t('select', { name: s.fullName })} className="h-5 w-5 shrink-0" />
+      <Link href={`/subscribers/${s.id}`} className="block min-w-0 flex-1 rounded-2xl focus-visible:outline-2 focus-visible:outline-emerald-600">
         <Card className="flex flex-wrap items-center justify-between gap-2 hover:bg-zinc-50 dark:hover:bg-zinc-800">
           <div className="min-w-0">
             <p className="truncate font-semibold">
@@ -150,11 +152,81 @@ function Row({ s }: { s: Subscriber }) {
   );
 }
 
+const BULK: { action: BulkAction; danger?: boolean }[] = [{ action: 'renew' }, { action: 'disconnect' }, { action: 'enable' }, { action: 'disable', danger: true }, { action: 'delete', danger: true }];
+
+/** What a bulk action did, one line per customer that was refused. */
+function BulkReport({ r, onClose }: { r: BulkResult; onClose: () => void }) {
+  const t = useTranslations('Admin.subscribers.bulk');
+  const te = useTranslations('Admin.errors.code');
+  const tc = useTranslations('Admin');
+  const bad = r.results.filter((x) => !x.ok);
+  return (
+    <Modal title={t('doneTitle')} onClose={onClose} closeLabel={tc('actions.close')}>
+      <div className="flex flex-col gap-3">
+        <p className="text-sm font-medium">{t('summary', { ok: r.succeeded, failed: r.failed })}</p>
+        {bad.length > 0 && (
+          <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto text-sm">
+            {bad.map((x) => (
+              <li key={x.id}>
+                <bdi dir="ltr" className="font-mono">{x.username ?? x.id}</bdi>: {x.code && isKnownCode(x.code) ? te(x.code) : (x.message ?? x.code ?? '—')}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex justify-end"><Button onClick={onClose}>{tc('actions.close')}</Button></div>
+      </div>
+    </Modal>
+  );
+}
+
+function BulkBar({ ids, tenantId, onDone }: { ids: string[]; tenantId: string | undefined; onDone: () => void }) {
+  const t = useTranslations('Admin.subscribers.bulk');
+  const tc = useTranslations('Admin');
+  const qc = useQueryClient();
+  const [asking, setAsking] = useState<BulkAction | null>(null);
+  const [report, setReport] = useState<BulkResult | null>(null);
+  const [key, setKey] = useState(newKey);
+  const run = useMutation({
+    mutationFn: (action: BulkAction) => bulkSubscribers(action, ids, key, { periods: action === 'renew' ? 1 : undefined, tenantId }),
+    onSuccess: (r) => {
+      setAsking(null);
+      setReport(r);
+      setKey(newKey());
+      void qc.invalidateQueries({ queryKey: ['subscribers'] });
+    },
+  });
+  return (
+    <>
+      <Card className="sticky bottom-2 z-20 flex flex-wrap items-center justify-between gap-2 border-emerald-600 shadow-lg">
+        <p className="text-sm font-semibold">{t('selected', { count: ids.length })}</p>
+        <div className="flex flex-wrap gap-2">
+          {BULK.map((b) => <Button key={b.action} variant={b.danger ? 'danger' : 'secondary'} onClick={() => setAsking(b.action)}>{t(`action.${b.action}`)}</Button>)}
+          <Button variant="ghost" onClick={onDone}>{t('clear')}</Button>
+        </div>
+      </Card>
+      {asking && (
+        <Modal title={t(`action.${asking}`)} onClose={() => setAsking(null)} closeLabel={tc('actions.close')}>
+          <div className="flex flex-col gap-4">
+            <p className="text-sm">{t(`ask.${asking}`, { count: ids.length })}</p>
+            <InlineError error={run.error} />
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setAsking(null)}>{tc('actions.cancel')}</Button>
+              <Button variant={asking === 'delete' || asking === 'disable' ? 'danger' : 'primary'} onClick={() => run.mutate(asking)} disabled={run.isPending}>{t(`action.${asking}`)}</Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+      {report && <BulkReport r={report} onClose={() => { setReport(null); onDone(); }} />}
+    </>
+  );
+}
+
 function Subscribers() {
   const t = useTranslations('Admin.subscribers');
   const locale = useLocale();
   const { tenantId } = useScope();
   const [creating, setCreating] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<SubscriberStatus | ''>('');
   const [planId, setPlanId] = useState('');
@@ -189,6 +261,9 @@ function Subscribers() {
         title={t('title')}
         actions={
           <>
+            <Link href="/subscribers/trash" className="inline-flex min-h-11 items-center rounded-xl border border-zinc-300 px-4 text-sm font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
+              {t('trash')}
+            </Link>
             <Link href="/subscribers/import" className="inline-flex min-h-11 items-center rounded-xl border border-zinc-300 px-4 text-sm font-semibold hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
               {t('import')}
             </Link>
@@ -225,8 +300,9 @@ function Subscribers() {
       {q.isPending && <LoadingBlock />}
       {q.error && <ErrorState error={q.error} onRetry={() => void q.refetch()} />}
       {q.data && items.length === 0 && <EmptyState title={t('empty')} hint={t('emptyHint')} action={<Button onClick={() => setCreating(true)}>{t('create')}</Button>} />}
-      <ul className="flex flex-col gap-2">{items.map((x) => <Row key={x.id} s={x} />)}</ul>
+      <ul className="flex flex-col gap-2">{items.map((x) => <Row key={x.id} s={x} selected={picked.includes(x.id)} onToggle={() => setPicked((p) => (p.includes(x.id) ? p.filter((i) => i !== x.id) : p.length >= 500 ? p : [...p, x.id]))} />)}</ul>
       <LoadMore hasNext={!!q.hasNextPage} loading={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()} />
+      {picked.length > 0 && <BulkBar ids={picked} tenantId={tenantId} onDone={() => setPicked([])} />}
       {creating && <CreateForm onClose={() => setCreating(false)} />}
     </>
   );
