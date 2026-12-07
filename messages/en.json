@@ -591,7 +591,150 @@
       "currentPassword": "Current password",
       "newPassword": "New password",
       "passwordHint": "At least 12 characters.",
-      "passwordChanged": "Your password was changed."
+      "passwordChanged": "Your password was changed.",
+      "policies": {
+        "title": "Subscriber policies",
+        "expiryHour": "A period ends at",
+        "expiryHourHint": "Rounded up to this hour (Khartoum), so a customer never loses time he paid for",
+        "exactMinute": "The exact minute it was bought",
+        "stopDebtors": "Suspend customers who owe money",
+        "stopDebtorsHint": "They are locked and cut off. A payment that clears the debt lifts it.",
+        "afterDays": "After how many days of debt",
+        "deleteExpired": "Delete accounts that expired long ago",
+        "deleteExpiredHint": "This cannot be undone. Customers who owe money are kept.",
+        "afterMonths": "After how many months expired",
+        "range": "Between {min} and {max}",
+        "wouldSuspend": "Right now this would suspend {count, plural, one {# customer} other {# customers}}.",
+        "wouldDelete": "Right now this would delete {count, plural, one {# account} other {# accounts}}.",
+        "saved": "Saved."
+      },
+      "customerApp": {
+        "title": "Customer app",
+        "hint": "What customers may do when they sign in to their own account.",
+        "enabled": "Let customers sign in",
+        "viewUsage": "See their usage",
+        "viewLedger": "See their balance history",
+        "renew": "Renew from their balance",
+        "buyAddOns": "Buy add-on packages",
+        "changePassword": "Change their password",
+        "saved": "Saved."
+      },
+      "reminders": {
+        "title": "Customer reminders",
+        "hint": "Text customers before their plan ends, when it has ended, and when their service is suspended for debt. Sent once per period.",
+        "enabled": "Send reminders",
+        "provider": "Gateway",
+        "noProvider": "Not set up",
+        "webhook": "Any HTTP gateway",
+        "webhookUrl": "Gateway address",
+        "webhookUrlHint": "The server sends the phone number and the text to this https address",
+        "secret": "Gateway secret",
+        "secretHint": "Sent as a bearer token. Optional.",
+        "secretKept": "A secret is saved. Leave empty to keep it.",
+        "accountSid": "Account SID",
+        "authToken": "Auth token",
+        "from": "Sender number",
+        "fromHint": "The Twilio number, or your WhatsApp sender",
+        "channel": "Channel",
+        "countryCode": "Country code",
+        "countryCodeHint": "Added to numbers written locally, such as 0912345678 (Sudan is 249)",
+        "when": "When to send",
+        "expirySoon": "Before the plan ends",
+        "daysBefore": "How many days before",
+        "daysRange": "Between 1 and 30",
+        "expired": "When the plan has ended",
+        "debtSuspended": "When the service is suspended for debt",
+        "whenHint": "Customers on automatic renewal are not warned. A customer is texted once per period.",
+        "texts": "Message texts",
+        "textsHint": "Leave a text empty to use the default. You can use: {placeholders}",
+        "saved": "Saved.",
+        "test": "Send a test message",
+        "saveFirst": "Save the gateway first.",
+        "testPhone": "Phone number",
+        "sendTest": "Send test",
+        "testSent": "The gateway accepted the message.",
+        "testFailed": "The gateway did not accept the message.",
+        "log": "Sent messages",
+        "statusFilter": "Status",
+        "allStatuses": "All",
+        "noMessages": "Nothing has been sent yet.",
+        "retry": "Try again",
+        "kind": {
+          "EXPIRY_SOON": "Plan ending soon",
+          "EXPIRED": "Plan ended",
+          "DEBT_SUSPENDED": "Suspended for debt",
+          "TEST": "Test"
+        },
+        "status": {
+          "PENDING": "Waiting",
+          "SENDING": "Sending",
+          "SENT": "Sent",
+          "FAILED": "Failed",
+          "SKIPPED": "Skipped"
+        }
+      },
+      "roles": {
+        "title": "Staff roles",
+        "hint": "Give an administrator only some of the work. An administrator with no role can do everything.",
+        "create": "New role",
+        "edit": "Edit",
+        "delete": "Delete",
+        "deleteBody": "Delete the role {name}? Nobody can have it any more.",
+        "empty": "No roles yet. Every administrator can do everything.",
+        "name": "Role name",
+        "description": "Description",
+        "permissions": "What it allows",
+        "summary": "{permissions, plural, one {# permission} other {# permissions}} · {users, plural, one {# person} other {# people}}",
+        "changeRole": "Change role",
+        "role": "Role",
+        "roleHint": "Without a role an administrator can do everything and manage users.",
+        "everything": "Everything",
+        "limited": "Limited",
+        "perm": {
+          "subscribers": {
+            "adjust": "Adjust subscribers",
+            "suspend": "Disable and enable subscribers",
+            "delete": "Delete subscribers and use the trash",
+            "refund": "Refund renewals and add-ons",
+            "import": "Import subscribers",
+            "setup": "Subscriber policies, groups and the customer app"
+          },
+          "plans": {
+            "manage": "Create and edit plans"
+          },
+          "devices": {
+            "manage": "Manage routers"
+          },
+          "resellers": {
+            "manage": "Create and edit resellers"
+          },
+          "wallet": {
+            "adjust": "Adjust reseller wallets"
+          },
+          "sales": {
+            "refund": "Refund voucher sales"
+          },
+          "vouchers": {
+            "manage": "Voucher batches and enabling vouchers"
+          },
+          "cards": {
+            "manage": "Card print designs"
+          },
+          "payments": {
+            "review": "Review payment receipts",
+            "settings": "Payment settings"
+          },
+          "sessions": {
+            "disconnect": "Disconnect customers"
+          },
+          "reports": {
+            "view": "See the summary report"
+          },
+          "messaging": {
+            "manage": "Customer reminders and the send log"
+          }
+        }
+      }
     },
     "subscribers": {
       "neverPaid": "Not paid yet",

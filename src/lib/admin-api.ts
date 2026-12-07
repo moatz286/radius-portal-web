@@ -2,6 +2,7 @@ import { ApiError, apiErrorFrom } from './api-client';
 import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, ImportReport, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
+  MessageLogItem, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
   Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
 } from './admin-types';
 
@@ -192,3 +193,31 @@ export async function exportSubscriberSessions(id: string): Promise<{ blob: Blob
   return { blob: await res.blob(), filename: named ?? 'sessions.csv' };
 }
 export const importSubscribers = (input: { csv: string; planId?: string; createGroups?: boolean; dryRun: boolean; tenantId?: string }) => send<ImportReport>('POST', 'subscribers/import', input);
+
+// ---- settings: subscriber policies, customer app, reminders, staff roles
+export const getSubscriberPolicy = (tenantId?: string) => api<SubscriberPolicy>('settings/subscribers', { tenantId });
+export const getSubscriberPolicyPreview = (tenantId?: string) => api<{ wouldSuspend: number; wouldDelete: number }>('settings/subscribers/preview', { tenantId });
+export const updateSubscriberPolicy = (input: { tenantId?: string; expiryHour?: number | null; stopDebtors?: Partial<SubscriberPolicy['stopDebtors']>; deleteExpired?: Partial<SubscriberPolicy['deleteExpired']> }) => send<SubscriberPolicy>('PATCH', 'settings/subscribers', input);
+export const getCustomerApp = (tenantId?: string) => api<CustomerAppSettings>('settings/customer-app', { tenantId });
+export const updateCustomerApp = (input: Partial<CustomerAppSettings> & { tenantId?: string }) => send<CustomerAppSettings>('PATCH', 'settings/customer-app', input);
+export const getReminders = (tenantId?: string) => api<ReminderSettings>('settings/reminders', { tenantId });
+export interface ReminderChanges {
+  tenantId?: string;
+  enabled?: boolean;
+  provider?: 'webhook' | 'twilio' | null;
+  countryCode?: string;
+  webhook?: { url?: string | null; secret?: string | null };
+  twilio?: { accountSid?: string | null; from?: string | null; channel?: 'sms' | 'whatsapp'; authToken?: string | null };
+  triggers?: { expirySoon?: { enabled?: boolean; daysBefore?: number }; expired?: { enabled?: boolean }; debtSuspended?: { enabled?: boolean } };
+  templates?: Partial<Record<'expirySoon' | 'expired' | 'debtSuspended', string | null>>;
+}
+export const updateReminders = (input: ReminderChanges) => send<ReminderSettings>('PATCH', 'settings/reminders', input);
+export const testReminder = (input: { tenantId?: string; phone: string; text?: string }) => send<MessageLogItem>('POST', 'settings/reminders/test', input);
+export const listMessages = (f: { tenantId?: string; status?: MessageStatus }, cursor?: string) => api<Page<MessageLogItem>>('messages', { ...f, cursor, limit: 20 });
+export const retryMessage = (id: string, tenantId?: string) => send<MessageLogItem>('POST', `messages/${id}/retry`, undefined, undefined, { tenantId });
+export const listStaffRoles = (tenantId?: string) => api<StaffRole[]>('staff-roles', { tenantId });
+export const listPermissions = () => api<{ key: string; description: string }[]>('staff-roles/permissions');
+export const createStaffRole = (input: { tenantId?: string; name: string; description?: string; permissions: string[] }) => send<StaffRole>('POST', 'staff-roles', input);
+export const updateStaffRole = (id: string, input: { name?: string; description?: string | null; permissions?: string[] }) => send<StaffRole>('PATCH', `staff-roles/${id}`, input);
+export const deleteStaffRole = (id: string) => send<null>('DELETE', `staff-roles/${id}`);
+export const setUserRole = (id: string, staffRoleId: string | null) => send<TenantUser>('PATCH', `users/${id}`, { staffRoleId });

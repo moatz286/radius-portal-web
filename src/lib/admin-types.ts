@@ -324,6 +324,7 @@ export interface TenantUser {
   locale: string;
   isActive: boolean;
   lastLoginAt: string | null;
+  staffRoleId?: string | null;
 }
 
 // ---- subscribers (docs/subscribers.md)
@@ -461,4 +462,64 @@ export interface ImportReport {
   summary: { rows: number; ok: number; failed: number; newGroups: number; withBalance: number; generatedPasswords: number };
   ignoredColumns: string[];
   rows: ImportRow[];
+}
+
+// ---- settings
+
+export interface SubscriberPolicy {
+  expiryHour: number | null;
+  stopDebtors: { enabled: boolean; afterDays: number };
+  deleteExpired: { enabled: boolean; afterMonths: number };
+  preview?: { wouldSuspend: number; wouldDelete: number };
+}
+
+export interface CustomerAppSettings {
+  enabled: boolean;
+  viewUsage: boolean;
+  viewLedger: boolean;
+  renew: boolean;
+  buyAddOns: boolean;
+  changePassword: boolean;
+}
+
+export type TemplateKind = 'expirySoon' | 'expired' | 'debtSuspended';
+
+export interface ReminderSettings {
+  enabled: boolean;
+  provider: 'webhook' | 'twilio' | null;
+  ready: boolean;
+  countryCode: string;
+  webhook: { url: string | null; secretSet: boolean };
+  twilio: { accountSid: string | null; from: string | null; channel: 'sms' | 'whatsapp'; authTokenSet: boolean };
+  triggers: { expirySoon: { enabled: boolean; daysBefore: number }; expired: { enabled: boolean }; debtSuspended: { enabled: boolean } };
+  templates: Partial<Record<TemplateKind, string>>;
+  defaultTemplates: Record<TemplateKind, string>;
+  placeholders: string[];
+}
+
+export type MessageStatus = 'PENDING' | 'SENDING' | 'SENT' | 'FAILED' | 'SKIPPED';
+export type MessageKind = 'EXPIRY_SOON' | 'EXPIRED' | 'DEBT_SUSPENDED' | 'TEST';
+
+export interface MessageLogItem {
+  id: string;
+  subscriberId: string | null;
+  username: string | null;
+  phone: string | null;
+  kind: MessageKind;
+  status: MessageStatus;
+  body: string;
+  provider: string | null;
+  error: string | null;
+  attempts: number;
+  nextAttemptAt: string | null;
+  createdAt: string;
+  sentAt: string | null;
+}
+
+export interface StaffRole {
+  id: string;
+  name: string;
+  description: string | null;
+  permissions: string[];
+  users: number;
 }

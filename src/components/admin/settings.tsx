@@ -13,6 +13,9 @@ import { Badge, Button, Card, TextField } from '@/components/ui/ui';
 import { ErrorState, InlineError, LoadingBlock, PageHeader } from '@/components/ui/states';
 import { useScope } from './auth';
 import { NeedsTenant } from './shell';
+import { RemindersCard } from './settings-reminders';
+import { StaffRolesCard, UserRole } from './settings-roles';
+import { CustomerAppCard, SubscriberPolicyCard } from './settings-subscribers';
 
 function PaymentSettingsCard() {
   const t = useTranslations('Admin.settings');
@@ -84,7 +87,10 @@ function UsersCard() {
               <p dir="ltr" className="text-start text-sm font-medium">{u.email}</p>
               <p className="text-xs text-zinc-600 dark:text-zinc-400">{tr(u.role)} · {t('lastLogin')}: {u.lastLoginAt ? formatDateTime(u.lastLoginAt, locale) : t('never')}</p>
             </div>
-            {!u.isActive && <Badge tone="bad">{t('disabled')}</Badge>}
+            <div className="flex flex-wrap items-center gap-2">
+              <UserRole user={u} />
+              {!u.isActive && <Badge tone="bad">{t('disabled')}</Badge>}
+            </div>
           </li>
         ))}
       </ul>
@@ -120,7 +126,11 @@ export function SettingsScreen() {
       <PageHeader title={t('title')} />
       <NeedsTenant>
         <PaymentSettingsCard />
+        <SubscriberPolicyCard />
+        <CustomerAppCard />
+        <RemindersCard />
         <UsersCard />
+        <StaffRolesCard />
       </NeedsTenant>
       <PasswordCard />
     </>
