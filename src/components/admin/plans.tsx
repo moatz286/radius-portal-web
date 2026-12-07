@@ -96,6 +96,44 @@ function PlanForm({ plan, onClose }: { plan: Plan | null; onClose: () => void })
             <option value="kbps">Kbps</option>
           </SelectField>
         </div>
+        <fieldset className="flex flex-col gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
+          <legend className="px-1 text-sm font-semibold">{t('fairUse')}</legend>
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input type="checkbox" checked={f.fairUse} onChange={(e) => set('fairUse', e.target.checked)} className="h-5 w-5" />
+            {t('fairUseOn')}
+          </label>
+          {f.fairUse && (
+            <>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400">{t('fairUseHint')}</p>
+              <div className="grid grid-cols-2 gap-3">
+                <TextField label={t('fairAfter')} inputMode="numeric" ltr value={f.fairAfter} onChange={(e) => set('fairAfter', e.target.value)} error={err('fairAfter')} />
+                <SelectField label={t('unit')} value={f.fairAfterUnit} onChange={(e) => set('fairAfterUnit', e.target.value as PlanFormState['fairAfterUnit'])}>
+                  <option value="gb">{t('units.gb')}</option>
+                  <option value="mb">{t('units.mb')}</option>
+                </SelectField>
+                <TextField label={t('fairDown')} inputMode="numeric" ltr value={f.fairDown} onChange={(e) => set('fairDown', e.target.value)} error={err('fairDown')} />
+                <TextField label={t('fairUp')} inputMode="numeric" ltr value={f.fairUp} onChange={(e) => set('fairUp', e.target.value)} error={err('fairUp')} />
+              </div>
+            </>
+          )}
+        </fieldset>
+        <fieldset className="flex flex-col gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
+          <legend className="px-1 text-sm font-semibold">{t('windows')}</legend>
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">{t('windowsHint')}</p>
+          {f.windows.map((w, i) => (
+            <div key={i} className="grid grid-cols-2 items-end gap-2 sm:grid-cols-5" role="group" aria-label={t('windowN', { n: i + 1 })}>
+              <TextField label={t('from')} type="time" ltr value={w.from} onChange={(e) => set('windows', f.windows.map((x, j) => (j === i ? { ...x, from: e.target.value } : x)))} />
+              <TextField label={t('to')} type="time" ltr value={w.to} onChange={(e) => set('windows', f.windows.map((x, j) => (j === i ? { ...x, to: e.target.value } : x)))} />
+              <TextField label={t('down')} inputMode="numeric" ltr value={w.down} onChange={(e) => set('windows', f.windows.map((x, j) => (j === i ? { ...x, down: e.target.value } : x)))} />
+              <TextField label={t('up')} inputMode="numeric" ltr value={w.up} onChange={(e) => set('windows', f.windows.map((x, j) => (j === i ? { ...x, up: e.target.value } : x)))} />
+              <Button variant="ghost" onClick={() => set('windows', f.windows.filter((_, j) => j !== i))}>{t('removeWindow')}</Button>
+            </div>
+          ))}
+          {errors.windows && <p role="alert" className="text-xs font-medium text-red-700 dark:text-red-400">{t('windowsInvalid')}</p>}
+          {f.windows.length < 4 && (
+            <Button variant="secondary" className="self-start" onClick={() => set('windows', [...f.windows, { from: '00:00', to: '06:00', down: f.down, up: f.up }])}>{t('addWindow')}</Button>
+          )}
+        </fieldset>
         <TextField label={t('devices')} inputMode="numeric" ltr value={f.simultaneousUse} onChange={(e) => set('simultaneousUse', e.target.value)} error={err('simultaneousUse')} />
         <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" checked={f.macBind} onChange={(e) => set('macBind', e.target.checked)} className="h-5 w-5" />
@@ -126,6 +164,8 @@ function PlanSummary({ p }: { p: Plan }) {
   return (
     <p className="text-sm text-zinc-600 dark:text-zinc-400">
       {u(d.unit, { count: d.count })} · {u(s.unit, { value: s.value })} · {data} · {t('devicesCount', { count: p.simultaneousUse })}
+      {p.fairUse && <> · {t('fairUseShort')}</>}
+      {!!p.speedWindows?.length && <> · {t('windowsShort', { count: p.speedWindows.length })}</>}
     </p>
   );
 }

@@ -41,6 +41,17 @@ export interface Plan {
   idleTimeout: number | null;
   interimInterval: number;
   isActive: boolean;
+  /** After this much data in the period the subscriber slows to this speed (subscribers only). */
+  fairUse?: { afterMiB: number; downKbps: number; upKbps: number } | null;
+  /** Another speed at certain Khartoum times of day, such as a night boost. */
+  speedWindows?: SpeedWindow[];
+}
+
+export interface SpeedWindow {
+  from: string;
+  to: string;
+  downKbps: number;
+  upKbps: number;
 }
 
 export type VoucherStatus = 'UNUSED' | 'ACTIVE' | 'EXPIRED' | 'DEPLETED' | 'DISABLED' | 'REFUNDED';
