@@ -111,6 +111,14 @@ describe('the API proxy', () => {
     expect((init.headers as Headers).get('idempotency-key')).toBe('k1');
     expect(Buffer.from(init.body as ArrayBuffer).toString()).toBe('{"planId":"p"}');
   });
+  it('forwards every area the screens call, the platform owner\'s included', async () => {
+    jar.set(TOKEN_COOKIE, 'tok');
+    for (const path of [['platform', 'overview'], ['platform', 'account'], ['billing', 'account'], ['billing', 'payments', 'x', 'image'], ['provider-invoices']]) {
+      upstream.mockClear();
+      expect((await proxyGet(app('/api/v1/x'), ctx(...path))).status).toBe(200);
+      expect(upstream).toHaveBeenCalledTimes(1);
+    }
+  });
   it('is 401 without a cookie', async () => {
     expect((await proxyGet(app('/api/v1/vouchers'), ctx('vouchers'))).status).toBe(401);
     expect(upstream).not.toHaveBeenCalled();
