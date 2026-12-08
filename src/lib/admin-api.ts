@@ -1,6 +1,6 @@
 import { ApiError, apiErrorFrom } from './api-client';
 import type {
-  LoginAttempt, Outlet,
+  DistributorsReport, LoginAttempt, Outlet,
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
@@ -280,3 +280,5 @@ export const deleteOutlet = (id: string) => send<{ deleted: boolean; releasedBat
 // ---- login attempts
 export const listLoginAttempts = (f: { tenantId?: string; username?: string; result?: 'accepted' | 'rejected'; from?: string; to?: string }, cursor?: string) =>
   api<Page<LoginAttempt>>('logs/logins', { ...f, cursor, limit: 50 });
+
+export const getDistributorsReport = (f: { tenantId?: string; from?: string; to?: string }) => api<DistributorsReport>('reports/distributors', f);

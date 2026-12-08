@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { getSales, getTopUsage, getUsage } from '@/lib/admin-api';
+import { getDistributorsReport, getSales, getTopUsage, getUsage } from '@/lib/admin-api';
 import { downloadText, toCsv } from '@/lib/csv';
 import { describeBytes, formatAmount, formatMoney, formatSeconds } from '@/lib/format';
 import { addDays, formatDay, khartoumDay } from '@/lib/khartoum';
@@ -38,6 +38,7 @@ function Reports() {
   const usage = useQuery({ queryKey: ['usage', tenantId, from, to], queryFn: () => getUsage({ tenantId, from, to }), enabled: rangeOk });
   const [sort, setSort] = useState<'bytes' | 'seconds'>('bytes');
   const top = useQuery({ queryKey: ['top-usage', tenantId, from, to, sort], queryFn: () => getTopUsage({ tenantId, from, to, sort, limit: 20 }), enabled: rangeOk });
+  const dist = useQuery({ queryKey: ['distributors-report', tenantId, from, to], queryFn: () => getDistributorsReport({ tenantId, from, to }), enabled: rangeOk });
   const bytes = (n: number) => { const b = describeBytes(n); return u(b.unit, { value: b.value }); };
 
   return (
@@ -76,6 +77,31 @@ function Reports() {
               </tbody>
             </table></div>
           </>
+        ))}
+      </section>
+
+      <section aria-labelledby="dist-h" className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="dist-h" className="text-lg font-semibold">{t('distributors')}</h2>
+          {dist.data && dist.data.items.length > 0 && (
+            <Button variant="secondary" onClick={() => downloadText(`distributors-${from}-${to}.csv`, toCsv([[t('distributor'), t('count'), t('netRetail'), t('netCost'), t('margin'), t('topUps'), t('balance')], ...dist.data.items.map((i) => [i.name, String(i.sales), i.netRetail, i.netCost, i.margin, i.topUps, i.balance])]))}>
+              {t('export')}
+            </Button>
+          )}
+        </div>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('distributorsHint')}</p>
+        {dist.isPending && rangeOk && <LoadingBlock rows={2} />}
+        {dist.error && <ErrorState error={dist.error} onRetry={() => void dist.refetch()} />}
+        {dist.data && (dist.data.items.length === 0 ? <EmptyState title={t('noDistributors')} /> : (
+          <div className="overflow-x-auto"><table className="w-full text-sm [&_td]:whitespace-nowrap [&_td]:px-2 [&_th]:whitespace-nowrap [&_th]:px-2">
+            <thead><tr><th className="py-1 text-start font-medium">{t('distributor')}</th><th className="text-start font-medium">{t('count')}</th><th className="text-start font-medium">{t('netRetail')}</th><th className="text-start font-medium">{t('netCost')}</th><th className="text-start font-medium">{t('margin')}</th><th className="text-start font-medium">{t('topUps')}</th><th className="text-start font-medium">{t('balance')}</th></tr></thead>
+            <tbody>
+              {dist.data.items.map((i) => (
+                <tr key={i.resellerId} className="border-t border-zinc-200 dark:border-zinc-800"><td className="py-1.5">{i.name}</td><td>{i.sales}</td><td>{formatMoney(i.netRetail, locale)}</td><td>{formatMoney(i.netCost, locale)}</td><td className="font-semibold">{formatMoney(i.margin, locale)}</td><td>{formatMoney(i.topUps, locale)}</td><td>{formatMoney(i.balance, locale)}</td></tr>
+              ))}
+              <tr className="border-t-2 border-zinc-300 font-semibold dark:border-zinc-700"><td className="py-1.5">{t('totalRow')}</td><td>{dist.data.totals.sales}</td><td>{formatMoney(dist.data.totals.netRetail, locale)}</td><td>{formatMoney(dist.data.totals.netCost, locale)}</td><td>{formatMoney(dist.data.totals.margin, locale)}</td><td>{formatMoney(dist.data.totals.topUps, locale)}</td><td>{formatMoney(dist.data.totals.balance, locale)}</td></tr>
+            </tbody>
+          </table></div>
         ))}
       </section>
 

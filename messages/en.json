@@ -682,7 +682,17 @@
       "topByData": "Data used",
       "topByTime": "Online time",
       "customer": "Customer",
-      "noTop": "No usage to rank in this period."
+      "noTop": "No usage to rank in this period.",
+      "distributors": "Distributors",
+      "distributorsHint": "What each distributor sold in the period after refunds, what their wallet paid, and the margin they kept.",
+      "distributor": "Distributor",
+      "netRetail": "Customers paid",
+      "netCost": "Wallet paid",
+      "margin": "Margin",
+      "topUps": "Top-ups",
+      "balance": "Balance now",
+      "noDistributors": "No distributors yet.",
+      "totalRow": "Total"
     },
     "devices": {
       "title": "Devices",

@@ -661,3 +661,27 @@ export interface LoginAttempt {
   /** What the name belongs to now (usually explains a rejection); null for a name that belongs to nobody. */
   account: { kind: 'VOUCHER' | 'SUBSCRIBER'; status: string; planCode: string | null } | null;
 }
+
+export interface DistributorItem {
+  resellerId: string;
+  name: string;
+  isActive: boolean;
+  discountPct: string;
+  sales: number;
+  retailTotal: string;
+  walletCost: string;
+  refunds: number;
+  netRetail: string;
+  netCost: string;
+  margin: string;
+  topUps: string;
+  adjustments: string;
+  balance: string;
+  creditLimit: string;
+}
+export interface DistributorsReport {
+  from: string;
+  to: string;
+  items: DistributorItem[];
+  totals: { sales: number; netRetail: string; netCost: string; margin: string; topUps: string; balance: string };
+}
