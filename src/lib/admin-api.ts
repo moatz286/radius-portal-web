@@ -3,7 +3,7 @@ import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
-  Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
+  PlatformOverview, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
 } from './admin-types';
 
 /**
@@ -49,6 +49,7 @@ export const signOut = () => call<null>('/api/auth/logout', { method: 'POST' });
 export const getMe = () => call<AuthUser>('/api/auth/me');
 
 // ---- tenants (super admin)
+export const getPlatformOverview = () => api<PlatformOverview>('platform/overview');
 export const listTenants = () => api<Tenant[]>('tenants');
 export const createTenant = (input: { slug: string; name: string; currency?: string; admin: { email: string; password: string } }) => send<Tenant>('POST', 'tenants', input);
 export const updateTenant = (id: string, input: Partial<Pick<Tenant, 'name' | 'currency' | 'status'>>) => send<Tenant>('PATCH', `tenants/${id}`, input);

@@ -271,7 +271,8 @@
       "addons": "Add-ons",
       "signups": "Provider requests",
       "billing": "Billing",
-      "invoices": "Provider invoices"
+      "invoices": "Provider invoices",
+      "platform": "Platform"
     },
     "roles": {
       "SUPER_ADMIN": "Platform operator",
@@ -1214,6 +1215,65 @@
       "price": "Monthly price (SDG)",
       "priceHint": "Change it for a discount or a special deal.",
       "priceInvalid": "A price, such as 50000"
+    },
+    "platform": {
+      "title": "Platform",
+      "subtitle": "How the system is doing, and the providers you look after.",
+      "refresh": "Refresh",
+      "updated": "Updated {at}",
+      "totals": {
+        "providers": "Providers",
+        "providersHint": "{active} active, {suspended} suspended",
+        "subscribers": "Subscribers",
+        "owing": "Owed to you",
+        "overdue": "Providers overdue"
+      },
+      "health": {
+        "title": "System health",
+        "database": "Database",
+        "redis": "Redis",
+        "up": "Working",
+        "down": "Not responding",
+        "notConfigured": "Not set up",
+        "ms": "{ms} ms",
+        "devices": "Devices",
+        "devicesValue": "{online} of {total} online",
+        "devicesHint": "{offline} offline, {degraded} slow",
+        "commands": "Router commands waiting",
+        "commandsHint": "Oldest has waited {age}",
+        "commandsFailed": "Router commands failed (24 h)",
+        "messages": "Messages waiting",
+        "messagesFailed": "Messages failed (24 h)",
+        "receipts": "Receipts to review",
+        "callbacks": "Payment notices refused (24 h)",
+        "seconds": "{n} s",
+        "minutes": "{n} min",
+        "clear": "Nothing waiting"
+      },
+      "providers": {
+        "title": "Providers",
+        "empty": "No providers yet.",
+        "package": "Package",
+        "noPackage": "No package",
+        "subscribers": "Subscribers",
+        "servers": "Servers",
+        "devices": "Devices online",
+        "owing": "Owes",
+        "overdue": "Overdue",
+        "paid": "Paid up",
+        "workIn": "Work in",
+        "working": "Working in this one",
+        "suspendedDebt": "Suspended for non-payment",
+        "unlimited": "no limit",
+        "status": {
+          "ACTIVE": "Active",
+          "SUSPENDED": "Suspended"
+        }
+      },
+      "options": {
+        "title": "Provider options",
+        "help": "Only you see these. A provider's administrator does not. They apply to the provider chosen above."
+      }
     }
   },
   "Pos": {

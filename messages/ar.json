@@ -271,7 +271,8 @@
       "addons": "الإضافات",
       "signups": "طلبات المزوّدين",
       "billing": "الفواتير",
-      "invoices": "فواتير المزودين"
+      "invoices": "فواتير المزودين",
+      "platform": "المنصة"
     },
     "roles": {
       "SUPER_ADMIN": "مشغّل المنصة",
@@ -1214,6 +1215,65 @@
       "price": "السعر الشهري (جنيه)",
       "priceHint": "غيّره لمنح خصم أو عرض خاص.",
       "priceInvalid": "سعر، مثل 50000"
+    },
+    "platform": {
+      "title": "المنصة",
+      "subtitle": "حالة النظام والمزوّدون الذين تديرهم.",
+      "refresh": "تحديث",
+      "updated": "آخر تحديث {at}",
+      "totals": {
+        "providers": "المزوّدون",
+        "providersHint": "{active} نشط، {suspended} موقوف",
+        "subscribers": "المشتركون",
+        "owing": "مستحق لك",
+        "overdue": "مزوّدون متأخرون"
+      },
+      "health": {
+        "title": "حالة النظام",
+        "database": "قاعدة البيانات",
+        "redis": "Redis",
+        "up": "تعمل",
+        "down": "لا تستجيب",
+        "notConfigured": "غير مُعدّة",
+        "ms": "{ms} م.ث",
+        "devices": "الأجهزة",
+        "devicesValue": "{online} من {total} متصلة",
+        "devicesHint": "{offline} غير متصلة، {degraded} بطيئة",
+        "commands": "أوامر الراوتر المنتظرة",
+        "commandsHint": "أقدمها ينتظر منذ {age}",
+        "commandsFailed": "أوامر الراوتر الفاشلة (٢٤ ساعة)",
+        "messages": "رسائل منتظرة",
+        "messagesFailed": "رسائل فاشلة (٢٤ ساعة)",
+        "receipts": "إشعارات للمراجعة",
+        "callbacks": "إشعارات دفع مرفوضة (٢٤ ساعة)",
+        "seconds": "{n} ث",
+        "minutes": "{n} د",
+        "clear": "لا شيء منتظر"
+      },
+      "providers": {
+        "title": "المزوّدون",
+        "empty": "لا يوجد مزوّدون بعد.",
+        "package": "الباقة",
+        "noPackage": "بلا باقة",
+        "subscribers": "المشتركون",
+        "servers": "السيرفرات",
+        "devices": "الأجهزة المتصلة",
+        "owing": "عليه",
+        "overdue": "متأخر",
+        "paid": "مسدّد",
+        "workIn": "اعمل فيه",
+        "working": "تعمل في هذا المزوّد",
+        "suspendedDebt": "موقوف لعدم السداد",
+        "unlimited": "بلا حد",
+        "status": {
+          "ACTIVE": "نشط",
+          "SUSPENDED": "موقوف"
+        }
+      },
+      "options": {
+        "title": "خيارات المزوّد",
+        "help": "تراها أنت فقط، ولا يراها مسؤول المزوّد. تنطبق على المزوّد المختار أعلاه."
+      }
     }
   },
   "Pos": {

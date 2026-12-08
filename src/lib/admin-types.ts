@@ -601,3 +601,31 @@ export interface BillingView {
   billing: { tier: string; price: string; graceDays: number; autoInvoice: boolean; suspendedForDebt: boolean } | null;
   status: string | null; owing: string; nextDueAt: string | null; invoices: ProviderInvoice[];
 }
+
+export interface PlatformProvider {
+  id: string;
+  name: string;
+  slug: string;
+  status: 'ACTIVE' | 'SUSPENDED';
+  createdAt: string;
+  tier: string | null;
+  price: string | null;
+  suspendedForDebt: boolean;
+  owing: string;
+  overdue: boolean;
+  subscribers: { used: number; limit: number | null };
+  servers: { used: number; limit: number | null };
+  devices: { total: number; online: number; degraded: number; offline: number; unknown: number; disabled: number; openSessions: number };
+}
+
+export interface PlatformOverview {
+  generatedAt: string;
+  totals: { providers: number; active: number; suspended: number; overdue: number; owing: string; subscribers: number };
+  health: {
+    database: { status: 'up' | 'down' | 'not-configured'; ms: number | null };
+    redis: { status: 'up' | 'down' | 'not-configured'; ms: number | null };
+    devices: PlatformProvider['devices'];
+    backlog: { commandsPending: number; oldestCommandSeconds: number; commandsFailed24h: number; messagesPending: number; messagesFailed24h: number; receiptsPending: number; callbacksRejected24h: number };
+  };
+  providers: PlatformProvider[];
+}

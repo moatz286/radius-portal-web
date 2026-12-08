@@ -17,7 +17,7 @@ import { RemindersCard } from './settings-reminders';
 import { StaffRolesCard, UserRole } from './settings-roles';
 import { CustomerAppCard, GroupsCard, SubscriberPolicyCard } from './settings-subscribers';
 
-function PaymentSettingsCard() {
+export function PaymentSettingsCard() {
   const t = useTranslations('Admin.settings');
   const { tenantId } = useScope();
   const q = useQuery({ queryKey: ['payment-settings', tenantId], queryFn: () => getPaymentSettings(tenantId) });
@@ -69,7 +69,7 @@ function PaymentForm({ data, tenantId }: { data: PaymentSettings; tenantId: stri
   );
 }
 
-function UsersCard() {
+export function UsersCard() {
   const t = useTranslations('Admin.settings');
   const tr = useTranslations('Admin.roles');
   const locale = useLocale();
