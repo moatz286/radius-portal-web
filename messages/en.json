@@ -332,7 +332,9 @@
         "SUBSCRIBER_ONLINE": "This subscriber is online. Disconnect them first.",
         "SUBSCRIBER_NOT_ACTIVE": "Renew the subscriber first: only an active one can buy this.",
         "SUBSCRIBER_BALANCE_INSUFFICIENT": "The customer's balance is not enough ({available} available, {retailTotal} needed).",
-        "LIMIT_REACHED": "Your package limit is reached. Upgrade your package to add more."
+        "LIMIT_REACHED": "Your package limit is reached. Upgrade your package to add more.",
+        "TENANT_NOT_EMPTY": "This provider has customers, vouchers or payments, so it cannot be deleted. Suspend it instead.",
+        "OWNER_NOT_FOUND": "That platform owner does not exist."
       }
     },
     "units": {
@@ -601,7 +603,16 @@
         "unlimited": "No limit",
         "invalid": "Use whole numbers, or leave empty."
       },
-      "billing": "Package & billing"
+      "billing": "Package & billing",
+      "move": "Move to another owner",
+      "moveTitle": "Move {name}",
+      "moveBody": "The new owner sees and bills this provider; you will not see it any more.",
+      "moveTo": "New owner",
+      "moveConfirm": "Move",
+      "delete": "Delete",
+      "deleteTitle": "Delete {name}?",
+      "deleteBody": "Only a provider that was never used can be deleted: no customers, vouchers or payments. Its staff, plans, routers and settings are removed too. This cannot be undone.",
+      "deleteConfirm": "Delete provider"
     },
     "resellers": {
       "title": "Resellers",

@@ -24,6 +24,7 @@ export interface Tenant {
   name: string;
   currency: string;
   status: 'ACTIVE' | 'SUSPENDED';
+  ownerId?: string | null;
   createdAt: string;
 }
 
@@ -743,4 +744,9 @@ export interface PaymentCallback {
   receivedAt: string;
   processedAt: string | null;
   body: unknown;
+}
+
+export interface PlatformOwner {
+  id: string;
+  email: string;
 }

@@ -1,6 +1,6 @@
 import { ApiError, apiErrorFrom } from './api-client';
 import type {
-  OnlineProvider, PaymentCallback, CardDesign, DesignConfig, DeviceGroup, DistributorsReport, LoginAttempt, Outlet,
+  PlatformOwner, OnlineProvider, PaymentCallback, CardDesign, DesignConfig, DeviceGroup, DistributorsReport, LoginAttempt, Outlet,
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
@@ -307,3 +307,8 @@ export const getOnlineProvider = (tenantId?: string) => api<OnlineProvider>('pay
 export const setOnlineProvider = (provider: string, tenantId?: string) => send<{ provider: string; secret: string; webhookPath: string }>('PUT', 'payments/provider', { provider, tenantId });
 export const removeOnlineProvider = (tenantId?: string) => send<OnlineProvider>('DELETE', withQuery('payments/provider', { tenantId }));
 export const listPaymentCallbacks = (f: { tenantId?: string; status?: string }, cursor?: string) => api<Page<PaymentCallback>>('payments/callbacks', { ...f, cursor, limit: 20 });
+
+// ---- moving and deleting a provider
+export const listPlatformOwners = () => api<PlatformOwner[]>('tenants/owners');
+export const moveTenant = (id: string, ownerId: string) => send<Tenant>('PATCH', `tenants/${id}`, { ownerId });
+export const deleteTenant = (id: string) => send<{ deleted: boolean }>('DELETE', `tenants/${id}`);

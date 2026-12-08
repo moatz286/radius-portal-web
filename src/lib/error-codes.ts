@@ -28,6 +28,8 @@ export const ERROR_CODES = [
   'LIMIT_REACHED',
   'SUBSCRIBER_NOT_ACTIVE',
   'SUBSCRIBER_BALANCE_INSUFFICIENT',
+  'TENANT_NOT_EMPTY',
+  'OWNER_NOT_FOUND',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

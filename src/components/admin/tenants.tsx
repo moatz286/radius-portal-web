@@ -3,12 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { createTenant, getLimits, listTenants, setTenantLimits, updateTenant } from '@/lib/admin-api';
+import { createTenant, deleteTenant, getLimits, listPlatformOwners, listTenants, moveTenant, setTenantLimits, updateTenant } from '@/lib/admin-api';
 import type { Tenant } from '@/lib/admin-types';
 import { formatDateTime } from '@/lib/khartoum';
 import { Modal } from '@/components/ui/modal';
 import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader } from '@/components/ui/states';
-import { Badge, Button, Card, TextField } from '@/components/ui/ui';
+import { Badge, Button, Card, SelectField, TextField } from '@/components/ui/ui';
 import { useScope } from './auth';
 import { BillingModal } from './billing';
 
@@ -92,6 +92,70 @@ function LimitsModal({ tn, onClose }: { tn: Tenant; onClose: () => void }) {
   );
 }
 
+function MoveModal({ tn, onClose }: { tn: Tenant; onClose: () => void }) {
+  const t = useTranslations('Admin.tenants');
+  const tc = useTranslations('Admin');
+  const qc = useQueryClient();
+  const { user } = useScope();
+  const owners = useQuery({ queryKey: ['platform-owners'], queryFn: listPlatformOwners });
+  const others = owners.data?.filter((o) => o.id !== user.id) ?? [];
+  const [to, setTo] = useState('');
+  const target = to || others[0]?.id || '';
+  const move = useMutation({
+    mutationFn: () => moveTenant(tn.id, target),
+    onSuccess: () => {
+      void qc.invalidateQueries();
+      onClose();
+    },
+  });
+  return (
+    <Modal title={t('moveTitle', { name: tn.name })} onClose={onClose} closeLabel={tc('actions.close')}>
+      <div className="flex flex-col gap-3">
+        <p className="text-sm">{t('moveBody')}</p>
+        {owners.isPending && <LoadingBlock rows={1} />}
+        {owners.error && <ErrorState error={owners.error} onRetry={() => void owners.refetch()} />}
+        {owners.data && (
+          <SelectField label={t('moveTo')} value={target} onChange={(e) => setTo(e.target.value)}>
+            {others.map((o) => <option key={o.id} value={o.id}>{o.email}</option>)}
+          </SelectField>
+        )}
+        <InlineError error={move.error} />
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>{tc('actions.cancel')}</Button>
+          <Button onClick={() => move.mutate()} disabled={!target || move.isPending}>{t('moveConfirm')}</Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+function DeleteModal({ tn, onClose }: { tn: Tenant; onClose: () => void }) {
+  const t = useTranslations('Admin.tenants');
+  const tc = useTranslations('Admin');
+  const qc = useQueryClient();
+  const { tenantId, setTenantId } = useScope();
+  const remove = useMutation({
+    mutationFn: () => deleteTenant(tn.id),
+    onSuccess: () => {
+      if (tenantId === tn.id) setTenantId(undefined);
+      void qc.invalidateQueries();
+      onClose();
+    },
+  });
+  return (
+    <Modal title={t('deleteTitle', { name: tn.name })} onClose={onClose} closeLabel={tc('actions.close')}>
+      <div className="flex flex-col gap-4">
+        <p className="text-sm">{t('deleteBody')}</p>
+        <InlineError error={remove.error} />
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>{tc('actions.cancel')}</Button>
+          <Button variant="danger" onClick={() => remove.mutate()} disabled={remove.isPending}>{t('deleteConfirm')}</Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 function Row({ tn }: { tn: Tenant }) {
   const t = useTranslations('Admin.tenants');
   const tc = useTranslations('Admin');
@@ -101,6 +165,8 @@ function Row({ tn }: { tn: Tenant }) {
   const [confirm, setConfirm] = useState(false);
   const [limiting, setLimiting] = useState(false);
   const [billing, setBilling] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const next = tn.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
   const flip = useMutation({
     mutationFn: () => updateTenant(tn.id, { status: next }),
@@ -126,8 +192,12 @@ function Row({ tn }: { tn: Tenant }) {
           <Button variant="secondary" onClick={() => setBilling(true)}>{t('billing')}</Button>
           <Button variant="secondary" onClick={() => setLimiting(true)}>{t('limits.open')}</Button>
           <Button variant="secondary" onClick={() => setConfirm(true)}>{next === 'SUSPENDED' ? t('suspend') : t('activate')}</Button>
+          <Button variant="secondary" onClick={() => setMoving(true)}>{t('move')}</Button>
+          <Button variant="secondary" onClick={() => setDeleting(true)}>{t('delete')}</Button>
         </div>
       </Card>
+      {moving && <MoveModal tn={tn} onClose={() => setMoving(false)} />}
+      {deleting && <DeleteModal tn={tn} onClose={() => setDeleting(false)} />}
       {billing && <BillingModal tn={tn} onClose={() => setBilling(false)} />}
       {limiting && <LimitsModal tn={tn} onClose={() => setLimiting(false)} />}
       {confirm && (
