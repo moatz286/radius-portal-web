@@ -275,7 +275,8 @@
       "signups": "Provider requests",
       "billing": "Billing",
       "invoices": "Provider invoices",
-      "platform": "Platform"
+      "platform": "Platform",
+      "outlets": "Sales points"
     },
     "roles": {
       "SUPER_ADMIN": "Platform operator",
@@ -1340,6 +1341,31 @@
         "save": "Save",
         "saved": "Saved."
       }
+    },
+    "outlets": {
+      "title": "Sales points",
+      "subtitle": "Shops and points that cards are handed to for selling, and how many of their cards were used.",
+      "create": "New sales point",
+      "edit": "Edit",
+      "name": "Name",
+      "phone": "Phone",
+      "address": "Address",
+      "notes": "Notes",
+      "active": "Active",
+      "inactive": "Off",
+      "activate": "Turn on",
+      "deactivate": "Turn off",
+      "delete": "Delete",
+      "deleteConfirm": "Delete \"{name}\"? Its card batches stay, with no sales point.",
+      "confirmDelete": "Yes, delete",
+      "keep": "Keep it",
+      "batches": "Batches",
+      "cards": "Cards handed over",
+      "used": "Used",
+      "unused": "Not used yet",
+      "usedValue": "Value used / handed",
+      "empty": "No sales points yet",
+      "emptyHint": "Add a shop, then hand it a batch of cards to sell."
     }
   },
   "Pos": {

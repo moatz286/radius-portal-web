@@ -1,5 +1,6 @@
 import { ApiError, apiErrorFrom } from './api-client';
 import type {
+  Outlet,
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
@@ -269,3 +270,9 @@ export const listProviderInvoices = (status?: ProviderInvoiceStatus) => api<Prov
 export const payProviderInvoice = (id: string, input: { method: string; reference?: string; note?: string }) => send<ProviderInvoice & { suspensionLifted: boolean }>('POST', `provider-invoices/${id}/pay`, input);
 export const voidProviderInvoice = (id: string) => send<ProviderInvoice>('POST', `provider-invoices/${id}/void`, {});
 export const setTenantBilling = (tenantId: string, input: { tier: string; price?: number; graceDays?: number; autoInvoice?: boolean; applyLimits?: boolean }) => send<BillingView>('PUT', `tenants/${tenantId}/billing`, input);
+
+// ---- sales outlets
+export const listOutlets = (tenantId?: string) => api<Outlet[]>('outlets', { tenantId });
+export const createOutlet = (input: { tenantId?: string; name: string; phone?: string; address?: string; notes?: string }) => send<Outlet>('POST', 'outlets', input);
+export const updateOutlet = (id: string, input: Partial<Pick<Outlet, 'name' | 'phone' | 'address' | 'notes' | 'isActive'>>) => send<Outlet>('PATCH', `outlets/${id}`, input);
+export const deleteOutlet = (id: string) => send<{ deleted: boolean; releasedBatches: number }>('DELETE', `outlets/${id}`);

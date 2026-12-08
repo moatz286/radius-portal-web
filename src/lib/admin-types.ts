@@ -638,3 +638,15 @@ export interface PlatformOverview {
   };
   providers: PlatformProvider[];
 }
+
+export interface Outlet {
+  id: string;
+  name: string;
+  phone: string | null;
+  address: string | null;
+  notes: string | null;
+  resellerId: string | null;
+  isActive: boolean;
+  createdAt: string;
+  stats: { batches: number; cards: number; unused: number; used: number; handedValue: string; usedValue: string };
+}
