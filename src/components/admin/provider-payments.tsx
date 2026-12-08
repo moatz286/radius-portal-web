@@ -13,6 +13,7 @@ import { Modal } from '@/components/ui/modal';
 import { EmptyState, ErrorState, InlineError, LoadingBlock } from '@/components/ui/states';
 import { Badge, Button, Card, TextField, cx } from '@/components/ui/ui';
 import { useScope } from './auth';
+import { useUnseenDecisions } from './nav-badges';
 
 const TONE = { PENDING: 'warn', APPROVED: 'good', REJECTED: 'bad' } as const;
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -108,11 +109,18 @@ export function SendReceiptModal({ inv, onClose }: { inv: ProviderInvoice; onClo
 export function MyPayments() {
   const t = useTranslations('Admin.providerPayments');
   const locale = useLocale();
-  const { tenantId } = useScope();
+  const { tenantId, user } = useScope();
+  const unseen = useUnseenDecisions(user);
   const q = useQuery({ queryKey: ['provider-payments', 'mine', tenantId], queryFn: () => listProviderPayments(undefined, tenantId), refetchInterval: 30_000 });
   return (
     <section aria-labelledby="mypay" className="flex flex-col gap-3">
       <h2 id="mypay" className="text-lg font-semibold">{t('mineTitle')}</h2>
+      {unseen.items.length > 0 && (
+        <div role="status" className="flex flex-col gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-medium dark:bg-emerald-950">
+          {unseen.items.map((p) => <p key={p.id}>{p.status === 'REJECTED' ? t('decisionRefused', { reference: p.reference, reason: p.rejectReason ?? '—' }) : t('decisionAccepted', { reference: p.reference })}</p>)}
+          <Button variant="secondary" onClick={unseen.acknowledge} className="self-start">{t('gotIt')}</Button>
+        </div>
+      )}
       {q.isPending && <LoadingBlock rows={1} />}
       {q.error && <ErrorState error={q.error} onRetry={() => void q.refetch()} />}
       {q.data?.length === 0 && <EmptyState title={t('none')} />}

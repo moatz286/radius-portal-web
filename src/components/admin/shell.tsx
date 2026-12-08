@@ -9,6 +9,7 @@ import type { Role } from '@/lib/admin-types';
 import { BrandLogo } from '@/components/ui/brand-logo';
 import { Button, cx } from '@/components/ui/ui';
 import { useResetSession, useScope } from './auth';
+import { useNavBadges } from './nav-badges';
 
 interface NavItem {
   key: string;
@@ -105,6 +106,7 @@ export function Shell({ nav, namespace, children }: { nav: NavItem[]; namespace:
       window.location.replace(`/${locale}/login`);
     },
   });
+  const badges = useNavBadges(user);
   const items = nav.filter((n) => n.roles.includes(user.role) && (!n.permission || !user.permissions || user.permissions.includes(n.permission)));
 
   return (
@@ -133,6 +135,7 @@ export function Shell({ nav, namespace, children }: { nav: NavItem[]; namespace:
                   className={cx('flex min-h-11 items-center rounded-xl px-3 text-sm font-medium', active ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100' : 'hover:bg-zinc-100 dark:hover:bg-zinc-800')}
                 >
                   {tn(n.key as 'dashboard')}
+                  {(badges[n.key] ?? 0) > 0 && <span className="ms-auto min-w-6 rounded-full bg-red-600 px-2 py-0.5 text-center text-xs font-bold text-white" aria-label={t('shell.badge', { count: badges[n.key]! })}>{badges[n.key]}</span>}
                 </Link>
               </li>
             );

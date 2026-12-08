@@ -254,7 +254,8 @@
       "chooseTenantHint": "أنت تعمل على أكثر من مزوّد. اختر واحدًا من القائمة في الأعلى لعرض بياناته.",
       "language": "English",
       "signOut": "تسجيل الخروج",
-      "forbidden": "هذه الصفحة لمشغّلي المنصة فقط."
+      "forbidden": "هذه الصفحة لمشغّلي المنصة فقط.",
+      "badge": "{count, plural, one {عنصر واحد يحتاج إليك} two {عنصران يحتاجان إليك} few {# عناصر تحتاج إليك} other {# عنصراً يحتاج إليك}}"
     },
     "nav": {
       "dashboard": "نظرة عامة",
@@ -1366,7 +1367,10 @@
         "note": "ملاحظة للمزوّدين (اختياري)",
         "save": "حفظ",
         "saved": "تم الحفظ."
-      }
+      },
+      "decisionAccepted": "قُبلت دفعتك {reference}.",
+      "decisionRefused": "رُفضت دفعتك {reference}: {reason}",
+      "gotIt": "حسناً"
     },
     "outlets": {
       "title": "نقاط البيع",

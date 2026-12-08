@@ -254,7 +254,8 @@
       "chooseTenantHint": "You work across providers. Pick one from the list at the top to see its data.",
       "language": "العربية",
       "signOut": "Sign out",
-      "forbidden": "This page is for platform operators only."
+      "forbidden": "This page is for platform operators only.",
+      "badge": "{count, plural, one {# item needs you} other {# items need you}}"
     },
     "nav": {
       "dashboard": "Overview",
@@ -1366,7 +1367,10 @@
         "note": "Note for providers (optional)",
         "save": "Save",
         "saved": "Saved."
-      }
+      },
+      "decisionAccepted": "Your payment {reference} was accepted.",
+      "decisionRefused": "Your payment {reference} was refused: {reason}",
+      "gotIt": "Got it"
     },
     "outlets": {
       "title": "Sales points",
