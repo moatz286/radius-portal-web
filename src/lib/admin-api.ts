@@ -1,6 +1,6 @@
 import { ApiError, apiErrorFrom } from './api-client';
 import type {
-  DistributorsReport, LoginAttempt, Outlet,
+  DeviceGroup, DistributorsReport, LoginAttempt, Outlet,
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
@@ -129,9 +129,9 @@ export const updatePaymentSettings = (input: import('./admin-types').PaymentSett
 export const listSessions = (f: { tenantId?: string; state: 'open' | 'closed'; username?: string }, cursor?: string) => api<Page<LiveSession>>('sessions', { ...f, cursor, limit: 50 });
 export const disconnectSession = (id: string) => send<{ commandId: string; status: string }>('POST', `sessions/${id}/disconnect`);
 export const listNas = (tenantId?: string) => api<NasDevice[]>('nas', { tenantId });
-export interface DeviceInput { shortname: string; tunnelIp: string; wgPublicKey: string; description?: string; apiUser?: string; apiPassword?: string; apiPort?: number; tenantId?: string }
+export interface DeviceInput { shortname: string; tunnelIp: string; wgPublicKey: string; description?: string; apiUser?: string; apiPassword?: string; apiPort?: number; groupId?: string; tenantId?: string }
 export const createNas = (input: DeviceInput) => send<CreatedDevice>('POST', 'nas', input);
-export type DeviceChanges = Partial<{ shortname: string; description: string | null; apiUser: string | null; apiPassword: string | null; apiPort: number; wgPublicKey: string; isActive: boolean }>;
+export type DeviceChanges = Partial<{ shortname: string; description: string | null; apiUser: string | null; apiPassword: string | null; apiPort: number; wgPublicKey: string; isActive: boolean; groupId: string | null }>;
 /** Any of the fields, at least one. The tunnel address cannot be changed. */
 export const updateNas = (id: number, changes: DeviceChanges) => send<NasDevice>('PATCH', `nas/${id}`, changes);
 export const rotateNasSecret = (id: number) => send<RotatedSecret>('POST', `nas/${id}/rotate-secret`);
@@ -282,3 +282,9 @@ export const listLoginAttempts = (f: { tenantId?: string; username?: string; res
   api<Page<LoginAttempt>>('logs/logins', { ...f, cursor, limit: 50 });
 
 export const getDistributorsReport = (f: { tenantId?: string; from?: string; to?: string }) => api<DistributorsReport>('reports/distributors', f);
+
+// ---- router groups
+export const listNasGroups = (tenantId?: string) => api<DeviceGroup[]>('nas-groups', { tenantId });
+export const createNasGroup = (input: { tenantId?: string; name: string; notes?: string }) => send<DeviceGroup>('POST', 'nas-groups', input);
+export const updateNasGroup = (id: string, input: { name?: string; notes?: string | null }) => send<DeviceGroup>('PATCH', `nas-groups/${id}`, input);
+export const deleteNasGroup = (id: string) => send<{ deleted: boolean; released: number }>('DELETE', `nas-groups/${id}`);

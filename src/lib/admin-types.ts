@@ -157,6 +157,8 @@ export interface NasDevice {
   hasApiPassword: boolean;
   apiPort: number;
   isActive: boolean;
+  groupId?: string | null;
+  groupName?: string | null;
   lastSeenAt: string | null;
   health: { status: DeviceHealthStatus; reason: string };
   lastAccountingAt: string | null;
@@ -684,4 +686,12 @@ export interface DistributorsReport {
   to: string;
   items: DistributorItem[];
   totals: { sales: number; netRetail: string; netCost: string; margin: string; topUps: string; balance: string };
+}
+
+export interface DeviceGroup {
+  id: string;
+  name: string;
+  notes: string | null;
+  devices: number;
+  createdAt: string;
 }

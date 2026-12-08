@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { createNas, getProvision, listNas, rotateNasSecret, updateNas, type DeviceChanges } from '@/lib/admin-api';
+import { createNas, getProvision, listNas, listNasGroups, rotateNasSecret, updateNas, type DeviceChanges } from '@/lib/admin-api';
 import { ApiError } from '@/lib/api-client';
 import type { CreatedDevice, DeviceHealthStatus, DeviceSecret, NasDevice } from '@/lib/admin-types';
 import { describeDuration } from '@/lib/format';
@@ -12,8 +12,9 @@ import { formatDateTime } from '@/lib/khartoum';
 import { CopyButton } from '@/components/portal/copy-button';
 import { Modal } from '@/components/ui/modal';
 import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader } from '@/components/ui/states';
-import { Badge, Button, Card, TextField } from '@/components/ui/ui';
+import { Badge, Button, Card, SelectField, TextField } from '@/components/ui/ui';
 import { useScope } from './auth';
+import { DeviceGroupsCard } from './device-groups';
 import { NeedsTenant } from './shell';
 
 const TONE: Record<DeviceHealthStatus, 'good' | 'warn' | 'bad' | 'neutral'> = { online: 'good', degraded: 'warn', offline: 'bad', unknown: 'neutral', disabled: 'neutral' };
@@ -97,6 +98,8 @@ function DeviceForm({ device, onClose, onCreated }: { device: NasDevice | null; 
   const [removePassword, setRemovePassword] = useState(false);
   const [apiPort, setApiPort] = useState(String(device?.apiPort ?? 8729));
   const [active, setActive] = useState(device?.isActive ?? true);
+  const [groupId, setGroupId] = useState(device?.groupId ?? '');
+  const groups = useQuery({ queryKey: ['nas-groups', tenantId], queryFn: () => listNasGroups(tenantId) });
   const port = Number(toWesternDigits(apiPort));
   const portOk = Number.isInteger(port) && port >= 1 && port <= 65535;
   const keyOk = WG_KEY.test(key.trim());
@@ -108,7 +111,7 @@ function DeviceForm({ device, onClose, onCreated }: { device: NasDevice | null; 
     mutationFn: async () => {
       if (!device) {
         return createNas({
-          tenantId, shortname: shortname.trim(), tunnelIp: tunnelIp.trim(), wgPublicKey: key.trim(), description: description.trim() || undefined,
+          tenantId, shortname: shortname.trim(), tunnelIp: tunnelIp.trim(), wgPublicKey: key.trim(), description: description.trim() || undefined, groupId: groupId || undefined,
           apiUser: apiUser.trim() || undefined, apiPassword: apiPassword || undefined, apiPort: port,
         });
       }
@@ -122,6 +125,7 @@ function DeviceForm({ device, onClose, onCreated }: { device: NasDevice | null; 
       else if (apiPassword) c.apiPassword = apiPassword;
       if (port !== device.apiPort) c.apiPort = port;
       if (active !== device.isActive) c.isActive = active;
+      if ((groupId || null) !== (device.groupId ?? null)) c.groupId = groupId || null;
       if (Object.keys(c).length === 0) return null;
       return updateNas(device.id, c);
     },
@@ -140,6 +144,12 @@ function DeviceForm({ device, onClose, onCreated }: { device: NasDevice | null; 
         <TextField label={t('tunnelIp')} hint={editing ? t('tunnelIpFixed') : t('tunnelIpHint')} ltr inputMode="decimal" disabled={editing} value={tunnelIp} onChange={(e) => setTunnelIp(toWesternDigits(e.target.value).replace(/[^\d.]/g, ''))} error={tunnelIp && !ipOk ? t('tunnelIpHint') : null} />
         <TextField label={t('wgKey')} hint={t('wgKeyHint')} ltr value={key} onChange={(e) => setKey(e.target.value)} error={key && !keyOk ? t('wgKeyHint') : null} />
         <TextField label={t('description')} value={description} maxLength={200} onChange={(e) => setDescription(e.target.value)} />
+        {(groups.data?.length ?? 0) > 0 && (
+          <SelectField label={t('group')} value={groupId} onChange={(e) => setGroupId(e.target.value)}>
+            <option value="">{t('noGroup')}</option>
+            {groups.data?.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+          </SelectField>
+        )}
         <fieldset className="flex flex-col gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
           <legend className="px-1 text-sm font-medium">{t('apiLogin')}</legend>
           <p className="text-xs text-zinc-600 dark:text-zinc-400">{t('apiLoginHint')}</p>
@@ -184,6 +194,7 @@ function Row({ d, onEdit, onScript, onRotate }: { d: NasDevice; onEdit: () => vo
         </div>
         <p dir="ltr" className="text-start font-mono text-sm">{d.tunnelIp}</p>
         {d.description && <p className="text-sm text-zinc-600 dark:text-zinc-400">{d.description}</p>}
+        {d.groupName && <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('inGroup', { name: d.groupName })}</p>}
         <p className="text-xs text-zinc-600 dark:text-zinc-400" data-testid="reason">{reason}</p>
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm md:grid-cols-4">
           <div><dt className="text-zinc-600 dark:text-zinc-400">{t('lastProbe')}</dt><dd>{p.at ? formatDateTime(p.at, locale) : t('never')}{p.at && p.ok === false && <> · <span className="font-medium text-red-700 dark:text-red-400">{t('probeFailed')}</span></>}</dd></div>
@@ -249,6 +260,7 @@ function Devices() {
         </Modal>
       )}
       {secret && <SecretReveal secret={secret.secret} intro={secret.intro} onClose={() => setSecret(null)} />}
+      <DeviceGroupsCard />
     </>
   );
 }

@@ -752,7 +752,10 @@
       "provisionTitle": "Set-up script: {name}",
       "provisionHelp": "Paste this into the router's terminal. The RADIUS secret is not shown here: replace the RADIUS shared secret placeholder with the secret you saved, or get a new secret.",
       "rotateTitle": "New secret for {name}?",
-      "rotateBody": "The router stops working with the platform until you put the new secret on it. You will see the new secret once."
+      "rotateBody": "The router stops working with the platform until you put the new secret on it. You will see the new secret once.",
+      "group": "Group",
+      "noGroup": "No group",
+      "inGroup": "Group: {name}"
     },
     "settings": {
       "title": "Settings",
@@ -1394,6 +1397,22 @@
       "unknown": "This name belongs to no one.",
       "empty": "No attempts found",
       "emptyHint": "Try another name or period."
+    },
+    "deviceGroups": {
+      "title": "Router groups",
+      "hint": "A label for a set of routers, such as a tower or a district. Pick it when you add or edit a router.",
+      "name": "Name",
+      "new": "New group",
+      "add": "Add group",
+      "rename": "Rename",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleteConfirm": "Delete \"{name}\"? Its routers stay, with no group.",
+      "confirmDelete": "Yes, delete",
+      "keep": "Keep it",
+      "empty": "No groups yet.",
+      "devices": "{count, plural, one {# router} other {# routers}}"
     }
   },
   "Pos": {
