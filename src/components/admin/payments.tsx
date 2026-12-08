@@ -13,6 +13,7 @@ import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader } from '@
 import { Badge, Button, Card, Field, TextField, cx } from '@/components/ui/ui';
 import { cleanTrxInput } from '@/lib/trx';
 import { useScope } from './auth';
+import { ProviderPaymentsQueue } from './provider-payments';
 import { NeedsTenant } from './shell';
 
 type Decision = ReceiptDecision;
@@ -210,14 +211,32 @@ function Queue() {
   );
 }
 
+/** The platform owner's page: what providers paid for their packages, and the customers' receipts of the provider they are working in. */
 export function PaymentsScreen() {
   const t = useTranslations('Admin.payments');
+  const tp = useTranslations('Admin.providerPayments.queue');
+  const tg = useTranslations('Admin.shell');
+  const { user } = useScope();
+  const [view, setView] = useState<'providers' | 'customers'>('providers');
+  // Only the platform owner reviews payments. The menu hides this page from providers and the API refuses what they must not do.
+  if (user.role !== 'SUPER_ADMIN') return <EmptyState title={tg('forbidden')} />;
   return (
     <>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
-      <NeedsTenant>
-        <Queue />
-      </NeedsTenant>
+      <div role="tablist" aria-label={t('title')} className="flex gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800">
+        {(['providers', 'customers'] as const).map((v) => (
+          <button key={v} role="tab" type="button" aria-selected={view === v} onClick={() => setView(v)} className={cx('min-h-10 flex-1 rounded-lg px-3 text-sm font-medium', view === v ? 'bg-white shadow dark:bg-zinc-950' : 'text-zinc-600 dark:text-zinc-400')}>
+            {tp(`tabs.${v}`)}
+          </button>
+        ))}
+      </div>
+      {view === 'providers' ? (
+        <ProviderPaymentsQueue />
+      ) : (
+        <NeedsTenant>
+          <Queue />
+        </NeedsTenant>
+      )}
     </>
   );
 }

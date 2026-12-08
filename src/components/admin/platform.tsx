@@ -10,6 +10,7 @@ import { Badge, Button, Card } from '@/components/ui/ui';
 import { EmptyState, ErrorState, LoadingBlock, PageHeader } from '@/components/ui/states';
 import { useScope } from './auth';
 import { NeedsTenant } from './shell';
+import { OwnerAccountCard } from './provider-payments';
 import { PaymentSettingsCard, UsersCard } from './settings';
 import { RemindersCard } from './settings-reminders';
 import { StaffRolesCard } from './settings-roles';
@@ -142,6 +143,7 @@ export function PlatformScreen() {
           </section>
         </>
       )}
+      <OwnerAccountCard />
       <section aria-labelledby="options" className="flex flex-col gap-4">
         <div>
           <h2 id="options" className="text-lg font-semibold">{t('options.title')}</h2>

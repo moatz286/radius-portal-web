@@ -11,7 +11,7 @@ import { Shell, ADMIN_NAV, POS_NAV } from './shell';
 describe('overview', () => {
   it('shows today, who is online, receipts waiting and vouchers by state', async () => {
     stubApi(on('GET', /reports\/summary$/, { body: { vouchersByStatus: { UNUSED: 120, ACTIVE: 7 }, sessionsOnline: 9, receiptsAwaitingReview: 3, today: { day: '2026-11-27', count: 12, revenue: '18000.00' } } }));
-    renderScreen(<DashboardScreen />);
+    renderScreen(<DashboardScreen />, { user: SUPER, tenantId: 't1' });
     expect(await screen.findByText(/18,000 SDG/)).toBeTruthy();
     expect(screen.getByText('120')).toBeTruthy();
     expect(screen.getByText('9')).toBeTruthy();
@@ -71,6 +71,15 @@ const top = { from: '2026-11-01', to: '2026-11-27', sort: 'bytes', items: [{ ran
     stubApi(on('GET', /reports\/sales$/, { status: 500, body: {} }), on('GET', /reports\/usage$/, { body: { ...usage, days: [] } }), noTop);
     renderScreen(<ReportsScreen />);
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+});
+
+describe('overview for a provider', () => {
+  it('does not offer a provider the receipts to review: the platform owner reviews payments', async () => {
+    stubApi(on('GET', /reports\/summary$/, { body: { vouchersByStatus: {}, sessionsOnline: 1, receiptsAwaitingReview: 3, today: { day: '2026-11-27', count: 0, revenue: '0.00' } } }));
+    renderScreen(<DashboardScreen />);
+    expect(await screen.findByText('Online now')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Receipts to review/ })).toBeNull();
   });
 });
 

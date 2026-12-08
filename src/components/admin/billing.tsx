@@ -12,6 +12,7 @@ import { Modal } from '@/components/ui/modal';
 import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader } from '@/components/ui/states';
 import { Badge, Button, Card, SelectField, TextField } from '@/components/ui/ui';
 import { useScope } from './auth';
+import { MyPayments, PayIntoCard, SendReceiptModal } from './provider-payments';
 
 const TONE = { OPEN: 'warn', PAID: 'good', VOID: 'neutral' } as const;
 const STATUSES: ProviderInvoiceStatus[] = ['OPEN', 'PAID', 'VOID'];
@@ -45,6 +46,18 @@ function InvoiceLine({ i, children }: { i: ProviderInvoice; children?: React.Rea
   );
 }
 
+/** The button on a provider's own open invoice: "I paid", then the receipt. */
+function SendReceipt({ inv }: { inv: ProviderInvoice }) {
+  const t = useTranslations('Admin.providerPayments');
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>{t('send')}</Button>
+      {open && <SendReceiptModal inv={inv} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
 /** A provider's own package, what it owes and its invoices. */
 export function BillingScreen() {
   const t = useTranslations('Admin.billing');
@@ -69,10 +82,12 @@ export function BillingScreen() {
             )}
             <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('howToPay', { days: q.data.billing.graceDays })}</p>
           </Card>
+          <PayIntoCard />
           <h2 className="text-lg font-semibold">{t('invoices')}</h2>
           <ul className="flex flex-col gap-3">
-            {q.data.invoices.map((i) => <li key={i.id}><InvoiceLine i={i} /></li>)}
+            {q.data.invoices.map((i) => <li key={i.id}><InvoiceLine i={i}>{i.status === 'OPEN' && <SendReceipt inv={i} />}</InvoiceLine></li>)}
           </ul>
+          <MyPayments />
         </>
       )}
     </>

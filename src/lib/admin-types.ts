@@ -602,6 +602,15 @@ export interface BillingView {
   status: string | null; owing: string; nextDueAt: string | null; invoices: ProviderInvoice[];
 }
 
+export interface BillingAccount { bankName: string; accountName: string; accountNumber: string; note: string | null }
+export type ProviderPaymentStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export interface ProviderPayment {
+  id: string; tenantId: string; tenant: { name: string; slug: string } | null; invoiceId: string;
+  invoice: { amount: string; tier: string; periodStart: string; periodEnd: string } | null;
+  amount: string; reference: string; note: string | null; status: ProviderPaymentStatus; rejectReason: string | null;
+  createdAt: string; decidedAt: string | null; imageUrl: string;
+}
+
 export interface PlatformProvider {
   id: string;
   name: string;

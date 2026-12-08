@@ -13,7 +13,7 @@ const nav = (permissions: string[] | null) => {
 describe('menu for a staff role', () => {
   it('shows everything to an administrator without a role', () => {
     const links = nav(null);
-    for (const href of ['/payments', '/reports', '/nas', '/subscribers', '/settings']) expect(links).toContain(href);
+    for (const href of ['/reports', '/nas', '/subscribers', '/settings']) expect(links).toContain(href);
   });
   it('hides what the role does not allow, and keeps what every administrator reaches', () => {
     const links = nav(['reports.view']);

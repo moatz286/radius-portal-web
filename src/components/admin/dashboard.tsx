@@ -78,7 +78,7 @@ function Summary() {
   const t = useTranslations('Admin.dashboard');
   const ts = useTranslations('Admin.voucherStatus');
   const locale = useLocale();
-  const { tenantId } = useScope();
+  const { tenantId, user } = useScope();
   const q = useQuery({ queryKey: ['summary', tenantId], queryFn: () => getSummary(tenantId), refetchInterval: 60_000 });
   if (q.isPending) return <LoadingBlock rows={4} />;
   if (q.error) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
@@ -89,7 +89,7 @@ function Summary() {
         <Tile label={t('todayRevenue')} value={formatMoney(s.today.revenue, locale)} />
         <Tile label={t('todaySales')} value={s.today.count} />
         <Tile label={t('online')} value={s.sessionsOnline} href="/sessions" />
-        <Tile label={t('awaitingReview')} value={s.receiptsAwaitingReview} href="/payments" />
+        {user.role === 'SUPER_ADMIN' && <Tile label={t('awaitingReview')} value={s.receiptsAwaitingReview} href="/payments" />}
       </div>
       <PaymentDue />
       <Package />

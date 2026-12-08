@@ -3,7 +3,7 @@ import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
-  PlatformOverview, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
+  BillingAccount, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
 } from './admin-types';
 
 /**
@@ -47,6 +47,22 @@ const send = <T>(method: string, path: string, body?: unknown, headers?: Record<
 export const signIn = (email: string, password: string) => call<{ user: AuthUser; expiresAt: string | null }>('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) });
 export const signOut = () => call<null>('/api/auth/logout', { method: 'POST' });
 export const getMe = () => call<AuthUser>('/api/auth/me');
+
+// ---- what providers pay the platform owner
+export const getBillingAccount = (tenantId?: string) => api<BillingAccount | null>('billing/account', { tenantId });
+export const getOwnAccount = () => api<BillingAccount | null>('platform/account');
+export const setOwnAccount = (input: { bankName: string; accountName: string; accountNumber: string; note?: string }) => send<BillingAccount>('PUT', 'platform/account', input);
+export const listProviderPayments = (status?: ProviderPaymentStatus, tenantId?: string) => api<ProviderPayment[]>('billing/payments', { status, tenantId });
+/** The receipt picture is the request body; the rest is in the query, as the API expects. */
+export const submitProviderPayment = (input: { invoiceId: string; reference: string; amount: string; note?: string; tenantId?: string }, image: File) =>
+  call<ProviderPayment>(withQuery('/api/v1/billing/payments', input), { method: 'POST', headers: { 'content-type': image.type }, body: image });
+export const approveProviderPayment = (id: string) => send<ProviderPayment>('POST', `billing/payments/${id}/approve`);
+export const rejectProviderPayment = (id: string, reason: string) => send<ProviderPayment>('POST', `billing/payments/${id}/reject`, { reason });
+export async function fetchProviderPaymentImage(id: string): Promise<string> {
+  const res = await fetch(`/api/v1/billing/payments/${encodeURIComponent(id)}/image`, { credentials: 'same-origin', headers: CSRF });
+  if (!res.ok) throw new ApiError(res.status, res.statusText);
+  return URL.createObjectURL(await res.blob());
+}
 
 // ---- tenants (super admin)
 export const getPlatformOverview = () => api<PlatformOverview>('platform/overview');

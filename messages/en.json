@@ -1274,6 +1274,69 @@
         "title": "Provider options",
         "help": "Only you see these. A provider's administrator does not. They apply to the provider chosen above."
       }
+    },
+    "providerPayments": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "noAccount": "Payment details have not been set up yet. Ask the platform owner.",
+      "accountTitle": "Pay into this account",
+      "accountHelp": "Transfer your invoice amount to this account, then send the receipt below.",
+      "bank": "Bank / wallet",
+      "name": "Account holder",
+      "number": "Account number",
+      "send": "I paid — send receipt",
+      "sendTitle": "Send your payment receipt",
+      "invoiceLine": "{amount} · {tier}",
+      "reference": "Transfer reference",
+      "amount": "Amount paid",
+      "note": "Note (optional)",
+      "picture": "Receipt picture",
+      "pictureHint": "A photo or screenshot of the transfer. JPG, PNG or WebP, up to 5 MB.",
+      "tooBig": "The picture is larger than 5 MB.",
+      "submit": "Send receipt",
+      "sending": "Sending…",
+      "mineTitle": "Your payments",
+      "none": "You have not sent any receipts yet.",
+      "status": {
+        "PENDING": "Waiting for review",
+        "APPROVED": "Accepted",
+        "REJECTED": "Refused"
+      },
+      "sent": "Sent {at}",
+      "decided": "decided {at}",
+      "reason": "Reason: {reason}",
+      "queue": {
+        "tabs": {
+          "providers": "Providers' payments",
+          "customers": "Customers' receipts"
+        },
+        "tab": {
+          "PENDING": "Waiting",
+          "APPROVED": "Accepted",
+          "REJECTED": "Refused",
+          "ALL": "All"
+        },
+        "empty": "No payments here.",
+        "for": "For {from} to {to}",
+        "amountDiffers": "Amount differs from the invoice ({invoice})",
+        "viewReceipt": "View receipt",
+        "accept": "Accept",
+        "refuse": "Refuse",
+        "acceptTitle": "Accept this payment?",
+        "acceptBody": "{provider}'s invoice of {amount} will be marked paid.",
+        "refuseTitle": "Refuse this payment",
+        "reasonLabel": "Reason (the provider sees it)"
+      },
+      "owner": {
+        "title": "Where providers pay you",
+        "help": "Providers you created see these details on their Billing page and pay their package here.",
+        "bank": "Bank / wallet name",
+        "name": "Account holder name",
+        "number": "Account number",
+        "note": "Note for providers (optional)",
+        "save": "Save",
+        "saved": "Saved."
+      }
     }
   },
   "Pos": {
