@@ -7,6 +7,7 @@ import { ApiError, getPortalInfo } from '@/lib/api-client';
 export async function PlansView({ locale, tenant }: { locale: string; tenant: string }) {
   setRequestLocale(locale);
   const t = await getTranslations('Portal.plans');
+  const th = await getTranslations('Portal.home');
   let info;
   try {
     info = await getPortalInfo(tenant);
@@ -21,6 +22,10 @@ export async function PlansView({ locale, tenant }: { locale: string; tenant: st
         <p className="mt-1 text-lg">{t('title')}</p>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{t('subtitle')}</p>
       </div>
+      <section aria-labelledby="use-voucher" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900 dark:bg-emerald-950/40">
+        <h2 id="use-voucher" className="font-semibold">{th('voucherTitle')}</h2>
+        <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{th('voucherBody')}</p>
+      </section>
       <PlanPicker tenant={tenant} info={info} />
     </>
   );
