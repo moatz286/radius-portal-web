@@ -119,19 +119,29 @@ function PasswordCard() {
   );
 }
 
+/**
+ * A provider's administrator sees the subscriber policies and their own password. Everything else about the provider
+ * (payment details, groups, the customer app, reminders, staff) is set by the platform owner, who picks the provider.
+ */
 export function SettingsScreen() {
   const t = useTranslations('Admin.settings');
+  const { user } = useScope();
+  const owner = user.role === 'SUPER_ADMIN';
   return (
     <>
       <PageHeader title={t('title')} />
       <NeedsTenant>
-        <PaymentSettingsCard />
+        {owner && <PaymentSettingsCard />}
         <SubscriberPolicyCard />
-        <GroupsCard />
-        <CustomerAppCard />
-        <RemindersCard />
-        <UsersCard />
-        <StaffRolesCard />
+        {owner && (
+          <>
+            <GroupsCard />
+            <CustomerAppCard />
+            <RemindersCard />
+            <UsersCard />
+            <StaffRolesCard />
+          </>
+        )}
       </NeedsTenant>
       <PasswordCard />
     </>

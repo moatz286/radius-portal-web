@@ -81,7 +81,7 @@ describe('settings', () => {
       on('GET', /\/users$/, { body: [{ id: 'u1', email: 'admin@shop.test', role: 'TENANT_ADMIN', tenantId: 't1', resellerId: null, locale: 'ar', isActive: true, lastLoginAt: null }] }),
       on('PUT', /payments\/settings$/, { body: {} }),
     );
-    renderScreen(<SettingsScreen />);
+    renderScreen(<SettingsScreen />, { user: SUPER, tenantId: 't1' });
     const account = (await screen.findByLabelText('Receiving account')) as HTMLInputElement;
     expect(account.value).toBe('1113 0223 3932 0001');
     fireEvent.change(account, { target: { value: '١١١٣ ٠٢٢٣ ٣٩٣٢ ٠٠٠٢' } });
@@ -90,7 +90,7 @@ describe('settings', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Save' })[0]);
     expect(await screen.findByText('Saved.')).toBeTruthy();
     const put = calls.find((c) => c.init?.method === 'PUT')!;
-    expect(JSON.parse(String(put.init?.body))).toEqual({ toAccount: '1113 0223 3932 0002', accountTitle: 'Shop', autoSettleExactMatches: true, referenceTtlMinutes: 120 });
+    expect(JSON.parse(String(put.init?.body))).toEqual({ tenantId: 't1', toAccount: '1113 0223 3932 0002', accountTitle: 'Shop', autoSettleExactMatches: true, referenceTtlMinutes: 120 });
     expect(await screen.findByText('admin@shop.test')).toBeTruthy();
   });
   it('changes the password only with a long enough new one', async () => {
@@ -107,8 +107,16 @@ describe('settings', () => {
   });
   it('shows an error state when settings cannot load', async () => {
     stubApi(on('GET', /settings$/, { status: 500, body: {} }), on('GET', /users$/, { body: [] }));
-    renderScreen(<SettingsScreen />);
+    renderScreen(<SettingsScreen />, { user: SUPER, tenantId: 't1' });
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+  it('shows a provider admin only the subscriber policies and their password; the rest is for the platform owner', async () => {
+    stubApi(on('GET', /settings$/, { body: {} }), on('GET', /users$/, { body: [] }));
+    renderScreen(<SettingsScreen />);
+    expect(await screen.findByText('Subscriber policies')).toBeTruthy();
+    expect(screen.getByLabelText('Current password')).toBeTruthy();
+    for (const hidden of [/Receiving account/, /Customer app/, /Reminders/, /Staff roles/]) expect(screen.queryByText(hidden)).toBeNull();
+    expect(screen.queryByLabelText('Receiving account')).toBeNull();
   });
 });
 
