@@ -19,6 +19,7 @@ env:
   #   GCP_PROJECT_ID, GCP_REGION, GAR_REPOSITORY, GCP_WORKLOAD_IDENTITY_PROVIDER,
   #   GCP_SERVICE_ACCOUNT, GCP_RUN_SERVICE_ACCOUNT
   #   NEXT_PUBLIC_PORTAL_BASE_URL, NEXT_PUBLIC_API_BASE_URL  (per environment; inlined at build time)
+  #   PORTAL_HOME_TENANT  (optional; the provider slug whose plans the home page shows)
   DEPLOY_ENV: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
 
 jobs:
@@ -58,4 +59,4 @@ jobs:
             --image "${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.GAR_REPOSITORY }}/radius-portal-web:${{ github.sha }}" \
             --service-account "${{ vars.GCP_RUN_SERVICE_ACCOUNT }}" \
             --allow-unauthenticated \
-            --set-env-vars "NODE_ENV=production,DEPLOY_ENV=${DEPLOY_ENV}"
+            --set-env-vars "NODE_ENV=production,DEPLOY_ENV=${DEPLOY_ENV},PORTAL_HOME_TENANT=${{ vars.PORTAL_HOME_TENANT }}"

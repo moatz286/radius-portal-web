@@ -90,6 +90,9 @@
     "notFound": {
       "title": "Page not found",
       "body": "We could not find this provider. Check the address you were given."
+    },
+    "home": {
+      "staffSignIn": "Staff sign in"
     }
   },
   "Auth": {
