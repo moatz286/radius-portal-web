@@ -276,7 +276,8 @@
       "billing": "Billing",
       "invoices": "Provider invoices",
       "platform": "Platform",
-      "outlets": "Sales points"
+      "outlets": "Sales points",
+      "logins": "Login attempts"
     },
     "roles": {
       "SUPER_ADMIN": "Platform operator",
@@ -1366,6 +1367,23 @@
       "usedValue": "Value used / handed",
       "empty": "No sales points yet",
       "emptyHint": "Add a shop, then hand it a batch of cards to sell."
+    },
+    "logins": {
+      "title": "Login attempts",
+      "subtitle": "Every attempt to sign in on your routers, newest first, and what the name belongs to now.",
+      "name": "Voucher code or customer name",
+      "result": "Result",
+      "all": "All",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "from": "From",
+      "to": "To",
+      "VOUCHER": "Voucher",
+      "SUBSCRIBER": "Customer",
+      "account": "{kind} · {status} · plan {plan}",
+      "unknown": "This name belongs to no one.",
+      "empty": "No attempts found",
+      "emptyHint": "Try another name or period."
     }
   },
   "Pos": {

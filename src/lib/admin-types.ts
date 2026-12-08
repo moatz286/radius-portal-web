@@ -650,3 +650,14 @@ export interface Outlet {
   createdAt: string;
   stats: { batches: number; cards: number; unused: number; used: number; handedValue: string; usedValue: string };
 }
+
+export interface LoginAttempt {
+  id: string;
+  username: string;
+  accepted: boolean;
+  at: string;
+  mac: string | null;
+  device: string | null;
+  /** What the name belongs to now (usually explains a rejection); null for a name that belongs to nobody. */
+  account: { kind: 'VOUCHER' | 'SUBSCRIBER'; status: string; planCode: string | null } | null;
+}
