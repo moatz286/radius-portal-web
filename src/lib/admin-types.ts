@@ -589,3 +589,15 @@ export interface SignupRequest {
 
 export interface PackageLimits { subscribers: number | null; servers: number | null; cardsPerMonth: number | null }
 export interface PackageUsage { limits: PackageLimits; usage: { subscribers: number; servers: number; cardsPerMonth: number } }
+
+// ---- provider billing (the platform's own invoices to a provider)
+export type ProviderInvoiceStatus = 'OPEN' | 'PAID' | 'VOID';
+export interface ProviderInvoice {
+  id: string; tenantId: string; tier: string; amount: string; periodStart: string; periodEnd: string; dueAt: string;
+  status: ProviderInvoiceStatus; paidAt: string | null; method: string | null; reference: string | null; note: string | null;
+  tenant?: { id: string; name: string; slug: string; status: string } | null;
+}
+export interface BillingView {
+  billing: { tier: string; price: string; graceDays: number; autoInvoice: boolean; suspendedForDebt: boolean } | null;
+  status: string | null; owing: string; nextDueAt: string | null; invoices: ProviderInvoice[];
+}

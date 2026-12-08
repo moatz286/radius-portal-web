@@ -34,7 +34,9 @@ export const ADMIN_NAV: NavItem[] = [
   { key: 'reports', href: '/reports', roles: ADMIN_ROLES, permission: 'reports.view' },
   { key: 'devices', href: '/nas', roles: ADMIN_ROLES, permission: 'devices.manage' },
   { key: 'settings', href: '/settings', roles: ADMIN_ROLES },
+  { key: 'billing', href: '/billing', roles: ['TENANT_ADMIN'], permission: 'owner-only' },
   { key: 'tenants', href: '/tenants', roles: ['SUPER_ADMIN'] },
+  { key: 'invoices', href: '/provider-invoices', roles: ['SUPER_ADMIN'] },
   { key: 'signups', href: '/signup-requests', roles: ['SUPER_ADMIN'] },
 ];
 

@@ -6,7 +6,7 @@ import { apiOrigin, isSameSiteRequest, TOKEN_COOKIE } from '@/lib/server/session
  * Forwards a signed-in user's call to the billing API with their token. Only the paths the admin and
  * point-of-sale screens use are forwarded; sign-in and sign-out have their own handlers.
  */
-const ALLOWED = /^(tenants|plans|vouchers|voucher-batches|payments\/(receipts|settings)|sessions|reports|nas|resellers|users|auth\/change-password|wallet|transactions|pos\/(sales|shifts)|sales|subscribers|subscriber-groups|addons|settings|staff-roles|messages|signup-requests|limits)(\/|$)/;
+const ALLOWED = /^(tenants|plans|vouchers|voucher-batches|payments\/(receipts|settings)|sessions|reports|nas|resellers|users|auth\/change-password|wallet|transactions|pos\/(sales|shifts)|sales|subscribers|subscriber-groups|addons|settings|staff-roles|messages|signup-requests|limits|billing|provider-invoices)(\/|$)/;
 const PASS_REQUEST_HEADERS = ['content-type', 'idempotency-key', 'accept'];
 const PASS_RESPONSE_HEADERS = ['content-type', 'content-disposition', 'cache-control'];
 

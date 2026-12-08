@@ -2,7 +2,7 @@ import { ApiError, apiErrorFrom } from './api-client';
 import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
-  AddOn, TopUsage, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
+  AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
   Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
 } from './admin-types';
 
@@ -245,3 +245,10 @@ export const updateSignupRequest = (id: string, input: { status?: SignupStatus; 
 // ---- package limits
 export const getLimits = (tenantId?: string) => api<PackageUsage>('limits', { tenantId });
 export const setTenantLimits = (tenantId: string, input: PackageLimits) => send<PackageUsage>('PUT', `tenants/${tenantId}/limits`, input);
+
+// ---- provider billing
+export const getBilling = (tenantId?: string) => api<BillingView>('billing', { tenantId });
+export const listProviderInvoices = (status?: ProviderInvoiceStatus) => api<ProviderInvoice[]>('provider-invoices', { status });
+export const payProviderInvoice = (id: string, input: { method: string; reference?: string; note?: string }) => send<ProviderInvoice & { suspensionLifted: boolean }>('POST', `provider-invoices/${id}/pay`, input);
+export const voidProviderInvoice = (id: string) => send<ProviderInvoice>('POST', `provider-invoices/${id}/void`, {});
+export const setTenantBilling = (tenantId: string, input: { tier: string; price?: number; graceDays?: number; autoInvoice?: boolean; applyLimits?: boolean }) => send<BillingView>('PUT', `tenants/${tenantId}/billing`, input);

@@ -2,10 +2,12 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import { getLimits, getSummary } from '@/lib/admin-api';
+import { getBilling, getLimits, getSummary } from '@/lib/admin-api';
 import { VOUCHER_STATUSES } from '@/lib/admin-types';
 import { formatMoney } from '@/lib/format';
+import { formatDateTime } from '@/lib/khartoum';
 import { Card } from '@/components/ui/ui';
 import { ErrorState, LoadingBlock, PageHeader } from '@/components/ui/states';
 import { useScope } from './auth';
@@ -24,6 +26,22 @@ function Tile({ label, value, href }: { label: string; value: React.ReactNode; h
     </Link>
   ) : (
     body
+  );
+}
+
+/** A reminder on the dashboard while the package is unpaid. */
+function PaymentDue() {
+  const t = useTranslations('Admin.billing');
+  const locale = useLocale();
+  const { tenantId } = useScope();
+  const q = useQuery({ queryKey: ['billing', tenantId], queryFn: () => getBilling(tenantId), staleTime: 60_000 });
+  const [now] = useState(() => Date.now());
+  if (!q.data?.billing || Number(q.data.owing) <= 0) return null;
+  const late = q.data.nextDueAt !== null && new Date(q.data.nextDueAt).getTime() < now;
+  return (
+    <Link href="/billing" className={`block rounded-2xl border p-4 text-sm font-medium ${late ? 'border-red-300 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-200' : 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200'}`}>
+      {late ? t('bannerLate', { amount: formatMoney(q.data.owing, locale) }) : t('banner', { amount: formatMoney(q.data.owing, locale), at: formatDateTime(q.data.nextDueAt, locale) })}
+    </Link>
   );
 }
 
@@ -73,6 +91,7 @@ function Summary() {
         <Tile label={t('online')} value={s.sessionsOnline} href="/sessions" />
         <Tile label={t('awaitingReview')} value={s.receiptsAwaitingReview} href="/payments" />
       </div>
+      <PaymentDue />
       <Package />
       <section aria-labelledby="vs">
         <h2 id="vs" className="mb-2 text-lg font-semibold">

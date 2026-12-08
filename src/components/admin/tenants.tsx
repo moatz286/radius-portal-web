@@ -10,6 +10,7 @@ import { Modal } from '@/components/ui/modal';
 import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader } from '@/components/ui/states';
 import { Badge, Button, Card, TextField } from '@/components/ui/ui';
 import { useScope } from './auth';
+import { BillingModal } from './billing';
 
 function CreateTenant({ onClose }: { onClose: () => void }) {
   const t = useTranslations('Admin.tenants');
@@ -99,6 +100,7 @@ function Row({ tn }: { tn: Tenant }) {
   const { tenantId, setTenantId } = useScope();
   const [confirm, setConfirm] = useState(false);
   const [limiting, setLimiting] = useState(false);
+  const [billing, setBilling] = useState(false);
   const next = tn.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
   const flip = useMutation({
     mutationFn: () => updateTenant(tn.id, { status: next }),
@@ -121,10 +123,12 @@ function Row({ tn }: { tn: Tenant }) {
           <Button variant={tenantId === tn.id ? 'primary' : 'secondary'} onClick={() => setTenantId(tn.id)} aria-pressed={tenantId === tn.id}>
             {tenantId === tn.id ? t('working') : t('workIn')}
           </Button>
+          <Button variant="secondary" onClick={() => setBilling(true)}>{t('billing')}</Button>
           <Button variant="secondary" onClick={() => setLimiting(true)}>{t('limits.open')}</Button>
           <Button variant="secondary" onClick={() => setConfirm(true)}>{next === 'SUSPENDED' ? t('suspend') : t('activate')}</Button>
         </div>
       </Card>
+      {billing && <BillingModal tn={tn} onClose={() => setBilling(false)} />}
       {limiting && <LimitsModal tn={tn} onClose={() => setLimiting(false)} />}
       {confirm && (
         <Modal title={next === 'SUSPENDED' ? t('suspendTitle') : t('activateTitle')} onClose={() => setConfirm(false)} closeLabel={tc('actions.close')}>

@@ -218,7 +218,7 @@
         "passwordHint": "At least 12 characters.",
         "confirm": "Confirm password",
         "pickTier": "Choose a package",
-        "created": "Your account is ready. Sign in with {email} and your password.",
+        "created": "Your account is ready. Sign in with {email} and your password. Your first month is due in 7 days: pay it by bank transfer from the Billing page.",
         "signInNow": "Sign in"
       },
       "tierServers": "{count, plural, one {# server} other {# servers}}",
@@ -266,7 +266,9 @@
       "shifts": "Shifts",
       "subscribers": "Subscribers",
       "addons": "Add-ons",
-      "signups": "Provider requests"
+      "signups": "Provider requests",
+      "billing": "Billing",
+      "invoices": "Provider invoices"
     },
     "roles": {
       "SUPER_ADMIN": "Platform operator",
@@ -588,7 +590,8 @@
         "inUse": "{used} in use",
         "unlimited": "No limit",
         "invalid": "Use whole numbers, or leave empty."
-      }
+      },
+      "billing": "Package & billing"
     },
     "resellers": {
       "title": "Resellers",
@@ -1165,6 +1168,49 @@
         "APPROVED": "Approved",
         "REJECTED": "Rejected"
       }
+    },
+    "billing": {
+      "title": "Billing",
+      "subtitle": "Your package and what you owe the platform.",
+      "none": "No package yet",
+      "noneHint": "Your account is not billed. Contact the platform if this is a mistake.",
+      "package": "Package",
+      "perMonth": "a month",
+      "owing": "You owe {amount}",
+      "upToDate": "Paid up. Thank you.",
+      "due": "Due {at}",
+      "howToPay": "Pay the platform by bank transfer and send the reference. If an invoice stays unpaid {days} days after its due date, your account is suspended until it is paid.",
+      "invoices": "Invoices",
+      "period": "{from} to {to}",
+      "paidOn": "Paid {at}",
+      "overdue": "Overdue",
+      "status": {
+        "OPEN": "Unpaid",
+        "PAID": "Paid",
+        "VOID": "Cancelled"
+      },
+      "banner": "Your package payment of {amount} is due {at}. Open billing.",
+      "bannerLate": "Your package payment of {amount} is overdue. Pay now to avoid suspension.",
+      "invoicesTitle": "Provider invoices",
+      "invoicesSubtitle": "What each provider owes for its package. Record a payment when it arrives.",
+      "filter": "Show",
+      "all": "All",
+      "empty": "No invoices",
+      "recordPayment": "Record payment",
+      "void": "Cancel invoice",
+      "method": "Method",
+      "reference": "Reference",
+      "methods": {
+        "BANK_TRANSFER": "Bank transfer",
+        "BANKAK": "Bankak",
+        "CASH": "Cash",
+        "OTHER": "Other"
+      },
+      "modalTitle": "Package and billing: {name}",
+      "modalHelp": "Choosing a package sets the provider’s limits and its monthly price. The first invoice is issued now if it has none.",
+      "price": "Monthly price (SDG)",
+      "priceHint": "Change it for a discount or a special deal.",
+      "priceInvalid": "A price, such as 50000"
     }
   },
   "Pos": {
