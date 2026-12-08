@@ -11,7 +11,7 @@ import type { PortalInfo, PortalPlan } from '@/lib/portal-types';
 import { errorKey } from './errors';
 import { useHotspot } from './use-hotspot';
 
-export function PlanPicker({ tenant, info }: { tenant: string; info: PortalInfo }) {
+export function PlanPicker({ tenant, info, grid = false }: { tenant: string; info: PortalInfo; grid?: boolean }) {
   const t = useTranslations('Portal');
   const locale = useLocale();
   const router = useRouter();
@@ -55,7 +55,7 @@ export function PlanPicker({ tenant, info }: { tenant: string; info: PortalInfo 
           {t(errorKey(buy.error, 'purchase'))}
         </p>
       )}
-      <ul className="flex flex-col gap-4">
+      <ul className={grid ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-4'}>
         {info.plans.map((plan) => {
           const price = `${formatAmount(plan.price, locale)} ${info.currency}`;
           const busy = buy.isPending && choosing === plan.id;

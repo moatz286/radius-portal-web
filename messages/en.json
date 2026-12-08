@@ -92,7 +92,30 @@
       "body": "We could not find this provider. Check the address you were given."
     },
     "home": {
-      "staffSignIn": "Staff sign in"
+      "staffSignIn": "Staff sign in",
+      "menu": "Page sections",
+      "plansLink": "Plans",
+      "howTitle": "How it works",
+      "tagline": "Fast, reliable internet. Choose a plan, pay, and get online.",
+      "subscribeNow": "Subscribe now",
+      "steps": {
+        "one": {
+          "title": "Choose a plan",
+          "body": "Pick the speed, data and validity that suit you."
+        },
+        "two": {
+          "title": "Pay",
+          "body": "Pay by bank transfer and send us the receipt."
+        },
+        "three": {
+          "title": "Get online",
+          "body": "Once your payment is confirmed you receive your access code to connect."
+        }
+      },
+      "plansTitle": "Our plans",
+      "plansSubtitle": "Choose a plan to subscribe.",
+      "footer": "{name}. All rights reserved.",
+      "payTo": "Pay to"
     }
   },
   "Auth": {
