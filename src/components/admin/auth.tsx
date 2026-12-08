@@ -153,11 +153,13 @@ export function useScope(): Scope {
   return s;
 }
 
-/** Clears everything cached about the signed-in user, for sign-out. */
+/**
+ * Forgets what the browser kept about the signed-in user, for sign-out. The cached data is not cleared here: the
+ * caller loads the sign-in page afresh, which drops it all. Clearing it while the screens are still mounted made
+ * them ask who is signed in again, get a 401 and redirect, and the screen flashed in a loop.
+ */
 export function useResetSession() {
-  const qc = useQueryClient();
   return () => {
-    qc.clear();
     store.set(TENANT_KEY, null);
     store.set(EXPIRES_KEY, null);
   };

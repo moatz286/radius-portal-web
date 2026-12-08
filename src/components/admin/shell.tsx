@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState, type ReactNode } from 'react';
-import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, usePathname } from '@/i18n/navigation';
 import { listTenants, signOut } from '@/lib/admin-api';
 import type { Role } from '@/lib/admin-types';
 import { BrandLogo } from '@/components/ui/brand-logo';
@@ -56,6 +56,13 @@ function TenantPicker() {
   const t = useTranslations('Admin');
   const { tenantId, setTenantId } = useScope();
   const tenants = useQuery({ queryKey: ['tenants'], queryFn: listTenants, staleTime: 60_000 });
+  // Nobody should have to pick before seeing anything: until a provider is chosen, work in the newest one, which is
+  // the one that has just signed up. The choice can still be changed here.
+  useEffect(() => {
+    const list = tenants.data;
+    if (!list?.length || (tenantId && list.some((x) => x.id === tenantId))) return;
+    setTenantId(list.reduce((a, b) => (b.createdAt > a.createdAt ? b : a)).id);
+  }, [tenants.data, tenantId, setTenantId]);
   return (
     <label className="flex items-center gap-2 text-sm">
       <span className="sr-only sm:not-sr-only">{t('shell.tenant')}</span>
@@ -83,7 +90,6 @@ export function Shell({ nav, namespace, children }: { nav: NavItem[]; namespace:
   const locale = useLocale();
   const other = locale === 'ar' ? 'en' : 'ar';
   const pathname = usePathname();
-  const router = useRouter();
   const { user } = useScope();
   const reset = useResetSession();
   const [open, setOpen] = useState(false);
@@ -91,7 +97,8 @@ export function Shell({ nav, namespace, children }: { nav: NavItem[]; namespace:
     mutationFn: signOut,
     onSettled: () => {
       reset();
-      router.replace('/login');
+      // A full page load, so nothing from this session is left in memory and no screen reacts to being signed out.
+      window.location.replace(`/${locale}/login`);
     },
   });
   const items = nav.filter((n) => n.roles.includes(user.role) && (!n.permission || !user.permissions || user.permissions.includes(n.permission)));
