@@ -37,10 +37,10 @@ describe('reports', () => {
   const usage = { from: '2026-11-01', to: '2026-11-27', days: [{ day: '2026-11-27', sessions: 40, seconds: 7200, inputOctets: 1024 ** 2 * 300, outputOctets: 1024 ** 3 * 3 }] };
 const top = { from: '2026-11-01', to: '2026-11-27', sort: 'bytes', items: [{ rank: 1, subscriberId: 's1', username: 'heavy.user', fullName: 'Heavy User', planCode: 'P1', sessions: 4, seconds: 3600, inputOctets: 1024 ** 2, outputOctets: 1024 ** 3 * 7, totalBytes: 1 }] };
   const noDist = on('GET', /reports\/distributors$/, { body: { from: '2026-11-01', to: '2026-11-27', items: [], totals: { sales: 0, netRetail: '0.00', netCost: '0.00', margin: '0.00', topUps: '0.00', balance: '0.00' } } });
-  const noTop = on('GET', /subscribers\/top-usage$/, { body: { ...top, items: [] } });
+  const noTop = on('GET', /reports\/subscribers\/top-usage$/, { body: { ...top, items: [] } });
   it('shows sales and usage and exports each as CSV', async () => {
     const download = vi.spyOn(csv, 'downloadText').mockImplementation(() => undefined);
-    const { calls } = stubApi(on('GET', /reports\/sales$/, { body: sales }), on('GET', /reports\/usage$/, { body: usage }), on('GET', /subscribers\/top-usage$/, { body: top }), noDist);
+    const { calls } = stubApi(on('GET', /reports\/sales$/, { body: sales }), on('GET', /reports\/usage$/, { body: usage }), on('GET', /reports\/subscribers\/top-usage$/, { body: top }), noDist);
     renderScreen(<ReportsScreen />);
     expect(await screen.findByText('Heavy User')).toBeTruthy();
     expect(await screen.findByText(/30,000 SDG/)).toBeTruthy();
@@ -67,7 +67,7 @@ const top = { from: '2026-11-01', to: '2026-11-27', sort: 'bytes', items: [{ ran
     expect(await screen.findByText('No usage in this period.')).toBeTruthy();
   });
   it('refuses a backwards range without calling the API again', async () => {
-    const { calls } = stubApi(on('GET', /reports\/distributors$/, { body: { items: [], totals: {} } }), on('GET', /reports\//, { body: { ...sales, days: [] } }), noTop);
+    const { calls } = stubApi(noTop, on('GET', /reports\/distributors$/, { body: { items: [], totals: {} } }), on('GET', /reports\//, { body: { ...sales, days: [] } }));
     renderScreen(<ReportsScreen />);
     await screen.findByText('No sales in this period.');
     const before = calls.length;

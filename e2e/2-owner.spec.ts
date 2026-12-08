@@ -64,5 +64,9 @@ test.describe('the platform owner', () => {
     await open(provider, 'billing');
     await expect(provider.locator('main')).toContainText('Refused');
     await expect(provider.locator('main')).toContainText('Amount does not match');
+    await expect(provider.locator('main')).toContainText(/was refused: Amount does not match/); // the notice
+    await expect(provider.getByLabel('1 item needs you')).toBeVisible(); // the menu counter
+    await provider.getByRole('button', { name: 'Got it' }).click();
+    await expect(provider.getByLabel('1 item needs you')).toBeHidden();
   });
 });

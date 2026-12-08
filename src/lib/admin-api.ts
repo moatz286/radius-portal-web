@@ -254,7 +254,7 @@ export const listAddOns = (tenantId?: string) => api<AddOn[]>('addons', { tenant
 export const createAddOn = (input: { tenantId?: string; code: string; name: string; price: string; extraMiB: number | null; extraSeconds: number | null }) => send<AddOn>('POST', 'addons', input);
 export const updateAddOn = (id: string, input: Partial<Pick<AddOn, 'name' | 'price' | 'extraMiB' | 'extraSeconds' | 'isActive'>>) => send<AddOn>('PATCH', `addons/${id}`, input);
 export const buyAddOn = (subscriberId: string, input: { addOnId: string; payWith?: 'BALANCE'; allowDebt?: boolean }, key: string) => send<{ addOn: Pick<AddOn, 'id' | 'code' | 'name' | 'extraMiB' | 'extraSeconds'> }>('POST', `subscribers/${subscriberId}/addons`, input, { 'idempotency-key': key });
-export const getTopUsage = (f: { tenantId?: string; from?: string; to?: string; sort?: 'bytes' | 'seconds'; limit?: number }) => api<TopUsage>('subscribers/top-usage', f);
+export const getTopUsage = (f: { tenantId?: string; from?: string; to?: string; sort?: 'bytes' | 'seconds'; limit?: number }) => api<TopUsage>('reports/subscribers/top-usage', f);
 
 // ---- provider sign-up requests (super admin)
 export const listSignupRequests = (status?: SignupStatus) => api<SignupRequest[]>('signup-requests', { status });
