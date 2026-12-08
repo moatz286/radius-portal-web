@@ -1,6 +1,6 @@
 import { ApiError, apiErrorFrom } from './api-client';
 import type {
-  DeviceGroup, DistributorsReport, LoginAttempt, Outlet,
+  OnlineProvider, PaymentCallback, CardDesign, DesignConfig, DeviceGroup, DistributorsReport, LoginAttempt, Outlet,
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
@@ -288,3 +288,22 @@ export const listNasGroups = (tenantId?: string) => api<DeviceGroup[]>('nas-grou
 export const createNasGroup = (input: { tenantId?: string; name: string; notes?: string }) => send<DeviceGroup>('POST', 'nas-groups', input);
 export const updateNasGroup = (id: string, input: { name?: string; notes?: string | null }) => send<DeviceGroup>('PATCH', `nas-groups/${id}`, input);
 export const deleteNasGroup = (id: string) => send<{ deleted: boolean; released: number }>('DELETE', `nas-groups/${id}`);
+
+// ---- card print designs
+export const listCardDesigns = (tenantId?: string) => api<CardDesign[]>('card-designs', { tenantId });
+export const createCardDesign = (input: { tenantId?: string; name: string; layout: BatchLayout; config: DesignConfig; isDefault: boolean }) => send<CardDesign>('POST', 'card-designs', input);
+export const updateCardDesign = (id: string, input: Partial<{ name: string; layout: BatchLayout; config: DesignConfig; isDefault: boolean }>) => send<CardDesign>('PATCH', `card-designs/${id}`, input);
+export const deleteCardDesign = (id: string) => send<unknown>('DELETE', `card-designs/${id}`);
+/** The sample cards of a design as an HTML page, to show in a sandboxed frame. */
+export async function fetchCardDesignPreview(id: string): Promise<string> {
+  const res = await fetch(`/api/v1/card-designs/${encodeURIComponent(id)}/preview`, { credentials: 'same-origin', cache: 'no-store', headers: CSRF });
+  if (!res.ok) throw apiErrorFrom(res.status, null, res.statusText);
+  return res.text();
+}
+
+// ---- online payment gateway
+export const getOnlineProvider = (tenantId?: string) => api<OnlineProvider>('payments/provider', { tenantId });
+/** Turns a provider on or rotates its secret; the secret is in this answer only. */
+export const setOnlineProvider = (provider: string, tenantId?: string) => send<{ provider: string; secret: string; webhookPath: string }>('PUT', 'payments/provider', { provider, tenantId });
+export const removeOnlineProvider = (tenantId?: string) => send<OnlineProvider>('DELETE', withQuery('payments/provider', { tenantId }));
+export const listPaymentCallbacks = (f: { tenantId?: string; status?: string }, cursor?: string) => api<Page<PaymentCallback>>('payments/callbacks', { ...f, cursor, limit: 20 });

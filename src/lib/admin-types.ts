@@ -695,3 +695,52 @@ export interface DeviceGroup {
   devices: number;
   createdAt: string;
 }
+
+export const DESIGN_FIELDS = ['planName', 'price', 'validity', 'data', 'speed', 'uptime'] as const;
+export type DesignField = (typeof DESIGN_FIELDS)[number];
+export interface DesignConfig {
+  columns: number;
+  cardWidthMm: number;
+  cardHeightMm: number;
+  gapMm: number;
+  backgroundColor: string;
+  textColor: string;
+  accentColor: string;
+  title: string;
+  footer: string;
+  logoUrl?: string;
+  fields: DesignField[];
+  codeLabel: string;
+  currency: string;
+  codeFontPt: number;
+  border: boolean;
+  radiusMm: number;
+}
+export interface CardDesign {
+  id: string;
+  name: string;
+  layout: BatchLayout;
+  config: DesignConfig;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OnlineProvider {
+  provider: string | null;
+  configured: boolean;
+  availableProviders: string[];
+  webhookPath: string | null;
+}
+export type CallbackStatus = 'PROCESSED' | 'REJECTED' | 'IGNORED' | string;
+export interface PaymentCallback {
+  id: string;
+  provider: string;
+  eventId: string;
+  status: CallbackStatus;
+  error: string | null;
+  transactionId: string | null;
+  receivedAt: string;
+  processedAt: string | null;
+  body: unknown;
+}

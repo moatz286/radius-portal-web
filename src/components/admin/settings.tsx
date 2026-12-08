@@ -15,6 +15,7 @@ import { useScope } from './auth';
 import { NeedsTenant } from './shell';
 import { RemindersCard } from './settings-reminders';
 import { StaffRolesCard, UserRole } from './settings-roles';
+import { GatewayCard } from './settings-gateway';
 import { CustomerAppCard, GroupsCard, SubscriberPolicyCard } from './settings-subscribers';
 
 export function PaymentSettingsCard() {
@@ -132,6 +133,7 @@ export function SettingsScreen() {
       <PageHeader title={t('title')} />
       <NeedsTenant>
         {owner && <PaymentSettingsCard />}
+        {owner && <GatewayCard />}
         <SubscriberPolicyCard />
         {owner && (
           <>

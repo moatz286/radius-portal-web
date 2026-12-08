@@ -1,0 +1,50 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import type { CardDesign } from '@/lib/admin-types';
+import { renderScreen } from '@/test/admin';
+import { on, stubApi } from '@/test/render';
+import { CardDesignsScreen } from './card-designs';
+
+const config = { columns: 3, cardWidthMm: 62, cardHeightMm: 38, gapMm: 3, backgroundColor: '#ffffff', textColor: '#111111', accentColor: '#0b5ed7', title: '', footer: '', fields: ['planName', 'price', 'validity'] as CardDesign['config']['fields'], codeLabel: 'Code', currency: '', codeFontPt: 16, border: true, radiusMm: 2 };
+const plain: CardDesign = { id: 'd1', name: 'Plain sheet', layout: 'A4', config, isDefault: true, createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z' };
+
+describe('card designs', () => {
+  it('lists designs, marks the default and shows a preview in a sandboxed frame', async () => {
+    stubApi(on('GET', /card-designs$/, { body: [plain] }), on('GET', /card-designs\/d1\/preview$/, { body: '<p>sample cards</p>', headers: { 'content-type': 'text/html' } }));
+    renderScreen(<CardDesignsScreen />);
+    expect(await screen.findByText('Plain sheet')).toBeTruthy();
+    expect(screen.getByText('Default')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+    const frame = (await screen.findByTitle('Preview: Plain sheet')) as HTMLIFrameElement;
+    expect(frame.getAttribute('sandbox')).toBe('');
+  });
+
+  it('creates a design with the chosen fields, and refuses a bad colour', async () => {
+    const { calls } = stubApi(on('GET', /card-designs$/, { body: [] }), on('POST', /card-designs$/, { body: plain }));
+    renderScreen(<CardDesignsScreen />);
+    await screen.findByText('No designs yet');
+    fireEvent.click(screen.getAllByRole('button', { name: 'New design' })[0]!);
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Blue roll' } });
+    fireEvent.change(screen.getByLabelText('Paper'), { target: { value: 'T58' } });
+    fireEvent.change(screen.getByLabelText('Accent'), { target: { value: 'blue' } });
+    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText('Accent'), { target: { value: '#112233' } });
+    fireEvent.click(screen.getByLabelText('Data'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(calls.some((c) => c.init?.method === 'POST')).toBe(true));
+    const body = JSON.parse(calls.find((c) => c.init?.method === 'POST')!.init!.body as string);
+    expect(body).toMatchObject({ name: 'Blue roll', layout: 'T58', isDefault: false });
+    expect(body.config.accentColor).toBe('#112233');
+    expect(body.config.fields).toEqual(['planName', 'price', 'validity', 'data']);
+  });
+
+  it('makes another design the default', async () => {
+    const other = { ...plain, id: 'd2', name: 'Roll', isDefault: false };
+    const { calls } = stubApi(on('GET', /card-designs$/, { body: [plain, other] }), on('PATCH', /card-designs\/d2$/, { body: other }));
+    renderScreen(<CardDesignsScreen />);
+    await screen.findByText('Roll');
+    fireEvent.click(screen.getByRole('button', { name: 'Use as the default' }));
+    await waitFor(() => expect(calls.some((c) => c.init?.method === 'PATCH')).toBe(true));
+    expect(JSON.parse(calls.find((c) => c.init?.method === 'PATCH')!.init!.body as string)).toEqual({ isDefault: true });
+  });
+});
