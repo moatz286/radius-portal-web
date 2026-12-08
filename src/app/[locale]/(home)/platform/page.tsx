@@ -18,7 +18,7 @@ async function Platform({ locale }: { locale: string }) {
   const t = await getTranslations('Portal.platform');
   return (
     <>
-      <HomeHeader name={t('brand')} sections={[{ href: '#features', label: t('featuresTitle') }, { href: '#pricing', label: t('pricingTitle') }]} signInLabel={t('signIn')} />
+      <HomeHeader logo name={t('brand')} sections={[{ href: '#features', label: t('featuresTitle') }, { href: '#pricing', label: t('pricingTitle') }]} signInLabel={t('signIn')} />
       <main className="flex flex-1 flex-col">
         <section id="home" className="scroll-mt-16 bg-emerald-50 px-4 py-14 text-center dark:bg-emerald-950/40 sm:py-20">
           <div className="mx-auto flex max-w-2xl flex-col items-center gap-4">

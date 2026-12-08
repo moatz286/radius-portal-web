@@ -24,7 +24,7 @@ async function Register({ params, searchParams }: Pick<PageProps<'/[locale]/plat
   const t = await getTranslations('Portal.platform');
   return (
     <>
-      <HomeHeader name={t('brand')} sections={[]} signInLabel={t('signIn')} homeHref="/platform" />
+      <HomeHeader logo name={t('brand')} sections={[]} signInLabel={t('signIn')} homeHref="/platform" />
       <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-4 px-4 py-10">
         <h1 className="text-2xl font-semibold">{t('form.title')}</h1>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('form.subtitle')}</p>

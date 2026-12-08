@@ -1,6 +1,6 @@
 {
   "Meta": {
-    "title": "ISP Billing Platform",
+    "title": "KartNet Sudan",
     "description": "Subscriber billing and RADIUS management"
   },
   "Portal": {
@@ -118,7 +118,7 @@
       "payTo": "Pay to"
     },
     "platform": {
-      "brand": "Smart Billing",
+      "brand": "KartNet Sudan",
       "signIn": "Sign in",
       "headline": "Run your internet business from one system",
       "tagline": "Subscribers, cards, distributors, payments and reminders for hotspot and broadband providers.",
@@ -239,7 +239,7 @@
   },
   "Admin": {
     "shell": {
-      "brand": "Billing",
+      "brand": "KartNet Sudan",
       "menu": "Menu",
       "navigation": "Main menu",
       "tenant": "Provider",

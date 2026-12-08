@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { listTenants, signOut } from '@/lib/admin-api';
 import type { Role } from '@/lib/admin-types';
+import { BrandLogo } from '@/components/ui/brand-logo';
 import { Button, cx } from '@/components/ui/ui';
 import { useResetSession, useScope } from './auth';
 
@@ -108,7 +109,7 @@ export function Shell({ nav, namespace, children }: { nav: NavItem[]; namespace:
         aria-label={t('shell.navigation')}
         className={cx('border-zinc-200 bg-white p-3 md:sticky md:top-0 md:block md:h-dvh md:w-60 md:shrink-0 md:overflow-y-auto md:border-e dark:border-zinc-800 dark:bg-zinc-900', open ? 'block' : 'hidden')}
       >
-        <p className="mb-3 hidden px-2 text-lg font-semibold md:block">{t('shell.brand')}</p>
+        <div className="mb-3 hidden px-2 md:block"><BrandLogo locale={locale} name={t('shell.brand')} className="h-9 w-auto" /></div>
         <ul className="flex flex-col gap-1">
           {items.map((n) => {
             const active = pathname === n.href || pathname.startsWith(`${n.href}/`);
