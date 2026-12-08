@@ -73,6 +73,6 @@ export const uploadReceipt = (id: string, trxId: string, image: File) =>
     body: image,
   });
 
-export interface SignupInput { companyName: string; contactName: string; email: string; phone: string; tier?: string; desiredSlug?: string; message?: string; website?: string }
-/** A company asks for a provider account. Public. */
-export const submitSignup = (input: SignupInput) => request<{ received: true }>('/signup-requests', json(input));
+export interface RegisterInput { companyName: string; contactName: string; email: string; phone: string; password: string; tier: string; desiredSlug?: string; website?: string }
+/** A company creates its own provider account with the package it chose. Public. */
+export const registerProvider = (input: RegisterInput) => request<{ slug: string; email: string }>('/signup', json(input));

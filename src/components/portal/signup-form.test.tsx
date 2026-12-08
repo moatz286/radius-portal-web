@@ -4,25 +4,29 @@ import { renderScreen } from '@/test/admin';
 import { on, stubApi } from '@/test/render';
 import { SignupForm } from './signup-form';
 
-describe('provider request form', () => {
-  it('refuses an incomplete form without calling the API', async () => {
-    const { calls } = stubApi(on('POST', /signup-requests$/, { status: 201, body: { received: true } }));
-    renderScreen(<SignupForm />);
-    fireEvent.click(screen.getByRole('button', { name: 'Send request' }));
+const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+describe('provider sign-up form', () => {
+  it('refuses an incomplete form, or passwords that differ, without calling the API', async () => {
+    const { calls } = stubApi(on('POST', /\/signup$/, { status: 201, body: { slug: 'x', email: 'a@b.co' } }));
+    renderScreen(<SignupForm tier="P100" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Create my account' }));
     expect(await screen.findByText(/Check the fields/)).toBeTruthy();
+    fill('Network name', 'Net Co'); fill('Manager name', 'Sara'); fill('Email (your sign-in)', 'sara@example.com'); fill('Phone', '+249912345678');
+    fill('Password', 'a-long-password-1'); fill('Confirm password', 'different-password');
+    fireEvent.click(screen.getByRole('button', { name: 'Create my account' }));
     expect(calls.length).toBe(0);
   });
 
-  it('sends the request with the chosen package and says thanks', async () => {
-    const { calls } = stubApi(on('POST', /signup-requests$/, { status: 201, body: { received: true } }));
-    renderScreen(<SignupForm tier="T250" />);
-    fireEvent.change(screen.getByLabelText('Company name'), { target: { value: 'Net Co' } });
-    fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Sara' } });
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'sara@example.com' } });
-    fireEvent.change(screen.getByLabelText('Phone'), { target: { value: '+249912345678' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Send request' }));
-    expect(await screen.findByText(/received your request/)).toBeTruthy();
+  it('creates the account with the chosen package and offers sign-in', async () => {
+    const { calls } = stubApi(on('POST', /\/signup$/, { status: 201, body: { slug: 'net-co', email: 'sara@example.com' } }));
+    renderScreen(<SignupForm tier="P250" />);
+    fill('Network name', 'Net Co'); fill('Manager name', 'Sara'); fill('Email (your sign-in)', 'sara@example.com'); fill('Phone', '+249912345678');
+    fill('Password', 'a-long-password-1'); fill('Confirm password', 'a-long-password-1');
+    fireEvent.click(screen.getByRole('button', { name: 'Create my account' }));
+    expect(await screen.findByText(/Your account is ready/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toBeTruthy();
     await waitFor(() => expect(calls.length).toBe(1));
-    expect(JSON.parse(calls[0].init!.body as string)).toMatchObject({ companyName: 'Net Co', email: 'sara@example.com', tier: 'T250' });
+    expect(JSON.parse(calls[0].init!.body as string)).toMatchObject({ companyName: 'Net Co', email: 'sara@example.com', tier: 'P250', password: 'a-long-password-1' });
   });
 });
