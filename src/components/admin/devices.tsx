@@ -37,7 +37,7 @@ function Script({ script, missing }: { script: string; missing: string[] }) {
           {t('missingSettings')} <bdi dir="ltr" className="font-mono">{missing.join(', ')}</bdi>
         </p>
       )}
-      <pre dir="ltr" data-testid="script" className="max-h-72 overflow-auto rounded-xl bg-zinc-100 p-3 text-start text-xs dark:bg-zinc-800">{script}</pre>
+      <pre dir="ltr" data-testid="script" className="max-h-72 overflow-auto overscroll-contain rounded-xl bg-zinc-100 p-3 text-start text-xs dark:bg-zinc-800">{script}</pre>
       <CopyButton value={script} label={t('script')} />
     </div>
   );
