@@ -36,7 +36,7 @@ export function SignupForm({ tier }: { tier?: string }) {
       {label('tier', t('tier'), (
         <select className={FIELD} value={f.tier} onChange={set('tier')}>
           <option value="">{t('noTier')}</option>
-          {PLATFORM_TIERS.map((x) => <option key={x.code} value={x.code}>{tt(`${x.code}.name`)}</option>)}
+          {[...PLATFORM_TIERS].sort((a, b) => a.price - b.price).map((x) => <option key={x.code} value={x.code}>{tt(`${x.code}.name`)}</option>)}
         </select>
       ))}
       {label('slug', t('slug'), <input className={FIELD} dir="ltr" value={f.desiredSlug} maxLength={40} onChange={(ev) => setF({ ...f, desiredSlug: ev.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} aria-invalid={bad(!slugOk)} />)}

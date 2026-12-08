@@ -159,29 +159,43 @@
         }
       },
       "pricingTitle": "Packages",
-      "pricingSubtitle": "Choose by the number of subscribers you serve.",
+      "pricingSubtitle": "Choose by the number of subscribers you serve. Every package comes with a free gift of extra subscribers and cards.",
       "tiers": {
-        "T100": {
-          "name": "Starter"
+        "P100": {
+          "name": "100 subscribers plan"
         },
-        "T250": {
-          "name": "Growth"
+        "P150": {
+          "name": "150 subscribers plan"
         },
-        "T500": {
-          "name": "Business"
+        "P200": {
+          "name": "200 subscribers plan"
         },
-        "T1000": {
-          "name": "Business Plus"
+        "P250": {
+          "name": "250 subscribers plan"
         },
-        "T3000": {
-          "name": "Large network"
+        "P350": {
+          "name": "350 subscribers plan"
         },
-        "CUSTOM": {
-          "name": "Custom"
+        "P400": {
+          "name": "400 subscribers plan"
+        },
+        "P450": {
+          "name": "450 subscribers plan"
+        },
+        "BUSINESS": {
+          "name": "Business package"
+        },
+        "BUSINESS_PLUS": {
+          "name": "Business Plus package"
+        },
+        "DISTRIBUTORS": {
+          "name": "Distributors package"
+        },
+        "VIB": {
+          "name": "VIB distributors"
         }
       },
-      "tierSubscribers": "Up to {count} subscribers",
-      "tierCustom": "More than 3,000 subscribers",
+      "tierSubscribers": "{count} subscribers",
       "contactUs": "Contact us",
       "perMonth": "per month",
       "footer": "{name}. All rights reserved.",
@@ -201,7 +215,10 @@
         "send": "Send request",
         "sending": "Sending…",
         "thanks": "Thank you. We received your request and will contact you soon."
-      }
+      },
+      "tierServers": "{count, plural, one {# server} other {# servers}}",
+      "tierCards": "{count} cards",
+      "tierGift": "Gift: +{subs} subscribers and +{cards} cards"
     }
   },
   "Auth": {
