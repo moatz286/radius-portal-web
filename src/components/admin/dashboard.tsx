@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { getSummary } from '@/lib/admin-api';
+import { getLimits, getSummary } from '@/lib/admin-api';
 import { VOUCHER_STATUSES } from '@/lib/admin-types';
 import { formatMoney } from '@/lib/format';
 import { Card } from '@/components/ui/ui';
@@ -27,6 +27,35 @@ function Tile({ label, value, href }: { label: string; value: React.ReactNode; h
   );
 }
 
+function Package() {
+  const t = useTranslations('Admin.dashboard.package');
+  const { tenantId } = useScope();
+  const q = useQuery({ queryKey: ['limits', tenantId], queryFn: () => getLimits(tenantId), staleTime: 60_000 });
+  const rows = (['subscribers', 'servers', 'cardsPerMonth'] as const).filter((k) => q.data && q.data.limits[k] !== null);
+  if (!q.data || rows.length === 0) return null; // no package limits set: nothing to show
+  return (
+    <section aria-labelledby="pk">
+      <h2 id="pk" className="mb-2 text-lg font-semibold">{t('title')}</h2>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {rows.map((k) => {
+          const used = q.data.usage[k];
+          const max = q.data.limits[k] as number;
+          const pct = max === 0 ? 100 : Math.min(100, Math.round((used / max) * 100));
+          return (
+            <Card key={k}>
+              <p className="text-sm text-zinc-600 dark:text-zinc-400">{t(k)}</p>
+              <p className="mt-1 text-2xl font-semibold" dir="ltr">{used} / {max}</p>
+              <div role="progressbar" aria-valuenow={used} aria-valuemin={0} aria-valuemax={max} aria-label={t(k)} className="mt-2 h-2 rounded-full bg-zinc-200 dark:bg-zinc-800">
+                <div className={`h-2 rounded-full ${pct >= 90 ? 'bg-red-600' : 'bg-emerald-600'}`} style={{ width: `${pct}%` }} />
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 function Summary() {
   const t = useTranslations('Admin.dashboard');
   const ts = useTranslations('Admin.voucherStatus');
@@ -44,6 +73,7 @@ function Summary() {
         <Tile label={t('online')} value={s.sessionsOnline} href="/sessions" />
         <Tile label={t('awaitingReview')} value={s.receiptsAwaitingReview} href="/payments" />
       </div>
+      <Package />
       <section aria-labelledby="vs">
         <h2 id="vs" className="mb-2 text-lg font-semibold">
           {t('vouchers')}

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { createTenant, listTenants, updateTenant } from '@/lib/admin-api';
+import { createTenant, getLimits, listTenants, setTenantLimits, updateTenant } from '@/lib/admin-api';
 import type { Tenant } from '@/lib/admin-types';
 import { formatDateTime } from '@/lib/khartoum';
 import { Modal } from '@/components/ui/modal';
@@ -47,6 +47,50 @@ function CreateTenant({ onClose }: { onClose: () => void }) {
   );
 }
 
+function LimitsModal({ tn, onClose }: { tn: Tenant; onClose: () => void }) {
+  const t = useTranslations('Admin.tenants.limits');
+  const tc = useTranslations('Admin');
+  const qc = useQueryClient();
+  const cur = useQuery({ queryKey: ['limits', tn.id], queryFn: () => getLimits(tn.id) });
+  const [f, setF] = useState<{ subscribers: string; servers: string; cardsPerMonth: string } | null>(null);
+  const v = f ?? { subscribers: cur.data?.limits.subscribers?.toString() ?? '', servers: cur.data?.limits.servers?.toString() ?? '', cardsPerMonth: cur.data?.limits.cardsPerMonth?.toString() ?? '' };
+  const num = (s: string) => (s.trim() === '' ? null : /^\d{1,9}$/.test(s.trim()) ? Number(s.trim()) : NaN);
+  const parsed = { subscribers: num(v.subscribers), servers: num(v.servers), cardsPerMonth: num(v.cardsPerMonth) };
+  const valid = Object.values(parsed).every((x) => x === null || !Number.isNaN(x));
+  const save = useMutation({
+    mutationFn: () => setTenantLimits(tn.id, parsed as { subscribers: number | null; servers: number | null; cardsPerMonth: number | null }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['limits'] });
+      onClose();
+    },
+  });
+  const field = (k: 'subscribers' | 'servers' | 'cardsPerMonth', used: number | undefined) => (
+    <TextField label={t(k)} hint={used === undefined ? undefined : t('inUse', { used })} inputMode="numeric" ltr placeholder={t('unlimited')} value={v[k]} onChange={(e) => setF({ ...v, [k]: e.target.value })} />
+  );
+  return (
+    <Modal title={t('title', { name: tn.name })} onClose={onClose} closeLabel={tc('actions.close')}>
+      <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (valid) save.mutate(); }}>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('help')}</p>
+        {cur.isPending && <LoadingBlock rows={1} />}
+        {cur.error && <ErrorState error={cur.error} onRetry={() => void cur.refetch()} />}
+        {cur.data && (
+          <>
+            {field('subscribers', cur.data.usage.subscribers)}
+            {field('servers', cur.data.usage.servers)}
+            {field('cardsPerMonth', cur.data.usage.cardsPerMonth)}
+          </>
+        )}
+        {!valid && <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">{t('invalid')}</p>}
+        <InlineError error={save.error} />
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>{tc('actions.cancel')}</Button>
+          <Button type="submit" disabled={!cur.data || !valid || save.isPending}>{tc('actions.save')}</Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
 function Row({ tn }: { tn: Tenant }) {
   const t = useTranslations('Admin.tenants');
   const tc = useTranslations('Admin');
@@ -54,6 +98,7 @@ function Row({ tn }: { tn: Tenant }) {
   const qc = useQueryClient();
   const { tenantId, setTenantId } = useScope();
   const [confirm, setConfirm] = useState(false);
+  const [limiting, setLimiting] = useState(false);
   const next = tn.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
   const flip = useMutation({
     mutationFn: () => updateTenant(tn.id, { status: next }),
@@ -76,9 +121,11 @@ function Row({ tn }: { tn: Tenant }) {
           <Button variant={tenantId === tn.id ? 'primary' : 'secondary'} onClick={() => setTenantId(tn.id)} aria-pressed={tenantId === tn.id}>
             {tenantId === tn.id ? t('working') : t('workIn')}
           </Button>
+          <Button variant="secondary" onClick={() => setLimiting(true)}>{t('limits.open')}</Button>
           <Button variant="secondary" onClick={() => setConfirm(true)}>{next === 'SUSPENDED' ? t('suspend') : t('activate')}</Button>
         </div>
       </Card>
+      {limiting && <LimitsModal tn={tn} onClose={() => setLimiting(false)} />}
       {confirm && (
         <Modal title={next === 'SUSPENDED' ? t('suspendTitle') : t('activateTitle')} onClose={() => setConfirm(false)} closeLabel={tc('actions.close')}>
           <div className="flex flex-col gap-4">

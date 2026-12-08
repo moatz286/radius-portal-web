@@ -586,3 +586,6 @@ export interface SignupRequest {
   note: string | null;
   createdAt: string;
 }
+
+export interface PackageLimits { subscribers: number | null; servers: number | null; cardsPerMonth: number | null }
+export interface PackageUsage { limits: PackageLimits; usage: { subscribers: number; servers: number; cardsPerMonth: number } }

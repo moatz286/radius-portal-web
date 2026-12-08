@@ -2,7 +2,7 @@ import { ApiError, apiErrorFrom } from './api-client';
 import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
-  AddOn, TopUsage, SignupRequest, SignupStatus, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
+  AddOn, TopUsage, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
   Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
 } from './admin-types';
 
@@ -241,3 +241,7 @@ export const getTopUsage = (f: { tenantId?: string; from?: string; to?: string; 
 // ---- provider sign-up requests (super admin)
 export const listSignupRequests = (status?: SignupStatus) => api<SignupRequest[]>('signup-requests', { status });
 export const updateSignupRequest = (id: string, input: { status?: SignupStatus; note?: string | null }) => send<SignupRequest>('PATCH', `signup-requests/${id}`, input);
+
+// ---- package limits
+export const getLimits = (tenantId?: string) => api<PackageUsage>('limits', { tenantId });
+export const setTenantLimits = (tenantId: string, input: PackageLimits) => send<PackageUsage>('PUT', `tenants/${tenantId}/limits`, input);

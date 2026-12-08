@@ -214,7 +214,9 @@
         "invalid": "راجع الحقول: الشركة والاسم وبريد صحيح وهاتف.",
         "send": "إرسال الطلب",
         "sending": "جارٍ الإرسال…",
-        "thanks": "شكراً. استلمنا طلبك وسنتواصل معك قريباً."
+        "thanks": "شكراً. استلمنا طلبك وسنتواصل معك قريباً.",
+        "summary": "سيتم الاشتراك في <b>{plan}</b> بمبلغ <b>{price}</b> جنيه شهرياً: حتى <b>{subs}</b> مشترك و <b>{cards}</b> كرت، شاملة الهدية.",
+        "change": "تغيير الخطة"
       },
       "tierServers": "{count} سيرفر",
       "tierCards": "{count} كرت",
@@ -314,7 +316,8 @@
         "SUBSCRIBER_DISABLED": "هذا المشترك معطّل. فعّله أولًا.",
         "SUBSCRIBER_ONLINE": "هذا المشترك متصل. اقطع اتصاله أولًا.",
         "SUBSCRIBER_NOT_ACTIVE": "جدّد اشتراك العميل أولًا: يشتري هذا المشترك النشط فقط.",
-        "SUBSCRIBER_BALANCE_INSUFFICIENT": "رصيد العميل غير كافٍ (المتاح {available}، والمطلوب {retailTotal})."
+        "SUBSCRIBER_BALANCE_INSUFFICIENT": "رصيد العميل غير كافٍ (المتاح {available}، والمطلوب {retailTotal}).",
+        "LIMIT_REACHED": "وصلت إلى حد باقتك. رقّ باقتك لإضافة المزيد."
       }
     },
     "units": {
@@ -344,7 +347,13 @@
       "todaySales": "مبيعات اليوم",
       "online": "متصلون الآن",
       "awaitingReview": "إشعارات بانتظار المراجعة",
-      "vouchers": "الكروت حسب الحالة"
+      "vouchers": "الكروت حسب الحالة",
+      "package": {
+        "title": "باقتك",
+        "subscribers": "المشتركون",
+        "servers": "السيرفرات",
+        "cardsPerMonth": "الكروت هذا الشهر"
+      }
     },
     "payments": {
       "title": "مراجعة المدفوعات",
@@ -565,7 +574,18 @@
       "suspendTitle": "إيقاف هذا المزوّد؟",
       "suspendBody": "سيتوقف {name} وعملاؤه حتى تعيد تفعيله.",
       "activateTitle": "تفعيل هذا المزوّد؟",
-      "activateBody": "سيعمل {name} من جديد."
+      "activateBody": "سيعمل {name} من جديد.",
+      "limits": {
+        "open": "حدود الباقة",
+        "title": "حدود باقة {name}",
+        "help": "اترك الخانة فارغة لعدم وضع حد. لا يُحذف أي عميل أو راوتر أو كرت موجود؛ يُمنع فقط إضافة المزيد.",
+        "subscribers": "المشتركون",
+        "servers": "السيرفرات (الراوترات)",
+        "cardsPerMonth": "الكروت في الشهر",
+        "inUse": "{used} مستخدم",
+        "unlimited": "بلا حد",
+        "invalid": "استخدم أرقاماً صحيحة أو اترك الخانة فارغة."
+      }
     },
     "resellers": {
       "title": "الموزّعون",

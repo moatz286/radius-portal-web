@@ -214,7 +214,9 @@
         "invalid": "Check the fields: company, name, a valid email and phone.",
         "send": "Send request",
         "sending": "Sending…",
-        "thanks": "Thank you. We received your request and will contact you soon."
+        "thanks": "Thank you. We received your request and will contact you soon.",
+        "summary": "You are subscribing to <b>{plan}</b> at <b>{price}</b> SDG a month: up to <b>{subs}</b> subscribers and <b>{cards}</b> cards, gift included.",
+        "change": "Change plan"
       },
       "tierServers": "{count, plural, one {# server} other {# servers}}",
       "tierCards": "{count} cards",
@@ -314,7 +316,8 @@
         "SUBSCRIBER_DISABLED": "This subscriber is disabled. Enable them first.",
         "SUBSCRIBER_ONLINE": "This subscriber is online. Disconnect them first.",
         "SUBSCRIBER_NOT_ACTIVE": "Renew the subscriber first: only an active one can buy this.",
-        "SUBSCRIBER_BALANCE_INSUFFICIENT": "The customer's balance is not enough ({available} available, {retailTotal} needed)."
+        "SUBSCRIBER_BALANCE_INSUFFICIENT": "The customer's balance is not enough ({available} available, {retailTotal} needed).",
+        "LIMIT_REACHED": "Your package limit is reached. Upgrade your package to add more."
       }
     },
     "units": {
@@ -344,7 +347,13 @@
       "todaySales": "Sales today",
       "online": "Online now",
       "awaitingReview": "Receipts to review",
-      "vouchers": "Vouchers by state"
+      "vouchers": "Vouchers by state",
+      "package": {
+        "title": "Your package",
+        "subscribers": "Subscribers",
+        "servers": "Servers",
+        "cardsPerMonth": "Cards this month"
+      }
     },
     "payments": {
       "title": "Payment review",
@@ -565,7 +574,18 @@
       "suspendTitle": "Suspend this provider?",
       "suspendBody": "{name} and its customers will be blocked until you activate it again.",
       "activateTitle": "Activate this provider?",
-      "activateBody": "{name} will work again."
+      "activateBody": "{name} will work again.",
+      "limits": {
+        "open": "Package limits",
+        "title": "Package limits for {name}",
+        "help": "Leave a box empty for no limit. Existing customers, routers and cards are never removed; only adding more is refused.",
+        "subscribers": "Subscribers",
+        "servers": "Servers (routers)",
+        "cardsPerMonth": "Cards a month",
+        "inUse": "{used} in use",
+        "unlimited": "No limit",
+        "invalid": "Use whole numbers, or leave empty."
+      }
     },
     "resellers": {
       "title": "Resellers",
