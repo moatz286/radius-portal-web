@@ -36,4 +36,11 @@ describe('which message a failure gets', () => {
     expect(errorKey(new Error('boom'), 'upload')).toBe('errors.generic');
     expect(errorKey(e(400, 'bad'), 'upload')).toBe('errors.generic');
   });
+  it('tells a sign-up conflict apart by its code, and never shows the payment message on sign-up', () => {
+    const coded = (code: string) => new ApiError(409, 'x', code);
+    expect(errorKey(coded('EMAIL_TAKEN'), 'signup')).toBe('errors.emailTaken');
+    expect(errorKey(coded('TENANT_SLUG_TAKEN'), 'signup')).toBe('errors.slugTaken');
+    expect(errorKey(coded('TENANT_SLUG_RESERVED'), 'signup')).toBe('errors.slugReserved');
+    expect(errorKey(e(409, 'conflict'), 'signup')).toBe('errors.generic');
+  });
 });

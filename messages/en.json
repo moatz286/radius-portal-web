@@ -85,7 +85,10 @@
       "notAccepting": "This provider is not taking online payments yet.",
       "notFound": "We could not find that.",
       "alreadyPaid": "This payment is already complete.",
-      "notOpen": "The payment changed while the receipt was being sent. Please check its status."
+      "notOpen": "The payment changed while the receipt was being sent. Please check its status.",
+      "emailTaken": "An account with this email already exists. Sign in instead, or use another email.",
+      "slugTaken": "This address is already taken. Choose another, or leave it empty.",
+      "slugReserved": "This address is reserved. Choose another, or leave it empty."
     },
     "notFound": {
       "title": "Page not found",

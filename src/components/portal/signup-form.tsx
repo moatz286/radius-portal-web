@@ -48,7 +48,7 @@ export function SignupForm({ tier }: { tier?: string }) {
           {[...PLATFORM_TIERS].sort((a, b) => a.price - b.price).map((x) => <option key={x.code} value={x.code}>{tt(`${x.code}.name`)}</option>)}
         </select>
       ))}
-      {label('slug', t('slug'), <input className={FIELD} dir="ltr" value={f.desiredSlug} maxLength={40} onChange={(ev) => setF({ ...f, desiredSlug: ev.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} aria-invalid={bad(!slugOk)} />)}
+      {label('slug', t('slug'), <input className={FIELD} dir="ltr" autoComplete="off" value={f.desiredSlug} maxLength={40} onChange={(ev) => setF({ ...f, desiredSlug: ev.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} aria-invalid={bad(!slugOk)} />)}
       <p className="-mt-2 text-xs text-zinc-600 dark:text-zinc-400">{t('slugHint')}</p>
       {label('password', t('password'), <input className={FIELD} type="password" dir="ltr" autoComplete="new-password" value={f.password} onChange={set('password')} aria-invalid={bad(f.password.length < 12)} />)}
       <p className="-mt-2 text-xs text-zinc-600 dark:text-zinc-400">{t('passwordHint')}</p>
@@ -57,7 +57,7 @@ export function SignupForm({ tier }: { tier?: string }) {
         <label>Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} /></label>
       </div>
       {tried && !valid && <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">{t('invalid')}</p>}
-      {send.isError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm font-medium text-red-700 dark:bg-red-950 dark:text-red-300">{e(errorKey(send.error, 'purchase'))}</p>}
+      {send.isError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm font-medium text-red-700 dark:bg-red-950 dark:text-red-300">{e(errorKey(send.error, 'signup'))}</p>}
       <button type="submit" disabled={send.isPending} className="rounded-xl bg-emerald-600 px-4 py-3.5 text-base font-semibold text-white hover:bg-emerald-700 disabled:opacity-60">{send.isPending ? t('sending') : t('send')}</button>
     </form>
   );
