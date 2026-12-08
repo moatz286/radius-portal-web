@@ -571,3 +571,18 @@ export interface TopUsageRow {
   totalBytes: number;
 }
 export interface TopUsage { from: string; to: string; sort: 'bytes' | 'seconds'; items: TopUsageRow[] }
+
+export type SignupStatus = 'NEW' | 'CONTACTED' | 'APPROVED' | 'REJECTED';
+export interface SignupRequest {
+  id: string;
+  companyName: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  tier: string | null;
+  desiredSlug: string | null;
+  message: string | null;
+  status: SignupStatus;
+  note: string | null;
+  createdAt: string;
+}

@@ -116,6 +116,92 @@
       "plansSubtitle": "Choose a plan to subscribe.",
       "footer": "{name}. All rights reserved.",
       "payTo": "Pay to"
+    },
+    "platform": {
+      "brand": "Smart Billing",
+      "signIn": "Sign in",
+      "headline": "Run your internet business from one system",
+      "tagline": "Subscribers, cards, distributors, payments and reminders for hotspot and broadband providers.",
+      "subscribeNow": "Subscribe now",
+      "featuresTitle": "Features",
+      "features": {
+        "subscribers": {
+          "title": "Subscriber management",
+          "body": "Add, import, renew, refund and track every customer, with usage history and sessions."
+        },
+        "plans": {
+          "title": "Plans and speed rules",
+          "body": "Data and time limits, fair-use slowdown and night-time speed windows."
+        },
+        "cards": {
+          "title": "Cards and vouchers",
+          "body": "Print prepaid cards from your own designs and sell them through shops."
+        },
+        "distributors": {
+          "title": "Distributors and shops",
+          "body": "Give distributors a balance, track what each shop sold and used."
+        },
+        "reminders": {
+          "title": "Customer reminders",
+          "body": "Expiry and debt texts by SMS or WhatsApp, sent automatically."
+        },
+        "reports": {
+          "title": "Reports",
+          "body": "Sales, usage and the heaviest users, with CSV export."
+        },
+        "devices": {
+          "title": "Your routers",
+          "body": "Connect MikroTik routers and manage them from one place."
+        },
+        "roles": {
+          "title": "Staff roles",
+          "body": "Give each employee only the pages and actions they need."
+        }
+      },
+      "pricingTitle": "Packages",
+      "pricingSubtitle": "Choose by the number of subscribers you serve.",
+      "tiers": {
+        "T100": {
+          "name": "Starter"
+        },
+        "T250": {
+          "name": "Growth"
+        },
+        "T500": {
+          "name": "Business"
+        },
+        "T1000": {
+          "name": "Business Plus"
+        },
+        "T3000": {
+          "name": "Large network"
+        },
+        "CUSTOM": {
+          "name": "Custom"
+        }
+      },
+      "tierSubscribers": "Up to {count} subscribers",
+      "tierCustom": "More than 3,000 subscribers",
+      "contactUs": "Contact us",
+      "perMonth": "per month",
+      "footer": "{name}. All rights reserved.",
+      "form": {
+        "title": "Request a provider account",
+        "subtitle": "Tell us about your business. We will contact you to set up your account.",
+        "company": "Company name",
+        "contact": "Your name",
+        "email": "Email",
+        "phone": "Phone",
+        "tier": "Package",
+        "noTier": "Not sure yet",
+        "slug": "Preferred address (optional)",
+        "slugHint": "Letters, digits and hyphens, for example my-company.",
+        "message": "Anything else we should know (optional)",
+        "invalid": "Check the fields: company, name, a valid email and phone.",
+        "send": "Send request",
+        "sending": "Sending…",
+        "thanks": "Thank you. We received your request and will contact you soon."
+      }
     }
   },
   "Auth": {
@@ -157,7 +243,8 @@
       "sell": "Sell vouchers",
       "shifts": "Shifts",
       "subscribers": "Subscribers",
-      "addons": "Add-ons"
+      "addons": "Add-ons",
+      "signups": "Provider requests"
     },
     "roles": {
       "SUPER_ADMIN": "Platform operator",
@@ -1019,6 +1106,25 @@
       "extraData": "Extra data (GB)",
       "extraTime": "Extra time (hours)",
       "invalid": "Check the fields: a name, a price, and extra data or at least one minute of time."
+    },
+    "signups": {
+      "title": "Provider requests",
+      "subtitle": "Companies asking for a provider account from the platform page.",
+      "filter": "Show",
+      "all": "All",
+      "empty": "No requests yet",
+      "emptyHint": "They appear here when someone fills in the request form.",
+      "tier": "Package",
+      "slug": "Address",
+      "note": "Note",
+      "saveNote": "Save note",
+      "setStatus": "Status",
+      "status": {
+        "NEW": "New",
+        "CONTACTED": "Contacted",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      }
     }
   },
   "Pos": {
