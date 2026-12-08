@@ -2,16 +2,17 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
-import { Link, redirect } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { HomeHeader } from '@/components/portal/home-header';
 import { PlanPicker } from '@/components/portal/plan-picker';
 import { PlansSkeleton } from '@/components/portal/plans-view';
 import { ApiError, getPortalInfo } from '@/lib/api-client';
+import PlatformPage from './platform/page';
 
 /**
  * The public front page: a short introduction, how buying works, and the plans a customer can choose before
  * they subscribe. It shows the provider named by PORTAL_HOME_TENANT (a provider's slug); without it the page
- * sends people to the staff sign-in, as before.
+ * is the platform's own: what it offers providers, its prices, sign-up and sign-in.
  */
 export default function HomePage({ params }: PageProps<'/[locale]'>) {
   return (
@@ -26,7 +27,7 @@ async function Home({ params }: { params: PageProps<'/[locale]'>['params'] }) {
   setRequestLocale(locale);
   await connection(); // read at request time, so the provider can change without a rebuild
   const tenant = process.env.PORTAL_HOME_TENANT?.trim();
-  if (!tenant) redirect({ href: '/login', locale });
+  if (!tenant) return <PlatformPage {...({ params } as PageProps<'/[locale]/platform'>)} />;
   const t = await getTranslations('Portal.home');
   let info;
   try {
@@ -46,6 +47,7 @@ async function Home({ params }: { params: PageProps<'/[locale]'>['params'] }) {
             <p className="text-lg text-zinc-700 dark:text-zinc-300">{t('tagline')}</p>
             <div className="mt-2 flex flex-wrap justify-center gap-3">
               <a href="#plans" className="rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700">{t('subscribeNow')}</a>
+              <a href="#voucher" className="rounded-xl border border-zinc-300 bg-white px-6 py-3 font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800">{t('haveVoucher')}</a>
               <Link href="/login" className="rounded-xl border border-zinc-300 bg-white px-6 py-3 font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800">{t('staffSignIn')}</Link>
             </div>
           </div>
@@ -62,6 +64,13 @@ async function Home({ params }: { params: PageProps<'/[locale]'>['params'] }) {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section id="voucher" className="mx-auto w-full max-w-5xl scroll-mt-16 px-4 pb-12">
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center dark:border-emerald-900 dark:bg-emerald-950/40">
+            <h2 className="text-xl font-semibold">{t('voucherTitle')}</h2>
+            <p className="mx-auto mt-2 max-w-2xl text-zinc-700 dark:text-zinc-300">{t('voucherBody')}</p>
+          </div>
         </section>
 
         <section id="plans" className="mx-auto w-full max-w-5xl scroll-mt-16 px-4 pb-16">

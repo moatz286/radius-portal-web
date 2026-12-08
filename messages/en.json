@@ -118,7 +118,10 @@
       "plansTitle": "Our plans",
       "plansSubtitle": "Choose a plan to subscribe.",
       "footer": "{name}. All rights reserved.",
-      "payTo": "Pay to"
+      "payTo": "Pay to",
+      "haveVoucher": "I have a voucher",
+      "voucherTitle": "Already have a voucher?",
+      "voucherBody": "Connect to the Wi-Fi and open the login page. Enter your voucher code as both the username and the password. Time starts counting from your first use."
     },
     "platform": {
       "brand": "KartNet Sudan",
