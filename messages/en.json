@@ -514,6 +514,26 @@
         "confirm": "Delete them",
         "done": "{count, plural, one {# card deleted.} other {# cards deleted.}}",
         "more": "There are more: run it again."
+      },
+      "import": {
+        "button": "Import cards",
+        "title": "Import cards from another system",
+        "body": "Keeps the codes printed on your existing cards, so they keep working. Paste the codes or choose a file with one code per line.",
+        "plan": "Plan",
+        "choose": "Choose a plan",
+        "reseller": "Give them to",
+        "noReseller": "Nobody (in stock)",
+        "codes": "Codes",
+        "file": "Choose a file",
+        "count": "{count, plural, one {# code found} other {# codes found}}",
+        "go": "Import",
+        "done": "{count, plural, one {# card imported.} other {# cards imported.}}",
+        "skipped": "{count, plural, one {# code was skipped:} other {# codes were skipped:}}",
+        "reason": {
+          "invalid": "not 4 to 32 letters or digits",
+          "duplicate": "listed twice",
+          "exists": "already exists"
+        }
       }
     },
     "sessions": {

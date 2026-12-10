@@ -4,7 +4,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { SendCard } from './send-card';
-import { createBatch, deleteVouchers, disableVoucher, enableVoucher, exportVouchers, listPlans, listResellers, listVouchers, type VoucherFilter } from '@/lib/admin-api';
+import { createBatch, deleteVouchers, importCards, disableVoucher, enableVoucher, exportVouchers, listPlans, listResellers, listVouchers, type VoucherFilter } from '@/lib/admin-api';
 import { VOUCHER_STATUSES, type VoucherView, type BatchLayout, type CreatedBatch, type Plan, type Voucher, type VoucherStatus } from '@/lib/admin-types';
 import { downloadBlob, downloadText, toCsv } from '@/lib/csv';
 import { formatDateTime, khartoumDay } from '@/lib/khartoum';
@@ -185,6 +185,72 @@ function VoucherRow({ v, onChanged }: { v: Voucher; onChanged: () => void }) {
   );
 }
 
+/** The codes in a pasted list or a file: separated by spaces, commas, semicolons or lines. A header such as "code" is skipped by the server as invalid, so it is shown, not hidden. */
+export function splitCodes(text: string): string[] {
+  return text.split(/[\s,;]+/).map((c) => c.trim()).filter(Boolean);
+}
+
+function ImportModal({ onClose }: { onClose: () => void }) {
+  const t = useTranslations('Admin.vouchers.import');
+  const tc = useTranslations('Admin');
+  const { tenantId } = useScope();
+  const qc = useQueryClient();
+  const plans = usePlans();
+  const resellers = useQuery({ queryKey: ['resellers', tenantId], queryFn: () => listResellers(tenantId) });
+  const [planId, setPlanId] = useState('');
+  const [resellerId, setResellerId] = useState('');
+  const [text, setText] = useState('');
+  const codes = splitCodes(toWesternDigits(text));
+  const valid = !!planId && codes.length >= 1 && codes.length <= 2000;
+  const run = useMutation({
+    mutationFn: () => importCards({ tenantId, planId, codes, resellerId: resellerId || undefined }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['vouchers'] });
+      void qc.invalidateQueries({ queryKey: ['summary'] });
+    },
+  });
+  const onFile = async (f: File | undefined) => {
+    if (f) setText(await f.text());
+  };
+  return (
+    <Modal title={t('title')} onClose={onClose} closeLabel={tc('actions.close')}>
+      <div className="flex flex-col gap-3">
+        <p className="text-sm">{t('body')}</p>
+        <SelectField label={t('plan')} value={planId} onChange={(e) => setPlanId(e.target.value)}>
+          <option value="">{t('choose')}</option>
+          {plans.data?.filter((p) => p.isActive).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </SelectField>
+        <SelectField label={t('reseller')} value={resellerId} onChange={(e) => setResellerId(e.target.value)}>
+          <option value="">{t('noReseller')}</option>
+          {resellers.data?.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+        </SelectField>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t('codes')}
+          <textarea dir="ltr" rows={6} value={text} onChange={(e) => setText(e.target.value)} className="rounded-xl border border-zinc-300 bg-white px-3 py-2 font-mono text-base font-normal dark:border-zinc-700 dark:bg-zinc-900" />
+        </label>
+        <input type="file" accept=".csv,.txt,text/plain,text/csv" aria-label={t('file')} onChange={(e) => void onFile(e.target.files?.[0])} />
+        <p className="text-xs text-zinc-600 dark:text-zinc-400">{t('count', { count: codes.length })}</p>
+        <InlineError error={run.error} />
+        {run.data && (
+          <div role="status" className="text-sm">
+            <p className="font-medium text-emerald-800 dark:text-emerald-300">{t('done', { count: run.data.imported })}</p>
+            {run.data.skipped.length > 0 && (
+              <>
+                <p className="mt-1">{t('skipped', { count: run.data.skipped.length })}</p>
+                <ul dir="ltr" className="max-h-32 overflow-y-auto text-xs">{run.data.skipped.map((s, i) => <li key={`${s.code}-${i}`}>{s.code} — {t(`reason.${s.reason}`)}</li>)}</ul>
+              </>
+            )}
+          </div>
+        )}
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>{tc('actions.close')}</Button>
+          <Button disabled={!valid || run.isPending} onClick={() => run.mutate()}>{t('go')}</Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 function CleanModal({ tenantId, onClose }: { tenantId?: string; onClose: () => void }) {
   const t = useTranslations('Admin.vouchers.clean');
   const tc = useTranslations('Admin');
@@ -227,6 +293,7 @@ function Vouchers() {
   const [status, setStatus] = useState<VoucherStatus | ''>('');
   const [view, setView] = useState<VoucherView | ''>('');
   const [cleaning, setCleaning] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [planId, setPlanId] = useState('');
   const [creating, setCreating] = useState(false);
   const [exported, setExported] = useState<string | null>(null);
@@ -261,6 +328,7 @@ function Vouchers() {
             <Button variant="secondary" onClick={() => exp.mutate()} disabled={exp.isPending}>
               {exp.isPending ? t('exporting') : t('export')}
             </Button>
+            <Button variant="secondary" onClick={() => setImporting(true)}>{t('import.button')}</Button>
             <Button onClick={() => setCreating(true)}>{t('generate')}</Button>
           </>
         }
@@ -301,6 +369,7 @@ function Vouchers() {
         ))}
       </ul>
       <LoadMore hasNext={!!q.hasNextPage} loading={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()} />
+      {importing && <ImportModal onClose={() => setImporting(false)} />}
       {cleaning && <CleanModal tenantId={tenantId} onClose={() => setCleaning(false)} />}
       {creating && <BatchModal onClose={() => setCreating(false)} />}
     </>

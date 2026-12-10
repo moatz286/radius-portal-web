@@ -110,6 +110,9 @@ export const deleteVouchers = (input: { tenantId?: string; codes?: string[]; exp
 export const sendCards = (input: { tenantId?: string; codes: string[]; phone: string }) => send<MessageLogItem>('POST', 'vouchers/send', input);
 export const disableVoucher = (code: string) => send<Voucher>('POST', `vouchers/${encodeURIComponent(code)}/disable`);
 export const enableVoucher = (code: string) => send<Voucher>('POST', `vouchers/${encodeURIComponent(code)}/enable`);
+export interface CardImportReport { id: string | null; imported: number; skipped: { code: string; reason: 'invalid' | 'duplicate' | 'exists' }[] }
+/** Cards made in another system, with their codes kept. */
+export const importCards = (input: { tenantId?: string; planId: string; codes: string[]; resellerId?: string }) => send<CardImportReport>('POST', 'voucher-batches/import', input);
 export const createBatch = (input: { tenantId?: string; planId: string; quantity: number; resellerId?: string; layout: BatchLayout; length?: number; prefix?: string }) => send<CreatedBatch>('POST', 'voucher-batches', input);
 
 // ---- payment review
