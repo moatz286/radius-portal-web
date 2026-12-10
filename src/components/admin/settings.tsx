@@ -14,6 +14,7 @@ import { ErrorState, InlineError, LoadingBlock, PageHeader } from '@/components/
 import { useScope } from './auth';
 import { NeedsTenant } from './shell';
 import { RemindersCard } from './settings-reminders';
+import { TelegramCard } from './settings-telegram';
 import { StaffRolesCard, UserRole } from './settings-roles';
 import { GatewayCard } from './settings-gateway';
 import { CustomerAppCard, GroupsCard, SubscriberPolicyCard } from './settings-subscribers';
@@ -140,6 +141,7 @@ export function SettingsScreen() {
             <GroupsCard />
             <CustomerAppCard />
             <RemindersCard />
+            <TelegramCard />
             <UsersCard />
             <StaffRolesCard />
           </>

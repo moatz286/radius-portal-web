@@ -930,3 +930,11 @@ export interface FaqItem {
   sortOrder: number;
   isActive: boolean;
 }
+
+export interface TelegramSettings {
+  enabled: boolean;
+  ready: boolean;
+  tokenSet: boolean;
+  chatId: string | null;
+  events: { ticket: boolean; receipt: boolean };
+}

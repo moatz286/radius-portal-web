@@ -981,6 +981,25 @@
         "newName": "New group",
         "add": "Add group",
         "deleteBody": "Delete the group {name}? Its customers stay, with no group."
+      },
+      "telegram": {
+        "title": "Telegram alerts",
+        "hint": "A Telegram bot tells your staff chat when a customer opens a ticket or a payment receipt is waiting.",
+        "on": "Send alerts to Telegram",
+        "token": "Bot token",
+        "tokenKept": "A token is saved. Leave empty to keep it.",
+        "tokenHint": "From @BotFather.",
+        "chat": "Chat",
+        "chatHint": "The chat number (groups start with -) or @channelname. The bot must be a member.",
+        "events": "Tell me about",
+        "event": {
+          "ticket": "New support tickets",
+          "receipt": "Payment receipts to review"
+        },
+        "saved": "Saved.",
+        "sendTest": "Send a test",
+        "testSent": "The test message was sent.",
+        "testFailed": "Telegram did not accept the message."
       }
     },
     "subscribers": {
