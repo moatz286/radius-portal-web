@@ -4,7 +4,7 @@ import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
-  BillingAccount, Announcement, HotspotSettings, StorefrontSettings, AuditEntry, SubscriberExtension, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, VoucherView, Wallet,
+  BillingAccount, LoginSummary, NetworkUsage, RemoteAccess, VpnReport, Announcement, HotspotSettings, StorefrontSettings, AuditEntry, SubscriberExtension, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, VoucherView, Wallet,
 } from './admin-types';
 
 /**
@@ -351,3 +351,10 @@ export const updateAnnouncement = (id: string, input: Partial<{ title: string; b
 export const deleteAnnouncement = (id: string) => send<{ deleted: boolean }>('DELETE', `hotspot-announcements/${id}`);
 export const getStorefront = (tenantId?: string) => api<StorefrontSettings>('settings/storefront', { tenantId });
 export const updateStorefront = (input: Partial<StorefrontSettings> & { tenantId?: string }) => send<StorefrontSettings>('PATCH', 'settings/storefront', input);
+
+// ---- monitoring and remote Winbox
+export const getVpnReport = (tenantId?: string) => api<VpnReport>('monitoring/vpn', { tenantId });
+export const getNetworkUsage = (q: { tenantId?: string; from?: string; to?: string }) => api<NetworkUsage>('monitoring/network', q);
+export const getLoginSummary = (q: { tenantId?: string; from?: string; to?: string }) => api<LoginSummary>('logs/logins/summary', q);
+/** The platform owner switches Winbox access to a router on, for a while. */
+export const setRemoteAccess = (deviceId: number, input: { enabled: boolean; minutes?: number }) => send<RemoteAccess>('PUT', `nas/${deviceId}/remote-access`, input);

@@ -840,3 +840,56 @@ export interface Announcement {
   live: boolean;
   createdAt: string;
 }
+
+export type TunnelStatus = 'connected' | 'stale' | 'down' | 'never' | 'unknown';
+
+export interface RemoteAccess {
+  /** False until the platform has a public host set for Winbox. */
+  configured: boolean;
+  enabled: boolean;
+  host: string | null;
+  port: number | null;
+  address: string | null;
+  until: string | null;
+  remainingSeconds: number;
+}
+
+export interface TunnelItem {
+  id: number;
+  shortname: string;
+  tunnelIp: string | null;
+  status: TunnelStatus;
+  lastHandshakeAt: string | null;
+  handshakeAgeSeconds: number | null;
+  rxBytes: number | null;
+  txBytes: number | null;
+  checkedAt: string | null;
+  remoteAccess: RemoteAccess;
+}
+
+export interface VpnReport {
+  total: number;
+  connected: number;
+  stale: number;
+  down: number;
+  never: number;
+  unknown: number;
+  items: TunnelItem[];
+}
+
+export interface NetworkUsage {
+  from: string;
+  to: string;
+  totals: { sessions: number; inputOctets: number; outputOctets: number };
+  devices: { id: number; shortname: string; sessions: number; users: number; seconds: number; inputOctets: number; outputOctets: number }[];
+  days: { day: string; sessions: number; inputOctets: number; outputOctets: number }[];
+}
+
+export interface LoginSummary {
+  from: string;
+  to: string;
+  totals: { accepted: number; rejected: number };
+  days: { day: string; accepted: number; rejected: number }[];
+  topRejectedAccounts: { username: string; rejected: number }[];
+  devices: { device: string | null; accepted: number; rejected: number }[];
+}

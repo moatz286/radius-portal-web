@@ -40,6 +40,7 @@ export const ADMIN_NAV: NavItem[] = [
   { key: 'hotspot', href: '/hotspot', roles: ADMIN_ROLES, permission: 'hotspot.manage' },
   { key: 'activity', href: '/activity', roles: ADMIN_ROLES, permission: 'audit.view' },
   { key: 'reports', href: '/reports', roles: ADMIN_ROLES, permission: 'reports.view' },
+  { key: 'monitoring', href: '/monitoring', roles: ADMIN_ROLES, permission: 'devices.manage' },
   { key: 'devices', href: '/nas', roles: ADMIN_ROLES, permission: 'devices.manage' },
   { key: 'settings', href: '/settings', roles: ADMIN_ROLES },
   { key: 'billing', href: '/billing', roles: ['TENANT_ADMIN'], permission: 'owner-only' },

@@ -282,7 +282,8 @@
       "cards": "تصاميم الكروت",
       "expenses": "المصروفات",
       "activity": "سجل النشاط",
-      "hotspot": "الهوتسبوت والمتجر"
+      "hotspot": "الهوتسبوت والمتجر",
+      "monitoring": "المراقبة"
     },
     "roles": {
       "SUPER_ADMIN": "مشغّل المنصة",
@@ -1640,6 +1641,32 @@
       "description": "الوصف",
       "contactPhone": "هاتف التواصل",
       "whatsapp": "رقم واتساب"
+    },
+    "monitoring": {
+      "title": "المراقبة",
+      "subtitle": "أنفاق الراوترات وحركة العملاء ومحاولات الدخول خلال آخر 7 أيام.",
+      "tunnels": "أنفاق الراوترات",
+      "tunnelSummary": "{connected} من {total} متصل",
+      "status": {
+        "connected": "متصل",
+        "stale": "بطيء",
+        "down": "منقطع",
+        "never": "لم يتصل قط",
+        "unknown": "لا تقرير"
+      },
+      "noHandshake": "لا اتصال بعد",
+      "handshake": "آخر اتصال قبل {seconds} ثانية",
+      "winboxOn": "فتح Winbox لمدة ساعة",
+      "winboxOff": "إغلاق Winbox الآن",
+      "winboxOpen": "Winbox مفتوح لحوالي {minutes} دقيقة أخرى. اتصل بـ:",
+      "winboxNotConfigured": "لم يُضبط عنوان Winbox العام للمنصة بعد.",
+      "traffic": "حركة العملاء",
+      "trafficTotals": "{sessions} جلسة · {down} تنزيل · {up} رفع",
+      "deviceTraffic": "{users} عميل · {down} تنزيل · {up} رفع",
+      "logins": "محاولات الدخول",
+      "accepted": "المقبولة",
+      "rejected": "المرفوضة",
+      "topRejected": "أكثر الحسابات رفضاً"
     }
   },
   "Pos": {

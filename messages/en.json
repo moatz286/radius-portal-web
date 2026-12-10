@@ -282,7 +282,8 @@
       "cards": "Card designs",
       "expenses": "Expenses",
       "activity": "Activity log",
-      "hotspot": "Hotspot and store"
+      "hotspot": "Hotspot and store",
+      "monitoring": "Monitoring"
     },
     "roles": {
       "SUPER_ADMIN": "Platform operator",
@@ -1640,6 +1641,32 @@
       "description": "Description",
       "contactPhone": "Contact phone",
       "whatsapp": "WhatsApp number"
+    },
+    "monitoring": {
+      "title": "Monitoring",
+      "subtitle": "Router tunnels, customer traffic and login attempts over the last 7 days.",
+      "tunnels": "Router tunnels",
+      "tunnelSummary": "{connected} of {total} connected",
+      "status": {
+        "connected": "Connected",
+        "stale": "Slow",
+        "down": "Down",
+        "never": "Never connected",
+        "unknown": "No report"
+      },
+      "noHandshake": "No contact yet",
+      "handshake": "Last contact {seconds} seconds ago",
+      "winboxOn": "Open Winbox for 1 hour",
+      "winboxOff": "Close Winbox now",
+      "winboxOpen": "Winbox is open for about {minutes} more minutes. Connect to:",
+      "winboxNotConfigured": "The platform has no public Winbox address set yet.",
+      "traffic": "Customer traffic",
+      "trafficTotals": "{sessions} sessions · {down} down · {up} up",
+      "deviceTraffic": "{users} customers · {down} down · {up} up",
+      "logins": "Login attempts",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "topRejected": "Most rejected accounts"
     }
   },
   "Pos": {
