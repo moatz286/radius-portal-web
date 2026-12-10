@@ -283,7 +283,8 @@
       "expenses": "Expenses",
       "activity": "Activity log",
       "hotspot": "Hotspot and store",
-      "monitoring": "Monitoring"
+      "monitoring": "Monitoring",
+      "support": "Support"
     },
     "roles": {
       "SUPER_ADMIN": "Platform operator",
@@ -963,6 +964,9 @@
           },
           "hotspot": {
             "manage": "Hotspot page, store and announcements"
+          },
+          "support": {
+            "manage": "Answer support tickets and keep the FAQ"
           }
         }
       },
@@ -1667,6 +1671,40 @@
       "accepted": "Accepted",
       "rejected": "Rejected",
       "topRejected": "Most rejected accounts"
+    },
+    "support": {
+      "title": "Support",
+      "subtitle": "Tickets your customers open from the app, and the questions shown to them.",
+      "tab": {
+        "tickets": "Tickets",
+        "faq": "FAQ"
+      },
+      "status": "Status",
+      "all": "All",
+      "statuses": {
+        "OPEN": "Waiting for you",
+        "ANSWERED": "Answered",
+        "CLOSED": "Closed"
+      },
+      "empty": "No tickets here",
+      "ticket": "Ticket",
+      "staff": "You",
+      "customer": "Customer",
+      "yourReply": "Your reply",
+      "send": "Send",
+      "closeTicket": "Close the ticket",
+      "reopen": "Reopen",
+      "newFaq": "New question",
+      "editFaq": "Edit",
+      "question": "Question",
+      "answer": "Answer",
+      "order": "Order (smaller shows first)",
+      "noFaq": "No questions yet",
+      "noFaqHint": "Add the answers to what customers ask most.",
+      "hidden": "Hidden",
+      "hide": "Hide",
+      "show": "Show",
+      "delete": "Delete"
     }
   },
   "Pos": {

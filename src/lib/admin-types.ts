@@ -893,3 +893,40 @@ export interface LoginSummary {
   topRejectedAccounts: { username: string; rejected: number }[];
   devices: { device: string | null; accepted: number; rejected: number }[];
 }
+
+export type TicketStatus = 'OPEN' | 'ANSWERED' | 'CLOSED';
+
+export interface TicketSummary {
+  id: string;
+  subject: string;
+  status: TicketStatus;
+  createdAt: string;
+  lastMessageAt: string;
+  closedAt: string | null;
+  subscriberId: string;
+  subscriber: { id: string; username: string; fullName: string; phone: string | null } | null;
+}
+
+export interface TicketPage extends Page<TicketSummary> {
+  /** Every ticket waiting for staff to answer. */
+  openCount: number;
+}
+
+export interface TicketMessage {
+  id: string;
+  author: 'SUBSCRIBER' | 'STAFF';
+  body: string;
+  createdAt: string;
+}
+
+export interface TicketDetail extends TicketSummary {
+  messages: TicketMessage[];
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+  sortOrder: number;
+  isActive: boolean;
+}

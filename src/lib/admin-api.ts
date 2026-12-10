@@ -4,7 +4,7 @@ import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
-  BillingAccount, LoginSummary, NetworkUsage, RemoteAccess, VpnReport, Announcement, HotspotSettings, StorefrontSettings, AuditEntry, SubscriberExtension, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, VoucherView, Wallet,
+  BillingAccount, FaqItem, TicketDetail, TicketPage, TicketStatus, LoginSummary, NetworkUsage, RemoteAccess, VpnReport, Announcement, HotspotSettings, StorefrontSettings, AuditEntry, SubscriberExtension, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, VoucherView, Wallet,
 } from './admin-types';
 
 /**
@@ -358,3 +358,14 @@ export const getNetworkUsage = (q: { tenantId?: string; from?: string; to?: stri
 export const getLoginSummary = (q: { tenantId?: string; from?: string; to?: string }) => api<LoginSummary>('logs/logins/summary', q);
 /** The platform owner switches Winbox access to a router on, for a while. */
 export const setRemoteAccess = (deviceId: number, input: { enabled: boolean; minutes?: number }) => send<RemoteAccess>('PUT', `nas/${deviceId}/remote-access`, input);
+
+// ---- support tickets and the FAQ
+export const listTickets = (q: { tenantId?: string; status?: TicketStatus }, cursor?: string) => api<TicketPage>('support/tickets', { ...q, cursor, limit: 30 });
+export const getTicket = (id: string) => api<TicketDetail>(`support/tickets/${id}`);
+export const replyTicket = (id: string, body: string) => send<TicketDetail>('POST', `support/tickets/${id}/reply`, { body });
+export const closeTicket = (id: string) => send<TicketDetail>('POST', `support/tickets/${id}/close`);
+export const reopenTicket = (id: string) => send<TicketDetail>('POST', `support/tickets/${id}/reopen`);
+export const listFaq = (tenantId?: string) => api<FaqItem[]>('faq', { tenantId });
+export const createFaq = (input: { tenantId?: string; question: string; answer: string; sortOrder?: number; isActive?: boolean }) => send<FaqItem>('POST', 'faq', input);
+export const updateFaq = (id: string, input: Partial<Omit<FaqItem, 'id'>>) => send<FaqItem>('PATCH', `faq/${id}`, input);
+export const deleteFaq = (id: string) => send<{ deleted: boolean }>('DELETE', `faq/${id}`);
