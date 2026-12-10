@@ -945,3 +945,15 @@ export interface SearchResults {
   resellers: { id: string; name: string; phone: string | null }[];
   tickets: { id: string; subject: string; status: string }[];
 }
+
+export interface PlatformNotice {
+  id: string;
+  title: string;
+  body: string;
+  startsAt: string | null;
+  endsAt: string | null;
+  isActive: boolean;
+  /** Showing now: switched on and inside its dates. */
+  live: boolean;
+  createdAt: string;
+}

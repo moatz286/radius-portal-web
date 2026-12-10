@@ -284,7 +284,8 @@
       "activity": "Activity log",
       "hotspot": "Hotspot and store",
       "monitoring": "Monitoring",
-      "support": "Support"
+      "support": "Support",
+      "news": "Notices"
     },
     "roles": {
       "SUPER_ADMIN": "Platform operator",
@@ -1753,6 +1754,23 @@
       "vouchers": "Cards",
       "resellers": "Resellers",
       "tickets": "Support tickets"
+    },
+    "news": {
+      "title": "Notices",
+      "subtitle": "What every provider sees at the top of the back office: maintenance, what is new.",
+      "create": "New notice",
+      "titleField": "Title",
+      "body": "Message",
+      "startsAt": "Shows from",
+      "endsAt": "Shows until",
+      "empty": "No notices yet",
+      "live": "Showing",
+      "scheduled": "Waiting for its dates",
+      "off": "Off",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "delete": "Delete",
+      "gotIt": "Got it"
     }
   },
   "Pos": {

@@ -4,7 +4,7 @@ import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
-  BillingAccount, SearchResults, TelegramSettings, FaqItem, TicketDetail, TicketPage, TicketStatus, LoginSummary, NetworkUsage, RemoteAccess, VpnReport, Announcement, HotspotSettings, StorefrontSettings, AuditEntry, SubscriberExtension, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, VoucherView, Wallet,
+  BillingAccount, PlatformNotice, SearchResults, TelegramSettings, FaqItem, TicketDetail, TicketPage, TicketStatus, LoginSummary, NetworkUsage, RemoteAccess, VpnReport, Announcement, HotspotSettings, StorefrontSettings, AuditEntry, SubscriberExtension, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, VoucherView, Wallet,
 } from './admin-types';
 
 /**
@@ -380,3 +380,10 @@ export const testTelegram = (tenantId?: string) => send<{ ok: boolean; error: st
 
 // ---- search
 export const searchAll = (q: string, tenantId?: string) => api<SearchResults>('search', { q, tenantId });
+
+// ---- notices from the platform owner
+export const listLiveNotices = () => api<PlatformNotice[]>('notices');
+export const listAllNotices = () => api<PlatformNotice[]>('platform/notices');
+export const createNotice = (input: { title: string; body: string; startsAt?: string; endsAt?: string }) => send<PlatformNotice>('POST', 'platform/notices', input);
+export const updateNotice = (id: string, input: Partial<{ title: string; body: string; startsAt: string | null; endsAt: string | null; isActive: boolean }>) => send<PlatformNotice>('PATCH', `platform/notices/${id}`, input);
+export const deleteNotice = (id: string) => send<{ deleted: boolean }>('DELETE', `platform/notices/${id}`);
