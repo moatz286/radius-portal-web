@@ -4,7 +4,7 @@ import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
-  BillingAccount, AuditEntry, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, VoucherView, Wallet,
+  BillingAccount, AuditEntry, SubscriberExtension, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, VoucherView, Wallet,
 } from './admin-types';
 
 /**
@@ -325,3 +325,8 @@ export const updateExpense = (id: string, input: Partial<{ category: string; amo
 export const deleteExpense = (id: string) => send<{ deleted: boolean }>('DELETE', `expenses/${id}`);
 export const getFinancialReport = (q: { tenantId?: string; from: string; to: string }) => api<FinancialReport>('reports/financial', q);
 export const listAuditLogs = (q: { tenantId?: string; entity?: string; action?: string; from?: string; to?: string }, cursor?: string) => api<Page<AuditEntry>>('audit-logs', { ...q, cursor, limit: 50 });
+
+// ---- temporary extensions
+export const listExtensions = (subscriberId: string) => api<Page<SubscriberExtension>>('subscriber-extensions', { subscriberId, limit: 20 });
+export const grantExtension = (subscriberId: string, input: { days: number; reason?: string }) => send<SubscriberExtension>('POST', `subscribers/${subscriberId}/extensions`, input);
+export const cancelExtension = (subscriberId: string, extensionId: string) => send<SubscriberExtension>('POST', `subscribers/${subscriberId}/extensions/${extensionId}/cancel`);

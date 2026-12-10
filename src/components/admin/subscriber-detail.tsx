@@ -19,6 +19,7 @@ import { LoadMore } from '@/components/ui/load-more';
 import { Modal } from '@/components/ui/modal';
 import { ErrorState, InlineError, LoadingBlock, PageHeader } from '@/components/ui/states';
 import { Badge, Button, Card, SelectField, TextField } from '@/components/ui/ui';
+import { ExtensionsSection } from './extensions-section';
 import { DaysLeft, STATUS_TONE } from './subscribers';
 
 function useBytes() {
@@ -533,6 +534,7 @@ export function SubscriberDetailScreen({ id }: { id: string }) {
           </div>
           <UsageHistorySection id={id} />
           <RenewalsSection s={s} />
+          <ExtensionsSection id={id} disabled={s.status === 'DISABLED'} />
           <SessionsSection id={id} username={s.username} />
           <LedgerSection id={id} />
           {dialog === 'renew' && <RenewModal s={s} onClose={close} />}

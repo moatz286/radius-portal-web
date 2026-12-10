@@ -792,3 +792,18 @@ export interface AuditEntry {
   entityId: string | null;
   meta: Record<string, unknown> | null;
 }
+
+export type ExtensionStatus = 'ACTIVE' | 'SETTLED' | 'ENDED' | 'CANCELLED';
+
+/** Free days given to a subscriber before they pay. */
+export interface SubscriberExtension {
+  id: string;
+  subscriberId: string;
+  previousExpiresAt: string | null;
+  extendedUntil: string;
+  reason: string | null;
+  status: ExtensionStatus;
+  grantedBy: string | null;
+  createdAt: string;
+  closedAt: string | null;
+}

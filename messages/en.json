@@ -1588,6 +1588,22 @@
       "by": "by",
       "details": "Details",
       "empty": "Nothing recorded for these filters"
+    },
+    "extensions": {
+      "title": "Free days before payment",
+      "give": "Give days",
+      "body": "Opens the login for more days. When they renew, the new period still counts from the day they actually paid until, so these days are not a gift on top.",
+      "days": "Days (1 to 30)",
+      "reason": "Reason (optional)",
+      "none": "No extensions yet.",
+      "until": "Open until {when}",
+      "cancel": "Cancel extension",
+      "status": {
+        "ACTIVE": "Open",
+        "SETTLED": "Paid",
+        "ENDED": "Ran out",
+        "CANCELLED": "Cancelled"
+      }
     }
   },
   "Pos": {
