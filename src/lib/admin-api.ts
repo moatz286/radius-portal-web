@@ -4,7 +4,7 @@ import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
-  BillingAccount, Expense, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
+  BillingAccount, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
 } from './admin-types';
 
 /**
@@ -320,3 +320,4 @@ export const listExpenses = (q: { tenantId?: string; category?: string; from?: s
 export const createExpense = (input: { tenantId?: string; category: string; amount: string; note?: string; spentOn?: string }) => send<Expense>('POST', 'expenses', input);
 export const updateExpense = (id: string, input: Partial<{ category: string; amount: string; note: string | null; spentOn: string }>) => send<Expense>('PATCH', `expenses/${id}`, input);
 export const deleteExpense = (id: string) => send<{ deleted: boolean }>('DELETE', `expenses/${id}`);
+export const getFinancialReport = (q: { tenantId?: string; from: string; to: string }) => api<FinancialReport>('reports/financial', q);

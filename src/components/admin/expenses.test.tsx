@@ -47,3 +47,22 @@ describe('expenses', () => {
     await waitFor(() => expect(calls.some((c) => c.init?.method === 'DELETE')).toBe(true));
   });
 });
+
+describe('financial report on the expenses screen', () => {
+  it('shows takings, expenses and the net for the period', async () => {
+    stubApi(
+      on('GET', /reports\/financial/, { body: { from: '2026-11-11', to: '2026-12-10', days: [{ day: '2026-12-01', revenue: '1000.00', expenses: '300.50', net: '699.50' }], totals: { revenue: '1000.00', expenses: '300.50', net: '699.50' }, expensesByCategory: [{ category: 'Rent', count: 1, total: '300.50' }] } }),
+      on('GET', /expenses/, { body: { items: [rent], nextCursor: null, total: '300.50' } }),
+    );
+    renderScreen(<ExpensesScreen />);
+    expect(await screen.findByTestId('fin-net')).toBeTruthy();
+    expect(screen.getByText('Expenses by category')).toBeTruthy();
+  });
+
+  it('stays out of the way when the user may not see reports', async () => {
+    stubApi(on('GET', /reports\/financial/, { status: 403, body: { message: 'Forbidden' } }), on('GET', /expenses/, { body: { items: [rent], nextCursor: null, total: '300.50' } }));
+    renderScreen(<ExpensesScreen />);
+    await screen.findByText('Rent');
+    expect(screen.queryByTestId('fin-net')).toBeNull();
+  });
+});

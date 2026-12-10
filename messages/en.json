@@ -1544,7 +1544,12 @@
         "Salaries",
         "Equipment",
         "Other"
-      ]
+      ],
+      "report": "Profit and loss",
+      "revenue": "Takings",
+      "spent": "Expenses",
+      "net": "Net",
+      "byCategory": "Expenses by category"
     },
     "sendCard": {
       "button": "Send by SMS / WhatsApp",

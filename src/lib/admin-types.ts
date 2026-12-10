@@ -769,3 +769,11 @@ export interface ExpensePage extends Page<Expense> {
   /** The total of everything that matches the filters, not only this page. */
   total: string;
 }
+
+export interface FinancialReport {
+  from: string;
+  to: string;
+  days: { day: string; revenue: string; expenses: string; net: string }[];
+  totals: { revenue: string; expenses: string; net: string };
+  expensesByCategory: { category: string; count: number; total: string }[];
+}
