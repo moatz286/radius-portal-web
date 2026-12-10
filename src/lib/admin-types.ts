@@ -74,8 +74,12 @@ export interface Voucher {
   soldAt: string | null;
   activatedAt: string | null;
   expiresAt: string | null;
+  /** Set on a card an administrator deleted; it is shown only in the deleted view. */
+  deletedAt?: string | null;
   createdAt: string;
 }
+
+export type VoucherView = 'sold' | 'expired' | 'deleted';
 
 export interface VoucherDetail extends Voucher {
   usage: { octets: number; seconds: number; lastSessionAt: string | null };

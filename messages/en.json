@@ -493,7 +493,23 @@
         "activated": "First used",
         "expires": "Expires"
       },
-      "rowReseller": "Reseller"
+      "rowReseller": "Reseller",
+      "view": {
+        "label": "Show",
+        "all": "All",
+        "sold": "Sold",
+        "expired": "Expired and used up",
+        "deleted": "Deleted"
+      },
+      "clean": {
+        "button": "Delete expired cards",
+        "title": "Delete expired cards",
+        "body": "Removes the login of every expired or used-up card. The record of the card stays in the Deleted list. Cards still in use are never touched.",
+        "olderThan": "Only cards that ended more than this many days ago",
+        "confirm": "Delete them",
+        "done": "{count, plural, one {# card deleted.} other {# cards deleted.}}",
+        "more": "There are more: run it again."
+      }
     },
     "sessions": {
       "title": "Live sessions",

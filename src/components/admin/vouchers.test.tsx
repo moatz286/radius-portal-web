@@ -159,3 +159,26 @@ describe('vouchers', () => {
     expect(within(screen.getByRole('list')).getByText('غير مستخدم')).toBeTruthy();
   });
 });
+
+describe('card history and cleaning', () => {
+  it('shows the expired list and deletes expired cards after asking how old', async () => {
+    const { calls } = stubApi(plansRoute, list([v('OLD11111', 'EXPIRED')]), on('POST', /vouchers\/delete$/, { body: { deleted: 3, skipped: [], more: false } }));
+    renderScreen(<VouchersScreen />);
+    await screen.findByText('OLD11111');
+    fireEvent.click(screen.getByRole('tab', { name: 'Expired and used up' }));
+    await waitFor(() => expect(calls.some((c) => /view=expired/.test(String(c.url)))).toBe(true));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete expired cards' }));
+    fireEvent.change(screen.getByLabelText('Only cards that ended more than this many days ago'), { target: { value: '٦٠' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Delete them' }));
+    expect(await screen.findByText('3 cards deleted.')).toBeTruthy();
+    expect(JSON.parse(calls.find((c) => c.init?.method === 'POST')!.init!.body as string)).toMatchObject({ expired: true, olderThanDays: 60 });
+  });
+
+  it('offers no actions on a deleted card', async () => {
+    stubApi(plansRoute, on('GET', /\/api\/v1\/vouchers$/, { body: { items: [{ ...v('GONE1111'), deletedAt: '2026-12-01T00:00:00Z' }], nextCursor: null } }));
+    renderScreen(<VouchersScreen />);
+    await screen.findByText('GONE1111');
+    expect(screen.queryByRole('button', { name: 'Send by SMS / WhatsApp' })).toBeNull();
+  });
+});
+

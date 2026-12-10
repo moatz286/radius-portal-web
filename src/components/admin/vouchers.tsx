@@ -4,13 +4,14 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { SendCard } from './send-card';
-import { createBatch, disableVoucher, enableVoucher, exportVouchers, listPlans, listResellers, listVouchers, type VoucherFilter } from '@/lib/admin-api';
-import { VOUCHER_STATUSES, type BatchLayout, type CreatedBatch, type Plan, type Voucher, type VoucherStatus } from '@/lib/admin-types';
+import { createBatch, deleteVouchers, disableVoucher, enableVoucher, exportVouchers, listPlans, listResellers, listVouchers, type VoucherFilter } from '@/lib/admin-api';
+import { VOUCHER_STATUSES, type VoucherView, type BatchLayout, type CreatedBatch, type Plan, type Voucher, type VoucherStatus } from '@/lib/admin-types';
 import { downloadBlob, downloadText, toCsv } from '@/lib/csv';
 import { formatDateTime, khartoumDay } from '@/lib/khartoum';
 import { cleanCodeInput, parseInteger } from '@/lib/input';
 import { loadPrintPrefs } from '@/lib/printing/rawbt';
 import { VoucherSheet, printVouchers } from '@/components/print/voucher-sheet';
+import { toWesternDigits } from '@/lib/trx';
 import { Modal } from '@/components/ui/modal';
 import { LoadMore } from '@/components/ui/load-more';
 import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader } from '@/components/ui/states';
@@ -134,7 +135,7 @@ function VoucherRow({ v, onChanged }: { v: Voucher; onChanged: () => void }) {
   const [confirm, setConfirm] = useState(false);
   const revoke = useMutation({ mutationFn: () => disableVoucher(v.code), onSuccess: () => { setConfirm(false); onChanged(); } });
   const restore = useMutation({ mutationFn: () => enableVoucher(v.code), onSuccess: onChanged });
-  const canRevoke = v.status === 'UNUSED' || v.status === 'ACTIVE';
+  const canRevoke = !v.deletedAt && (v.status === 'UNUSED' || v.status === 'ACTIVE');
   return (
     <li className="rounded-2xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -157,7 +158,7 @@ function VoucherRow({ v, onChanged }: { v: Voucher; onChanged: () => void }) {
             {t('revoke')}
           </Button>
         )}
-        {v.status === 'DISABLED' && (
+        {!v.deletedAt && v.status === 'DISABLED' && (
           <Button variant="secondary" onClick={() => restore.mutate()} disabled={restore.isPending}>
             {t('restore')}
           </Button>
@@ -184,6 +185,37 @@ function VoucherRow({ v, onChanged }: { v: Voucher; onChanged: () => void }) {
   );
 }
 
+function CleanModal({ tenantId, onClose }: { tenantId?: string; onClose: () => void }) {
+  const t = useTranslations('Admin.vouchers.clean');
+  const tc = useTranslations('Admin');
+  const qc = useQueryClient();
+  const [days, setDays] = useState('30');
+  const n = Number(toWesternDigits(days));
+  const valid = Number.isInteger(n) && n >= 0 && n <= 3650;
+  const run = useMutation({
+    mutationFn: () => deleteVouchers({ tenantId, expired: true, olderThanDays: n }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['vouchers'] }),
+  });
+  return (
+    <Modal title={t('title')} onClose={onClose} closeLabel={tc('actions.close')}>
+      <div className="flex flex-col gap-3">
+        <p className="text-sm">{t('body')}</p>
+        <TextField label={t('olderThan')} inputMode="numeric" ltr value={days} onChange={(e) => setDays(e.target.value)} />
+        <InlineError error={run.error} />
+        {run.data && (
+          <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">
+            {t('done', { count: run.data.deleted })} {run.data.more ? t('more') : ''}
+          </p>
+        )}
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>{tc('actions.close')}</Button>
+          <Button variant="danger" disabled={!valid || run.isPending} onClick={() => run.mutate()}>{t('confirm')}</Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 function Vouchers() {
   const t = useTranslations('Admin.vouchers');
   const ts = useTranslations('Admin.voucherStatus');
@@ -193,6 +225,8 @@ function Vouchers() {
   const [search, setSearch] = useState('');
   const [debounced, setDebounced] = useState('');
   const [status, setStatus] = useState<VoucherStatus | ''>('');
+  const [view, setView] = useState<VoucherView | ''>('');
+  const [cleaning, setCleaning] = useState(false);
   const [planId, setPlanId] = useState('');
   const [creating, setCreating] = useState(false);
   const [exported, setExported] = useState<string | null>(null);
@@ -201,7 +235,7 @@ function Vouchers() {
     return () => clearTimeout(id);
   }, [search]);
 
-  const filter: VoucherFilter = { tenantId, status: status || undefined, planId: planId || undefined, q: debounced || undefined };
+  const filter: VoucherFilter = { tenantId, view: view || undefined, status: status || undefined, planId: planId || undefined, q: debounced || undefined };
   const q = useInfiniteQuery({
     queryKey: ['vouchers', filter],
     queryFn: ({ pageParam }) => listVouchers(filter, pageParam),
@@ -233,6 +267,12 @@ function Vouchers() {
       />
       {exported !== null && <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">{t('exported', { file: exported })}</p>}
       <InlineError error={exp.error} />
+      <div role="tablist" aria-label={t('view.label')} className="flex flex-wrap gap-2">
+        {(['', 'sold', 'expired', 'deleted'] as const).map((v) => (
+          <Button key={v || 'all'} role="tab" aria-selected={view === v} variant={view === v ? 'primary' : 'secondary'} onClick={() => setView(v)}>{t(`view.${v || 'all'}`)}</Button>
+        ))}
+        {view === 'expired' && <Button variant="danger" onClick={() => setCleaning(true)}>{t('clean.button')}</Button>}
+      </div>
       <Card className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <TextField label={t('search')} hint={t('searchHint')} ltr value={search} onChange={(e) => setSearch(cleanCodeInput(e.target.value).slice(0, 20))} />
         <SelectField label={t('status')} value={status} onChange={(e) => setStatus(e.target.value as VoucherStatus | '')}>
@@ -261,6 +301,7 @@ function Vouchers() {
         ))}
       </ul>
       <LoadMore hasNext={!!q.hasNextPage} loading={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()} />
+      {cleaning && <CleanModal tenantId={tenantId} onClose={() => setCleaning(false)} />}
       {creating && <BatchModal onClose={() => setCreating(false)} />}
     </>
   );

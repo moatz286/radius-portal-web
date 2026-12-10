@@ -4,7 +4,7 @@ import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
-  BillingAccount, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
+  BillingAccount, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, VoucherView, Wallet,
 } from './admin-types';
 
 /**
@@ -78,7 +78,7 @@ export const createPlan = (input: PlanInput) => send<Plan>('POST', 'plans', inpu
 export const updatePlan = (id: string, input: Partial<Omit<Plan, 'id' | 'tenantId' | 'code'>>) => send<Plan>('PATCH', `plans/${id}`, input);
 
 // ---- vouchers
-export interface VoucherFilter { tenantId?: string; status?: VoucherStatus; planId?: string; batchId?: string; resellerId?: string; q?: string }
+export interface VoucherFilter { tenantId?: string; view?: VoucherView; status?: VoucherStatus; planId?: string; batchId?: string; resellerId?: string; q?: string }
 export const listVouchers = (f: VoucherFilter, cursor?: string, limit = 50) => api<Page<Voucher>>('vouchers', { ...f, cursor, limit });
 /**
  * The server builds the spreadsheet (UTF-8 with a byte order mark, Khartoum dates, 10 requests a minute per user). A plain link
@@ -104,6 +104,9 @@ export async function exportVouchers(f: VoucherFilter): Promise<{ blob: Blob; fi
   return { blob: await res.blob(), filename: named ?? 'vouchers.csv' };
 }
 export const getVoucher = (code: string) => api<VoucherDetail>(`vouchers/${encodeURIComponent(code)}`);
+/** Deletes finished cards: every expired or used-up one (optionally older than some days), or the codes given. */
+export const deleteVouchers = (input: { tenantId?: string; codes?: string[]; expired?: boolean; olderThanDays?: number }) =>
+  send<{ deleted: number; skipped: { code: string; reason: string }[]; more: boolean }>('POST', 'vouchers/delete', input);
 export const sendCards = (input: { tenantId?: string; codes: string[]; phone: string }) => send<MessageLogItem>('POST', 'vouchers/send', input);
 export const disableVoucher = (code: string) => send<Voucher>('POST', `vouchers/${encodeURIComponent(code)}/disable`);
 export const enableVoucher = (code: string) => send<Voucher>('POST', `vouchers/${encodeURIComponent(code)}/enable`);
