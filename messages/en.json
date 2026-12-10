@@ -1781,7 +1781,9 @@
       "start": "Start",
       "bannerReadOnly": "You are viewing as {email}, read-only. Nothing can be changed.",
       "bannerChanges": "You are working as {email}. Changes are recorded under your name.",
-      "exit": "Exit"
+      "exit": "Exit",
+      "as": "Work as",
+      "mainAdmin": "Main administrator"
     }
   },
   "Pos": {

@@ -1,13 +1,13 @@
 'use client';
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { exitImpersonation, startImpersonation } from '@/lib/admin-api';
+import { exitImpersonation, listUsers, startImpersonation } from '@/lib/admin-api';
 import type { AuthUser, Tenant } from '@/lib/admin-types';
 import { Modal } from '@/components/ui/modal';
 import { InlineError } from '@/components/ui/states';
-import { Button, TextField } from '@/components/ui/ui';
+import { Button, SelectField, TextField } from '@/components/ui/ui';
 
 /** The owner chooses why, and whether the session may change anything (it may not, by default). */
 export function ImpersonateModal({ tn, onClose }: { tn: Tenant; onClose: () => void }) {
@@ -16,8 +16,11 @@ export function ImpersonateModal({ tn, onClose }: { tn: Tenant; onClose: () => v
   const locale = useLocale();
   const [reason, setReason] = useState('');
   const [allowChanges, setAllowChanges] = useState(false);
+  const [userId, setUserId] = useState('');
+  const users = useQuery({ queryKey: ['users', tn.id], queryFn: () => listUsers(tn.id) });
+  const choices = (users.data ?? []).filter((u) => u.isActive && u.role !== 'SUPER_ADMIN');
   const start = useMutation({
-    mutationFn: () => startImpersonation({ tenantId: tn.id, reason: reason.trim(), allowChanges }),
+    mutationFn: () => startImpersonation({ tenantId: tn.id, userId: userId || undefined, reason: reason.trim(), allowChanges }),
     // A full load: every screen starts again as the provider's administrator.
     onSuccess: () => window.location.replace(`/${locale}`),
   });
@@ -25,6 +28,10 @@ export function ImpersonateModal({ tn, onClose }: { tn: Tenant; onClose: () => v
     <Modal title={t('title', { name: tn.name })} onClose={onClose} closeLabel={tc('actions.close')}>
       <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (reason.trim().length >= 5) start.mutate(); }}>
         <p className="text-sm">{t('intro')}</p>
+        <SelectField label={t('as')} value={userId} onChange={(e) => setUserId(e.target.value)}>
+          <option value="">{t('mainAdmin')}</option>
+          {choices.map((u) => <option key={u.id} value={u.id}>{u.email} ({u.role})</option>)}
+        </SelectField>
         <TextField label={t('reason')} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={allowChanges} onChange={(e) => setAllowChanges(e.target.checked)} />

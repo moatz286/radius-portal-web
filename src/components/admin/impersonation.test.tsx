@@ -19,7 +19,7 @@ describe('working as a provider', () => {
   });
 
   it('needs a reason, and asks for read-only unless changes are ticked', async () => {
-    const { calls } = stubApi(on('POST', /api\/auth\/impersonate$/, { body: { user, expiresAt: null } }));
+    const { calls } = stubApi(on('GET', /users/, { body: [{ id: 'r1', email: 'staff@isp.test', role: 'TENANT_ADMIN', tenantId: tn.id, resellerId: null, locale: 'en', isActive: true, lastLoginAt: null }] }), on('POST', /api\/auth\/impersonate$/, { body: { user, expiresAt: null } }));
     renderScreen(<ImpersonateModal tn={tn} onClose={() => {}} />);
     const start = screen.getByRole('button', { name: 'Start' }) as HTMLButtonElement;
     expect(start.disabled).toBe(true);
@@ -27,5 +27,17 @@ describe('working as a provider', () => {
     fireEvent.click(start);
     await waitFor(() => expect(calls.some((c) => c.init?.method === 'POST')).toBe(true));
     expect(JSON.parse(calls.find((c) => c.init?.method === 'POST')!.init!.body as string)).toEqual({ tenantId: tn.id, reason: 'Customer reported a problem', allowChanges: false });
+  });
+
+  it('can pick a staff member to work as', async () => {
+    const { calls } = stubApi(on('GET', /users/, { body: [{ id: 'r1', email: 'staff@isp.test', role: 'TENANT_ADMIN', tenantId: tn.id, resellerId: null, locale: 'en', isActive: true, lastLoginAt: null }, { id: 'r2', email: 'off@isp.test', role: 'RESELLER', tenantId: tn.id, resellerId: 'x', locale: 'en', isActive: false, lastLoginAt: null }] }), on('POST', /api\/auth\/impersonate$/, { body: { user, expiresAt: null } }));
+    renderScreen(<ImpersonateModal tn={tn} onClose={() => {}} />);
+    await screen.findByRole('option', { name: 'staff@isp.test (TENANT_ADMIN)' });
+    expect(screen.queryByRole('option', { name: /off@isp.test/ })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Work as'), { target: { value: 'r1' } });
+    fireEvent.change(screen.getByLabelText('Reason (shown to the provider)'), { target: { value: 'Check staff view' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    await waitFor(() => expect(calls.some((c) => c.init?.method === 'POST')).toBe(true));
+    expect(JSON.parse(calls.find((c) => c.init?.method === 'POST')!.init!.body as string)).toMatchObject({ userId: 'r1' });
   });
 });
