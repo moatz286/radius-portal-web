@@ -4,7 +4,7 @@ import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
-  BillingAccount, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
+  BillingAccount, Expense, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, Wallet,
 } from './admin-types';
 
 /**
@@ -104,6 +104,7 @@ export async function exportVouchers(f: VoucherFilter): Promise<{ blob: Blob; fi
   return { blob: await res.blob(), filename: named ?? 'vouchers.csv' };
 }
 export const getVoucher = (code: string) => api<VoucherDetail>(`vouchers/${encodeURIComponent(code)}`);
+export const sendCards = (input: { tenantId?: string; codes: string[]; phone: string }) => send<MessageLogItem>('POST', 'vouchers/send', input);
 export const disableVoucher = (code: string) => send<Voucher>('POST', `vouchers/${encodeURIComponent(code)}/disable`);
 export const enableVoucher = (code: string) => send<Voucher>('POST', `vouchers/${encodeURIComponent(code)}/enable`);
 export const createBatch = (input: { tenantId?: string; planId: string; quantity: number; resellerId?: string; layout: BatchLayout; length?: number; prefix?: string }) => send<CreatedBatch>('POST', 'voucher-batches', input);
@@ -228,6 +229,7 @@ export interface ReminderChanges {
   twilio?: { accountSid?: string | null; from?: string | null; channel?: 'sms' | 'whatsapp'; authToken?: string | null };
   triggers?: { expirySoon?: { enabled?: boolean; daysBefore?: number }; expired?: { enabled?: boolean }; debtSuspended?: { enabled?: boolean } };
   templates?: Partial<Record<'expirySoon' | 'expired' | 'debtSuspended', string | null>>;
+  cardTemplate?: string | null;
 }
 export const updateReminders = (input: ReminderChanges) => send<ReminderSettings>('PATCH', 'settings/reminders', input);
 export const testReminder = (input: { tenantId?: string; phone: string; text?: string }) => send<MessageLogItem>('POST', 'settings/reminders/test', input);
@@ -312,3 +314,9 @@ export const listPaymentCallbacks = (f: { tenantId?: string; status?: string }, 
 export const listPlatformOwners = () => api<PlatformOwner[]>('tenants/owners');
 export const moveTenant = (id: string, ownerId: string) => send<Tenant>('PATCH', `tenants/${id}`, { ownerId });
 export const deleteTenant = (id: string) => send<{ deleted: boolean }>('DELETE', `tenants/${id}`);
+
+// ---- expenses
+export const listExpenses = (q: { tenantId?: string; category?: string; from?: string; to?: string }, cursor?: string) => api<ExpensePage>('expenses', { ...q, cursor, limit: 50 });
+export const createExpense = (input: { tenantId?: string; category: string; amount: string; note?: string; spentOn?: string }) => send<Expense>('POST', 'expenses', input);
+export const updateExpense = (id: string, input: Partial<{ category: string; amount: string; note: string | null; spentOn: string }>) => send<Expense>('PATCH', `expenses/${id}`, input);
+export const deleteExpense = (id: string) => send<{ deleted: boolean }>('DELETE', `expenses/${id}`);

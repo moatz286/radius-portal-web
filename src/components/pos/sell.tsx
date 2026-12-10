@@ -20,6 +20,7 @@ import { NeedsTenant } from '@/components/admin/shell';
 import { VoucherSheet, printVouchers } from '@/components/print/voucher-sheet';
 import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader } from '@/components/ui/states';
 import { Button, Card, TextField, cx } from '@/components/ui/ui';
+import { SendCard } from '@/components/admin/send-card';
 import { CopyButton } from '@/components/portal/copy-button';
 
 function SaleResult({ sale, isReseller, onNew }: { sale: Sale; isReseller: boolean; onNew: () => void }) {
@@ -61,6 +62,7 @@ function SaleResult({ sale, isReseller, onNew }: { sale: Sale; isReseller: boole
       {!sale.shiftId && <p className="text-sm text-amber-800 dark:text-amber-300">{t('noShiftNote')}</p>}
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => printVouchers(info, loadPrintPrefs().mode)}>{t('print')}</Button>
+        <SendCard codes={sale.codes} />
         <Button variant="secondary" onClick={onNew}>{t('newSale')}</Button>
       </div>
       <VoucherSheet info={info} />

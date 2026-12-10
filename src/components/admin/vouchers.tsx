@@ -3,6 +3,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { SendCard } from './send-card';
 import { createBatch, disableVoucher, enableVoucher, exportVouchers, listPlans, listResellers, listVouchers, type VoucherFilter } from '@/lib/admin-api';
 import { VOUCHER_STATUSES, type BatchLayout, type CreatedBatch, type Plan, type Voucher, type VoucherStatus } from '@/lib/admin-types';
 import { downloadBlob, downloadText, toCsv } from '@/lib/csv';
@@ -150,6 +151,7 @@ function VoucherRow({ v, onChanged }: { v: Voucher; onChanged: () => void }) {
         </p>
       )}
       <div className="mt-2 flex flex-wrap gap-2">
+        {canRevoke && <SendCard codes={[v.code]} />}
         {canRevoke && (
           <Button variant="danger" onClick={() => setConfirm(true)}>
             {t('revoke')}

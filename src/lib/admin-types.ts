@@ -500,10 +500,13 @@ export interface ReminderSettings {
   templates: Partial<Record<TemplateKind, string>>;
   defaultTemplates: Record<TemplateKind, string>;
   placeholders: string[];
+  cardTemplate: string | null;
+  defaultCardTemplate: string;
+  cardPlaceholders: string[];
 }
 
 export type MessageStatus = 'PENDING' | 'SENDING' | 'SENT' | 'FAILED' | 'SKIPPED';
-export type MessageKind = 'EXPIRY_SOON' | 'EXPIRED' | 'DEBT_SUSPENDED' | 'TEST';
+export type MessageKind = 'EXPIRY_SOON' | 'EXPIRED' | 'DEBT_SUSPENDED' | 'TEST' | 'CARD';
 
 export interface MessageLogItem {
   id: string;
@@ -749,4 +752,20 @@ export interface PaymentCallback {
 export interface PlatformOwner {
   id: string;
   email: string;
+}
+
+export interface Expense {
+  id: string;
+  category: string;
+  amount: string;
+  note: string | null;
+  /** A Khartoum calendar day, YYYY-MM-DD. */
+  spentOn: string;
+  createdBy: string | null;
+  createdAt: string;
+}
+
+export interface ExpensePage extends Page<Expense> {
+  /** The total of everything that matches the filters, not only this page. */
+  total: string;
 }

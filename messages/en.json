@@ -279,7 +279,8 @@
       "platform": "Platform",
       "outlets": "Sales points",
       "logins": "Login attempts",
-      "cards": "Card designs"
+      "cards": "Card designs",
+      "expenses": "Expenses"
     },
     "roles": {
       "SUPER_ADMIN": "Platform operator",
@@ -861,7 +862,8 @@
           "EXPIRY_SOON": "Plan ending soon",
           "EXPIRED": "Plan ended",
           "DEBT_SUSPENDED": "Suspended for debt",
-          "TEST": "Test"
+          "TEST": "Test",
+          "CARD": "Card"
         },
         "status": {
           "PENDING": "Waiting",
@@ -869,7 +871,9 @@
           "SENT": "Sent",
           "FAILED": "Failed",
           "SKIPPED": "Skipped"
-        }
+        },
+        "cardText": "Card message",
+        "cardTextHint": "Placeholders: {placeholders}. Leave empty for the default."
       },
       "roles": {
         "title": "Staff roles",
@@ -930,6 +934,15 @@
           },
           "messaging": {
             "manage": "Customer reminders and the send log"
+          },
+          "expenses": {
+            "manage": "Record expenses"
+          },
+          "audit": {
+            "view": "See the activity log"
+          },
+          "hotspot": {
+            "manage": "Hotspot page, store and announcements"
           }
         }
       },
@@ -1504,6 +1517,42 @@
       "noCallbacks": "Nothing has come in yet.",
       "noRejected": "Nothing was refused.",
       "rawBody": "What was sent"
+    },
+    "expenses": {
+      "title": "Expenses",
+      "subtitle": "What you spend to run the service: rent, power, bandwidth, salaries.",
+      "create": "Add expense",
+      "edit": "Edit expense",
+      "category": "Category",
+      "amount": "Amount",
+      "note": "Note",
+      "date": "Date",
+      "from": "From",
+      "to": "To",
+      "allCategories": "All categories",
+      "total": "Total",
+      "delete": "Delete",
+      "confirmDelete": "Yes, delete",
+      "deleteConfirm": "Delete this {category} expense of {amount}?",
+      "keep": "Keep it",
+      "empty": "No expenses in this period",
+      "emptyHint": "Add the first expense to see your net result.",
+      "suggested": [
+        "Rent",
+        "Electricity",
+        "Bandwidth",
+        "Salaries",
+        "Equipment",
+        "Other"
+      ]
+    },
+    "sendCard": {
+      "button": "Send by SMS / WhatsApp",
+      "title": "Send the card to the customer",
+      "phone": "Customer phone",
+      "send": "Send",
+      "sent": "Sent to {phone}.",
+      "waiting": "The gateway did not answer. It will be tried again automatically."
     }
   },
   "Pos": {

@@ -34,6 +34,7 @@ function ReminderForm({ data, tenantId }: { data: ReminderSettings; tenantId: st
   const [expired, setExpired] = useState(data.triggers.expired.enabled);
   const [debt, setDebt] = useState(data.triggers.debtSuspended.enabled);
   const [texts, setTexts] = useState<Record<TemplateKind, string>>({ expirySoon: data.templates.expirySoon ?? '', expired: data.templates.expired ?? '', debtSuspended: data.templates.debtSuspended ?? '' });
+  const [cardText, setCardText] = useState(data.cardTemplate ?? '');
   const [saved, setSaved] = useState(false);
   const n = parseInteger(days);
   const valid = n >= 1 && n <= 30 && /^\d{1,4}$/.test(country);
@@ -49,6 +50,7 @@ function ReminderForm({ data, tenantId }: { data: ReminderSettings; tenantId: st
         countryCode: country,
         triggers: { expirySoon: { enabled: soon, daysBefore: n }, expired: { enabled: expired }, debtSuspended: { enabled: debt } },
         templates: Object.fromEntries(KINDS.map((k) => [k, texts[k].trim() || null])),
+        cardTemplate: cardText.trim() || null,
         webhook: { url: url.trim() || null, ...(secret ? { secret } : {}) },
         twilio: { accountSid: sid.trim() || null, from: from.trim() || null, channel, ...(token ? { authToken: token } : {}) },
         enabled,
@@ -124,6 +126,18 @@ function ReminderForm({ data, tenantId }: { data: ReminderSettings; tenantId: st
             />
           </label>
         ))}
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t('cardText')}
+          <textarea
+            rows={3}
+            maxLength={500}
+            value={cardText}
+            placeholder={data.defaultCardTemplate}
+            onChange={(e) => touch((v: string) => setCardText(v))(e.target.value)}
+            className="rounded-xl border border-zinc-300 bg-white px-3 py-2 text-base font-normal dark:border-zinc-700 dark:bg-zinc-900"
+          />
+          <span className="text-xs font-normal text-zinc-600 dark:text-zinc-400">{t('cardTextHint', { placeholders: data.cardPlaceholders.map((p) => `{${p}}`).join(' ') })}</span>
+        </label>
       </fieldset>
       <InlineError error={save.error} />
       {saved && <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">{t('saved')}</p>}

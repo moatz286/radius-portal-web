@@ -54,7 +54,7 @@ describe('customer reminders', () => {
     enabled: false, provider: null, ready: false, countryCode: '249', webhook: { url: null, secretSet: false },
     twilio: { accountSid: null, from: null, channel: 'sms', authTokenSet: false },
     triggers: { expirySoon: { enabled: true, daysBefore: 3 }, expired: { enabled: true }, debtSuspended: { enabled: true } },
-    templates: {}, defaultTemplates: { expirySoon: 'Default soon', expired: 'Default ended', debtSuspended: 'Default debt' }, placeholders: ['name', 'expiry'], ...over,
+    templates: {}, defaultTemplates: { expirySoon: 'Default soon', expired: 'Default ended', debtSuspended: 'Default debt' }, placeholders: ['name', 'expiry'], cardTemplate: null, defaultCardTemplate: 'Card {code}', cardPlaceholders: ['plan', 'code'], ...over,
   });
   const msg = (over: Partial<MessageLogItem> = {}): MessageLogItem => ({
     id: 'm1', subscriberId: 's1', username: 'ali.home', phone: '+249912345678', kind: 'EXPIRY_SOON', status: 'SENT', body: 'Your plan ends soon', provider: 'webhook', error: null, attempts: 1, nextAttemptAt: null, createdAt: '2026-12-07T10:00:00Z', sentAt: '2026-12-07T10:00:01Z', ...over,
