@@ -35,3 +35,6 @@ export function isSameSiteRequest(req: Request): boolean {
     return false;
   }
 }
+
+/** Holds the owner's own sign-in while they work as a provider; httpOnly like the main one, and gone when the session ends. */
+export const OWNER_COOKIE = process.env.NODE_ENV === 'production' ? '__Host-rb_owner' : 'rb_owner';

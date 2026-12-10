@@ -11,6 +11,7 @@ import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader } from '@
 import { Badge, Button, Card, SelectField, TextField } from '@/components/ui/ui';
 import { useScope } from './auth';
 import { BillingModal } from './billing';
+import { ImpersonateModal } from './impersonation';
 
 function CreateTenant({ onClose }: { onClose: () => void }) {
   const t = useTranslations('Admin.tenants');
@@ -167,6 +168,7 @@ function Row({ tn }: { tn: Tenant }) {
   const [billing, setBilling] = useState(false);
   const [moving, setMoving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [impersonating, setImpersonating] = useState(false);
   const next = tn.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
   const flip = useMutation({
     mutationFn: () => updateTenant(tn.id, { status: next }),
@@ -192,10 +194,12 @@ function Row({ tn }: { tn: Tenant }) {
           <Button variant="secondary" onClick={() => setBilling(true)}>{t('billing')}</Button>
           <Button variant="secondary" onClick={() => setLimiting(true)}>{t('limits.open')}</Button>
           <Button variant="secondary" onClick={() => setConfirm(true)}>{next === 'SUSPENDED' ? t('suspend') : t('activate')}</Button>
+          <Button variant="secondary" onClick={() => setImpersonating(true)} disabled={tn.status !== 'ACTIVE'}>{t('impersonate')}</Button>
           <Button variant="secondary" onClick={() => setMoving(true)}>{t('move')}</Button>
           <Button variant="secondary" onClick={() => setDeleting(true)}>{t('delete')}</Button>
         </div>
       </Card>
+      {impersonating && <ImpersonateModal tn={tn} onClose={() => setImpersonating(false)} />}
       {moving && <MoveModal tn={tn} onClose={() => setMoving(false)} />}
       {deleting && <DeleteModal tn={tn} onClose={() => setDeleting(false)} />}
       {billing && <BillingModal tn={tn} onClose={() => setBilling(false)} />}

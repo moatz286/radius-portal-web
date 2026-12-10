@@ -11,6 +11,10 @@ export interface AuthUser {
   locale: string;
   /** null: everything (an administrator without a staff role, and every non-administrator). A list: only these kinds of administrator work. */
   permissions?: string[] | null;
+  /** Set while the platform owner works as this user: the owner's id. */
+  impersonatedBy?: string;
+  /** While impersonating: nothing can be changed. */
+  readOnly?: boolean;
 }
 
 export interface Page<T> {

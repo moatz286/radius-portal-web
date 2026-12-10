@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { apiOrigin, isSameSiteRequest, TOKEN_COOKIE } from '@/lib/server/session';
+import { apiOrigin, isSameSiteRequest, OWNER_COOKIE, TOKEN_COOKIE } from '@/lib/server/session';
 
 /**
  * Signs out: asks the API to revoke the token (so it stops working everywhere, not just in this browser), then
@@ -19,5 +19,7 @@ export async function POST(req: Request) {
   }
   const res = new NextResponse(null, { status: 204 });
   res.cookies.set(TOKEN_COOKIE, '', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', path: '/', maxAge: 0 });
+  // Signing out while working as a provider also drops the owner's saved sign-in: the whole thing ends.
+  res.cookies.set(OWNER_COOKIE, '', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', path: '/', maxAge: 0 });
   return res;
 }

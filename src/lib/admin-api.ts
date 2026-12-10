@@ -47,6 +47,9 @@ const send = <T>(method: string, path: string, body?: unknown, headers?: Record<
 // ---- session
 export const signIn = (email: string, password: string) => call<{ user: AuthUser; expiresAt: string | null }>('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) });
 export const signOut = () => call<null>('/api/auth/logout', { method: 'POST' });
+export const startImpersonation = (input: { tenantId: string; userId?: string; reason: string; allowChanges: boolean }) =>
+  call<{ user: AuthUser; expiresAt: string | null }>('/api/auth/impersonate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
+export const exitImpersonation = () => call<{ restored: boolean }>('/api/auth/impersonate/exit', { method: 'POST' });
 export const getMe = () => call<AuthUser>('/api/auth/me');
 
 // ---- what providers pay the platform owner

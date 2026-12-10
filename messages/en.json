@@ -656,7 +656,8 @@
       "delete": "Delete",
       "deleteTitle": "Delete {name}?",
       "deleteBody": "Only a provider that was never used can be deleted: no customers, vouchers or payments. Its staff, plans, routers and settings are removed too. This cannot be undone.",
-      "deleteConfirm": "Delete provider"
+      "deleteConfirm": "Delete provider",
+      "impersonate": "Work as this provider"
     },
     "resellers": {
       "title": "Resellers",
@@ -1771,6 +1772,16 @@
       "turnOff": "Turn off",
       "delete": "Delete",
       "gotIt": "Got it"
+    },
+    "impersonate": {
+      "title": "Work as {name}",
+      "intro": "You will see the back office as the provider’s administrator for 30 minutes. The reason is shown to the provider in their activity log.",
+      "reason": "Reason (shown to the provider)",
+      "allowChanges": "Allow changes (otherwise you can only look)",
+      "start": "Start",
+      "bannerReadOnly": "You are viewing as {email}, read-only. Nothing can be changed.",
+      "bannerChanges": "You are working as {email}. Changes are recorded under your name.",
+      "exit": "Exit"
     }
   },
   "Pos": {

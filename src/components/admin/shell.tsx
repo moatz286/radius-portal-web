@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
 import { GlobalSearch } from './global-search';
+import { ImpersonationBanner } from './impersonation';
 import { NoticeBanner } from './notices';
 import { listTenants, signOut } from '@/lib/admin-api';
 import type { Role } from '@/lib/admin-types';
@@ -169,6 +170,7 @@ export function Shell({ nav, namespace, children }: { nav: NavItem[]; namespace:
           </div>
         )}
         <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 py-5 md:px-6">
+          <ImpersonationBanner user={user} />
           <NoticeBanner userId={user.id} />
           {namespace === 'Admin.nav' && <GlobalSearch />}
           {children}
