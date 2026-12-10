@@ -807,3 +807,36 @@ export interface SubscriberExtension {
   createdAt: string;
   closedAt: string | null;
 }
+
+export interface HotspotSettings {
+  title: string;
+  welcome: string;
+  logoUrl: string | null;
+  primaryColor: string;
+  supportPhone: string | null;
+  terms: string | null;
+  walledGarden: string[];
+}
+
+export interface StorefrontSettings {
+  enabled: boolean;
+  title: string;
+  description: string;
+  logoUrl: string | null;
+  primaryColor: string;
+  contactPhone: string | null;
+  whatsapp: string | null;
+  planIds: string[] | null;
+}
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  startsAt: string | null;
+  endsAt: string | null;
+  isActive: boolean;
+  /** Showing now: switched on and inside its dates. */
+  live: boolean;
+  createdAt: string;
+}

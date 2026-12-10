@@ -4,7 +4,7 @@ import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
-  BillingAccount, AuditEntry, SubscriberExtension, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, VoucherView, Wallet,
+  BillingAccount, Announcement, HotspotSettings, StorefrontSettings, AuditEntry, SubscriberExtension, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, VoucherView, Wallet,
 } from './admin-types';
 
 /**
@@ -330,3 +330,24 @@ export const listAuditLogs = (q: { tenantId?: string; entity?: string; action?: 
 export const listExtensions = (subscriberId: string) => api<Page<SubscriberExtension>>('subscriber-extensions', { subscriberId, limit: 20 });
 export const grantExtension = (subscriberId: string, input: { days: number; reason?: string }) => send<SubscriberExtension>('POST', `subscribers/${subscriberId}/extensions`, input);
 export const cancelExtension = (subscriberId: string, extensionId: string) => send<SubscriberExtension>('POST', `subscribers/${subscriberId}/extensions/${extensionId}/cancel`);
+
+// ---- hotspot page, announcements and the public store
+export const getHotspot = (tenantId?: string) => api<HotspotSettings>('settings/hotspot', { tenantId });
+export const updateHotspot = (input: Partial<HotspotSettings> & { tenantId?: string }) => send<HotspotSettings>('PATCH', 'settings/hotspot', input);
+/** The RouterOS script that lets the hotspot reach the listed hosts before login. */
+export async function getWalledGardenScript(tenantId?: string): Promise<string> {
+  let res: Response;
+  try {
+    res = await fetch(withQuery('/api/v1/settings/hotspot/walled-garden.rsc', { tenantId }), { credentials: 'same-origin', cache: 'no-store', headers: CSRF, signal: AbortSignal.timeout(30_000) });
+  } catch (e) {
+    throw new ApiError(0, e instanceof Error ? e.message : 'Network error');
+  }
+  if (!res.ok) throw apiErrorFrom(res.status, null, res.statusText);
+  return res.text();
+}
+export const listAnnouncements = (tenantId?: string) => api<Announcement[]>('hotspot-announcements', { tenantId });
+export const createAnnouncement = (input: { tenantId?: string; title: string; body: string; startsAt?: string; endsAt?: string }) => send<Announcement>('POST', 'hotspot-announcements', input);
+export const updateAnnouncement = (id: string, input: Partial<{ title: string; body: string; startsAt: string | null; endsAt: string | null; isActive: boolean }>) => send<Announcement>('PATCH', `hotspot-announcements/${id}`, input);
+export const deleteAnnouncement = (id: string) => send<{ deleted: boolean }>('DELETE', `hotspot-announcements/${id}`);
+export const getStorefront = (tenantId?: string) => api<StorefrontSettings>('settings/storefront', { tenantId });
+export const updateStorefront = (input: Partial<StorefrontSettings> & { tenantId?: string }) => send<StorefrontSettings>('PATCH', 'settings/storefront', input);

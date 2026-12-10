@@ -281,7 +281,8 @@
       "logins": "Login attempts",
       "cards": "Card designs",
       "expenses": "Expenses",
-      "activity": "Activity log"
+      "activity": "Activity log",
+      "hotspot": "Hotspot and store"
     },
     "roles": {
       "SUPER_ADMIN": "Platform operator",
@@ -296,7 +297,8 @@
     "actions": {
       "cancel": "Cancel",
       "save": "Save",
-      "close": "Close"
+      "close": "Close",
+      "saved": "Saved."
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
@@ -1604,6 +1606,40 @@
         "ENDED": "Ran out",
         "CANCELLED": "Cancelled"
       }
+    },
+    "hotspot": {
+      "title": "Hotspot and store",
+      "subtitle": "The login page customers see on your Wi-Fi, announcements, and your public store.",
+      "page": "Login page",
+      "ownerOnly": "Only the platform owner can change these settings.",
+      "titleField": "Title",
+      "welcome": "Welcome text",
+      "logo": "Logo address (https)",
+      "color": "Main colour",
+      "support": "Support phone",
+      "terms": "Terms",
+      "walled": "Sites open before login",
+      "walledHint": "One host name per line, e.g. pay.example.com or *.example.com",
+      "downloadScript": "Download the router script",
+      "announcements": "Announcements",
+      "newAnnouncement": "New announcement",
+      "announcementTitle": "Title",
+      "announcementBody": "Message",
+      "startsAt": "Shows from",
+      "endsAt": "Shows until",
+      "noAnnouncements": "No announcements.",
+      "live": "Showing",
+      "scheduled": "Waiting for its dates",
+      "off": "Off",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "delete": "Delete",
+      "store": "Public store",
+      "storeHint": "A web page where customers buy a plan online.",
+      "storeOn": "Store is on",
+      "description": "Description",
+      "contactPhone": "Contact phone",
+      "whatsapp": "WhatsApp number"
     }
   },
   "Pos": {

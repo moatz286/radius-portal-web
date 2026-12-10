@@ -281,7 +281,8 @@
       "logins": "محاولات الدخول",
       "cards": "تصاميم الكروت",
       "expenses": "المصروفات",
-      "activity": "سجل النشاط"
+      "activity": "سجل النشاط",
+      "hotspot": "الهوتسبوت والمتجر"
     },
     "roles": {
       "SUPER_ADMIN": "مشغّل المنصة",
@@ -296,7 +297,8 @@
     "actions": {
       "cancel": "إلغاء",
       "save": "حفظ",
-      "close": "إغلاق"
+      "close": "إغلاق",
+      "saved": "تم الحفظ."
     },
     "errors": {
       "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
@@ -1604,6 +1606,40 @@
         "ENDED": "انتهى",
         "CANCELLED": "ملغى"
       }
+    },
+    "hotspot": {
+      "title": "الهوتسبوت والمتجر",
+      "subtitle": "صفحة الدخول التي يراها العملاء على شبكتك، والإعلانات، ومتجرك العام.",
+      "page": "صفحة الدخول",
+      "ownerOnly": "يمكن لمالك المنصة فقط تغيير هذه الإعدادات.",
+      "titleField": "العنوان",
+      "welcome": "نص الترحيب",
+      "logo": "عنوان الشعار (https)",
+      "color": "اللون الرئيسي",
+      "support": "هاتف الدعم",
+      "terms": "الشروط",
+      "walled": "مواقع مفتوحة قبل الدخول",
+      "walledHint": "اسم مضيف في كل سطر، مثل pay.example.com أو *.example.com",
+      "downloadScript": "تنزيل سكربت الراوتر",
+      "announcements": "الإعلانات",
+      "newAnnouncement": "إعلان جديد",
+      "announcementTitle": "العنوان",
+      "announcementBody": "الرسالة",
+      "startsAt": "يظهر من",
+      "endsAt": "يظهر حتى",
+      "noAnnouncements": "لا توجد إعلانات.",
+      "live": "ظاهر الآن",
+      "scheduled": "بانتظار موعده",
+      "off": "متوقف",
+      "turnOn": "تشغيل",
+      "turnOff": "إيقاف",
+      "delete": "حذف",
+      "store": "المتجر العام",
+      "storeHint": "صفحة ويب يشتري منها العملاء الباقة عبر الإنترنت.",
+      "storeOn": "المتجر يعمل",
+      "description": "الوصف",
+      "contactPhone": "هاتف التواصل",
+      "whatsapp": "رقم واتساب"
     }
   },
   "Pos": {
