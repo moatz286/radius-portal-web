@@ -781,3 +781,14 @@ export interface FinancialReport {
   totals: { revenue: string; expenses: string; net: string };
   expensesByCategory: { category: string; count: number; total: string }[];
 }
+
+export interface AuditEntry {
+  id: string;
+  at: string;
+  actor: string;
+  actorEmail: string | null;
+  action: string;
+  entity: string;
+  entityId: string | null;
+  meta: Record<string, unknown> | null;
+}

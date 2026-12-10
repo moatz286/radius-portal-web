@@ -280,7 +280,8 @@
       "outlets": "Sales points",
       "logins": "Login attempts",
       "cards": "Card designs",
-      "expenses": "Expenses"
+      "expenses": "Expenses",
+      "activity": "Activity log"
     },
     "roles": {
       "SUPER_ADMIN": "Platform operator",
@@ -1574,6 +1575,19 @@
       "send": "Send",
       "sent": "Sent to {phone}.",
       "waiting": "The gateway did not answer. It will be tried again automatically."
+    },
+    "activity": {
+      "title": "Activity log",
+      "subtitle": "Who changed what, newest first.",
+      "entity": "Kind",
+      "action": "Action",
+      "actionHint": "Starts with, e.g. voucher",
+      "from": "From",
+      "to": "To",
+      "all": "All",
+      "by": "by",
+      "details": "Details",
+      "empty": "Nothing recorded for these filters"
     }
   },
   "Pos": {
