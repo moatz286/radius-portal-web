@@ -938,3 +938,10 @@ export interface TelegramSettings {
   chatId: string | null;
   events: { ticket: boolean; receipt: boolean };
 }
+
+export interface SearchResults {
+  subscribers: { id: string; username: string; fullName: string; phone: string | null; status: string }[];
+  vouchers: { code: string; status: string; planName: string | null }[];
+  resellers: { id: string; name: string; phone: string | null }[];
+  tickets: { id: string; subject: string; status: string }[];
+}

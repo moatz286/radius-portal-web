@@ -1724,6 +1724,15 @@
       "hide": "Hide",
       "show": "Show",
       "delete": "Delete"
+    },
+    "search": {
+      "label": "Search",
+      "hint": "A customer's name, login or phone, or a card code.",
+      "none": "Nothing found",
+      "subscribers": "Subscribers",
+      "vouchers": "Cards",
+      "resellers": "Resellers",
+      "tickets": "Support tickets"
     }
   },
   "Pos": {

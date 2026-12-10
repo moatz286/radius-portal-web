@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
+import { GlobalSearch } from './global-search';
 import { listTenants, signOut } from '@/lib/admin-api';
 import type { Role } from '@/lib/admin-types';
 import { BrandLogo } from '@/components/ui/brand-logo';
@@ -165,7 +166,10 @@ export function Shell({ nav, namespace, children }: { nav: NavItem[]; namespace:
             <TenantPicker />
           </div>
         )}
-        <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 py-5 md:px-6">{children}</main>
+        <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 py-5 md:px-6">
+          {namespace === 'Admin.nav' && <GlobalSearch />}
+          {children}
+        </main>
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
-  BillingAccount, TelegramSettings, FaqItem, TicketDetail, TicketPage, TicketStatus, LoginSummary, NetworkUsage, RemoteAccess, VpnReport, Announcement, HotspotSettings, StorefrontSettings, AuditEntry, SubscriberExtension, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, VoucherView, Wallet,
+  BillingAccount, SearchResults, TelegramSettings, FaqItem, TicketDetail, TicketPage, TicketStatus, LoginSummary, NetworkUsage, RemoteAccess, VpnReport, Announcement, HotspotSettings, StorefrontSettings, AuditEntry, SubscriberExtension, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, VoucherView, Wallet,
 } from './admin-types';
 
 /**
@@ -374,3 +374,6 @@ export const deleteFaq = (id: string) => send<{ deleted: boolean }>('DELETE', `f
 export const getTelegram = (tenantId?: string) => api<TelegramSettings>('settings/telegram', { tenantId });
 export const updateTelegram = (input: { tenantId?: string; enabled?: boolean; botToken?: string | null; chatId?: string | null; events?: Partial<TelegramSettings['events']> }) => send<TelegramSettings>('PATCH', 'settings/telegram', input);
 export const testTelegram = (tenantId?: string) => send<{ ok: boolean; error: string | null }>('POST', 'settings/telegram/test', { tenantId });
+
+// ---- search
+export const searchAll = (q: string, tenantId?: string) => api<SearchResults>('search', { q, tenantId });
