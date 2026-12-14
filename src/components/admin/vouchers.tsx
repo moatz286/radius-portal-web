@@ -18,6 +18,7 @@ import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader } from '@
 import { Badge, Button, Card, SelectField, TextField } from '@/components/ui/ui';
 import { useScope } from './auth';
 import { NeedsTenant } from './shell';
+import { VoucherGroups } from './voucher-groups';
 
 const TONE: Record<VoucherStatus, 'good' | 'warn' | 'bad' | 'neutral'> = { UNUSED: 'neutral', ACTIVE: 'good', EXPIRED: 'warn', DEPLETED: 'warn', DISABLED: 'bad', REFUNDED: 'bad' };
 
@@ -309,6 +310,8 @@ function Vouchers() {
   const [debounced, setDebounced] = useState('');
   const [status, setStatus] = useState<VoucherStatus | ''>('');
   const [view, setView] = useState<VoucherView | ''>('');
+  const [groups, setGroups] = useState(false);
+  const [batchId, setBatchId] = useState('');
   const [cleaning, setCleaning] = useState(false);
   const [importing, setImporting] = useState(false);
   const [planId, setPlanId] = useState('');
@@ -319,7 +322,7 @@ function Vouchers() {
     return () => clearTimeout(id);
   }, [search]);
 
-  const filter: VoucherFilter = { tenantId, view: view || undefined, status: status || undefined, planId: planId || undefined, q: debounced || undefined };
+  const filter: VoucherFilter = { tenantId, view: view || undefined, status: status || undefined, planId: planId || undefined, batchId: batchId || undefined, q: debounced || undefined };
   const q = useInfiniteQuery({
     queryKey: ['vouchers', filter],
     queryFn: ({ pageParam }) => listVouchers(filter, pageParam),
@@ -353,12 +356,19 @@ function Vouchers() {
       {exported !== null && <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">{t('exported', { file: exported })}</p>}
       <InlineError error={exp.error} />
       <div role="tablist" aria-label={t('view.label')} className="flex flex-wrap gap-2">
+        <Button role="tab" aria-selected={groups} variant={groups ? 'primary' : 'secondary'} onClick={() => setGroups(true)}>{t('groups.tab')}</Button>
         {(['', 'sold', 'expired', 'deleted'] as const).map((v) => (
-          <Button key={v || 'all'} role="tab" aria-selected={view === v} variant={view === v ? 'primary' : 'secondary'} onClick={() => setView(v)}>{t(`view.${v || 'all'}`)}</Button>
+          <Button key={v || 'all'} role="tab" aria-selected={!groups && view === v} variant={!groups && view === v ? 'primary' : 'secondary'} onClick={() => { setGroups(false); setBatchId(''); setView(v); }}>{t(`view.${v || 'all'}`)}</Button>
         ))}
         {view === 'expired' && <Button variant="danger" onClick={() => setCleaning(true)}>{t('clean.button')}</Button>}
       </div>
-      <Card className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {groups && <VoucherGroups onShowCards={(id) => { setBatchId(id); setGroups(false); setView(''); }} />}
+      {!groups && batchId && (
+        <p className="flex items-center gap-2 text-sm">
+          {t('groups.filtered')} <Button variant="secondary" onClick={() => setBatchId('')}>{t('groups.clearFilter')}</Button>
+        </p>
+      )}
+      {!groups && <Card className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <TextField label={t('search')} hint={t('searchHint')} ltr value={search} onChange={(e) => setSearch(cleanCodeInput(e.target.value).slice(0, 20))} />
         <SelectField label={t('status')} value={status} onChange={(e) => setStatus(e.target.value as VoucherStatus | '')}>
           <option value="">{t('all')}</option>
@@ -376,7 +386,8 @@ function Vouchers() {
             </option>
           ))}
         </SelectField>
-      </Card>
+      </Card>}
+      {!groups && <>
       {q.isPending && <LoadingBlock />}
       {q.error && <ErrorState error={q.error} onRetry={() => void q.refetch()} />}
       {q.data && items.length === 0 && <EmptyState title={debounced || status || planId ? t('noMatches') : t('empty')} hint={debounced || status || planId ? undefined : t('emptyHint')} action={!debounced && !status && !planId ? <Button onClick={() => setCreating(true)}>{t('generate')}</Button> : undefined} />}
@@ -386,6 +397,7 @@ function Vouchers() {
         ))}
       </ul>
       <LoadMore hasNext={!!q.hasNextPage} loading={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()} />
+      </>}
       {importing && <ImportModal onClose={() => setImporting(false)} />}
       {cleaning && <CleanModal tenantId={tenantId} onClose={() => setCleaning(false)} />}
       {creating && <BatchModal onClose={() => setCreating(false)} />}

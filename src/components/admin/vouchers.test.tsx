@@ -126,6 +126,19 @@ describe('vouchers', () => {
     expect(screen.getByRole('button', { name: 'Print with design' })).toBeTruthy();
   });
 
+  it('shows cards in groups and resets a group only after confirming', async () => {
+    const group = { id: 'g1', planId: 'p1', planCode: 'DAY', planName: 'Daily', dataMiB: 2048, resellerId: null, resellerName: null, quantity: 10, layout: 'A4', status: 'READY', createdAt: '2026-12-14T10:00:00Z', counts: { UNUSED: 8, ACTIVE: 2 }, sold: 2 };
+    const { calls } = stubApi(plansRoute, list([]), on('GET', /voucher-batches/, { body: { items: [group], nextCursor: null } }), on('POST', /voucher-batches\/g1\/reset$/, { body: { id: 'g1', reset: 8, skipped: 2 } }));
+    renderScreen(<VouchersScreen />);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Groups' }));
+    expect(await screen.findByText('8 unused')).toBeTruthy();
+    expect(screen.getByText('2 in use')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(calls.some((c) => c.init?.method === 'POST')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Reset cards' }));
+    expect(await screen.findByText('8 cards reset. 2 cards were left as they are.')).toBeTruthy();
+  });
+
   it('refuses a quantity above 2000 before calling the API', async () => {
     const { calls } = stubApi(plansRoute, resellersRoute, list([]));
     renderScreen(<VouchersScreen />);

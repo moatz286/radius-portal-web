@@ -91,6 +91,24 @@ export interface VoucherDetail extends Voucher {
 
 export type BatchLayout = 'A4' | 'T58' | 'T80';
 
+/** A group of cards made together, with how many are in each state. */
+export interface BatchGroup {
+  id: string;
+  planId: string;
+  planCode: string | null;
+  planName: string | null;
+  dataMiB: number | null;
+  resellerId: string | null;
+  resellerName: string | null;
+  quantity: number;
+  layout: BatchLayout;
+  status: string;
+  createdAt: string;
+  counts: Partial<Record<VoucherStatus, number>>;
+  /** Cards handed out (sold), whether or not used yet. */
+  sold: number;
+}
+
 export interface CreatedBatch {
   id: string;
   planId: string;

@@ -1,5 +1,6 @@
 import { ApiError, apiErrorFrom } from './api-client';
 import type {
+  BatchGroup,
   PlatformOwner, OnlineProvider, PaymentCallback, CardDesign, DesignConfig, DeviceGroup, DistributorsReport, LoginAttempt, Outlet,
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
@@ -312,6 +313,10 @@ export async function fetchCardDesignPreview(id: string): Promise<string> {
   return res.text();
 }
 
+export const listBatchGroups = (tenantId?: string, cursor?: string) => api<Page<BatchGroup>>('voucher-batches', { tenantId, cursor, limit: 20 });
+export const addCardsToGroup = (id: string, quantity: number) => send<{ id: string; added: number; codes: string[] }>('POST', `voucher-batches/${id}/cards`, { quantity });
+export const resetGroup = (id: string) => send<{ id: string; reset: number; skipped: number }>('POST', `voucher-batches/${id}/reset`);
+export const addDataToGroup = (id: string, gigabytes: number) => send<{ id: string; gigabytes: number; topped: number; skipped: number }>('POST', `voucher-batches/${id}/data`, { gigabytes });
 /** The cards of a batch laid out with a design (or the provider's default), as an HTML page ready to print. */
 export async function fetchBatchPrintPage(batchId: string, designId?: string): Promise<string> {
   const res = await fetch(`/api/v1/batches/${encodeURIComponent(batchId)}/print${designId ? `?designId=${encodeURIComponent(designId)}` : ''}`, { credentials: 'same-origin', cache: 'no-store', headers: CSRF });
