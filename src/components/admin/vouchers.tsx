@@ -37,7 +37,7 @@ function BatchModal({ onClose }: { onClose: () => void }) {
   const [quantity, setQuantity] = useState('50');
   const [layout, setLayout] = useState<BatchLayout>('A4');
   const [prefix, setPrefix] = useState('');
-  const [length, setLength] = useState('8');
+  const [length, setLength] = useState('10');
   const [resellerId, setResellerId] = useState('');
   const [result, setResult] = useState<{ batch: CreatedBatch; plan: Plan | undefined } | null>(null);
   const active = plans.data?.filter((p) => p.isActive) ?? [];

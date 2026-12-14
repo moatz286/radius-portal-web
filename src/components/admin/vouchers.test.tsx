@@ -91,7 +91,7 @@ describe('vouchers', () => {
     fireEvent.click(submit);
     expect(await screen.findByText('2 vouchers were generated.')).toBeTruthy();
     const post = calls.find((c) => c.init?.method === 'POST')!;
-    expect(JSON.parse(String(post.init?.body))).toMatchObject({ planId: 'p1', quantity: 2, layout: 'T80', length: 8, prefix: '' });
+    expect(JSON.parse(String(post.init?.body))).toMatchObject({ planId: 'p1', quantity: 2, layout: 'T80', length: 10, prefix: '' });
     expect(screen.getAllByText('CODE0001').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Print' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Download CSV' })).toBeTruthy();
