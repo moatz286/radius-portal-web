@@ -484,6 +484,8 @@
       "prefixHint": "Up to 6 capital letters or digits.",
       "length": "Code length",
       "lengthHint": "From 6 to 20.",
+      "columns": "Cards per row (A4)",
+      "columnsHint": "From 1 to 12. More columns make smaller cards, so more fit on a page.",
       "reseller": "Assign to a reseller (optional)",
       "resellerHint": "Stock given to a reseller is not charged to their wallet.",
       "noReseller": "No reseller",

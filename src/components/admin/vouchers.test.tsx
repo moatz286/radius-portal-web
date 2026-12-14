@@ -97,6 +97,21 @@ describe('vouchers', () => {
     expect(screen.getByRole('button', { name: 'Download CSV' })).toBeTruthy();
   });
 
+  it('lets an A4 batch be printed with more columns', async () => {
+    stubApi(plansRoute, resellersRoute, list([]), on('POST', /voucher-batches$/, { status: 201, body: { id: 'b', planId: 'p1', resellerId: null, quantity: 2, layout: 'A4', status: 'READY', codes: ['CODE0001', 'CODE0002'] } }));
+    renderScreen(<VouchersScreen />);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Generate vouchers' }))[0]);
+    const dialog = screen.getByRole('dialog');
+    await within(dialog).findByRole('option', { name: 'Daily (DAY)' });
+    fireEvent.change(within(dialog).getByLabelText('Plan'), { target: { value: 'p1' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Generate vouchers' }));
+    await screen.findByText('2 vouchers were generated.');
+    const cols = screen.getByLabelText('Cards per row (A4)') as HTMLInputElement;
+    expect(cols.value).toBe('3');
+    fireEvent.change(cols, { target: { value: '6' } });
+    expect(document.querySelector('.print-area div[style]')?.getAttribute('style')).toContain('repeat(6');
+  });
+
   it('refuses a quantity above 2000 before calling the API', async () => {
     const { calls } = stubApi(plansRoute, resellersRoute, list([]));
     renderScreen(<VouchersScreen />);

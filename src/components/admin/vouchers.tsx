@@ -38,6 +38,7 @@ function BatchModal({ onClose }: { onClose: () => void }) {
   const [layout, setLayout] = useState<BatchLayout>('A4');
   const [prefix, setPrefix] = useState('');
   const [length, setLength] = useState('10');
+  const [columns, setColumns] = useState('3');
   const [resellerId, setResellerId] = useState('');
   const [result, setResult] = useState<{ batch: CreatedBatch; plan: Plan | undefined } | null>(null);
   const active = plans.data?.filter((p) => p.isActive) ?? [];
@@ -55,7 +56,7 @@ function BatchModal({ onClose }: { onClose: () => void }) {
 
   if (result) {
     const { batch, plan } = result;
-    const info = { codes: batch.codes, layout: batch.layout, planCode: plan?.code ?? '', planName: plan?.name ?? '', price: plan?.price ?? '0' };
+    const info = { codes: batch.codes, layout: batch.layout, planCode: plan?.code ?? '', planName: plan?.name ?? '', price: plan?.price ?? '0', columns: Math.min(12, Math.max(1, parseInteger(columns) || 3)) };
     return (
       <Modal title={t('createdTitle')} onClose={onClose} closeLabel={tc('actions.close')}>
         <div className="flex flex-col gap-3">
@@ -71,6 +72,7 @@ function BatchModal({ onClose }: { onClose: () => void }) {
               {t('download')}
             </Button>
           </div>
+          {batch.layout === 'A4' && <TextField label={t('columns')} hint={t('columnsHint')} inputMode="numeric" ltr value={columns} onChange={(e) => setColumns(e.target.value)} />}
           <VoucherSheet info={info} />
         </div>
       </Modal>
