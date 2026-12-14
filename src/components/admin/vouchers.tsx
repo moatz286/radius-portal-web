@@ -4,13 +4,13 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { SendCard } from './send-card';
-import { createBatch, deleteVouchers, importCards, disableVoucher, enableVoucher, exportVouchers, listPlans, listResellers, listVouchers, type VoucherFilter } from '@/lib/admin-api';
+import { createBatch, fetchBatchPrintPage, listCardDesigns, deleteVouchers, importCards, disableVoucher, enableVoucher, exportVouchers, listPlans, listResellers, listVouchers, type VoucherFilter } from '@/lib/admin-api';
 import { VOUCHER_STATUSES, type VoucherView, type BatchLayout, type CreatedBatch, type Plan, type Voucher, type VoucherStatus } from '@/lib/admin-types';
 import { downloadBlob, downloadText, toCsv } from '@/lib/csv';
 import { formatDateTime, khartoumDay } from '@/lib/khartoum';
 import { cleanCodeInput, parseInteger } from '@/lib/input';
 import { loadPrintPrefs } from '@/lib/printing/rawbt';
-import { VoucherSheet, printVouchers } from '@/components/print/voucher-sheet';
+import { VoucherSheet, printHtmlPage, printVouchers } from '@/components/print/voucher-sheet';
 import { toWesternDigits } from '@/lib/trx';
 import { Modal } from '@/components/ui/modal';
 import { LoadMore } from '@/components/ui/load-more';
@@ -39,6 +39,9 @@ function BatchModal({ onClose }: { onClose: () => void }) {
   const [prefix, setPrefix] = useState('');
   const [length, setLength] = useState('10');
   const [columns, setColumns] = useState('3');
+  const [designId, setDesignId] = useState('');
+  const designs = useQuery({ queryKey: ['card-designs', tenantId], queryFn: () => listCardDesigns(tenantId) });
+  const printWithDesign = useMutation({ mutationFn: async (batchId: string) => printHtmlPage(await fetchBatchPrintPage(batchId, designId || undefined)) });
   const [resellerId, setResellerId] = useState('');
   const [result, setResult] = useState<{ batch: CreatedBatch; plan: Plan | undefined } | null>(null);
   const active = plans.data?.filter((p) => p.isActive) ?? [];
@@ -68,10 +71,22 @@ function BatchModal({ onClose }: { onClose: () => void }) {
           </ul>
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => printVouchers(info, loadPrintPrefs().mode)}>{t('print')}</Button>
+            {designs.data && designs.data.length > 0 && (
+              <Button variant="secondary" onClick={() => printWithDesign.mutate(batch.id)} disabled={printWithDesign.isPending}>{t('printDesign')}</Button>
+            )}
             <Button variant="secondary" onClick={() => downloadText(`vouchers-${khartoumDay()}.csv`, toCsv([['code'], ...batch.codes.map((c) => [c])]))}>
               {t('download')}
             </Button>
           </div>
+          {designs.data && designs.data.length > 0 && (
+            <SelectField label={t('design')} hint={t('designHint')} value={designId} onChange={(e) => setDesignId(e.target.value)}>
+              <option value="">{t('designDefault')}</option>
+              {designs.data.map((d) => (
+                <option key={d.id} value={d.id}>{d.name}</option>
+              ))}
+            </SelectField>
+          )}
+          <InlineError error={printWithDesign.error} />
           {batch.layout === 'A4' && <TextField label={t('columns')} hint={t('columnsHint')} inputMode="numeric" ltr value={columns} onChange={(e) => setColumns(e.target.value)} />}
           <VoucherSheet info={info} />
         </div>

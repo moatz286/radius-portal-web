@@ -18,6 +18,23 @@ const DEFAULTS: DesignConfig = {
 const LAYOUTS: BatchLayout[] = ['A4', 'T58', 'T80'];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
+/** The picture as a JPEG no wider than 1200 px, small enough (under about 450 KB) for the server to keep with the design. */
+async function shrinkImage(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1200 / bitmap.width);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('no canvas');
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  for (const q of [0.85, 0.7, 0.55, 0.4]) {
+    const url = canvas.toDataURL('image/jpeg', q);
+    if (url.length <= 590_000) return url;
+  }
+  throw new Error('too large');
+}
+
 function Preview({ design, onClose }: { design: CardDesign; onClose: () => void }) {
   const t = useTranslations('Admin.cardDesigns');
   const tc = useTranslations('Admin');
@@ -45,10 +62,22 @@ function DesignForm({ design, onClose }: { design?: CardDesign; onClose: () => v
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => setC({ ...c, [k]: Number(e.target.value) }),
     error: !(c[k] >= min && c[k] <= max && (!int || Number.isInteger(c[k]))) ? t('range', { min, max }) : null,
   });
-  const cols = num('columns', 1, 6, true), w = num('cardWidthMm', 30, 200), h = num('cardHeightMm', 20, 120), gap = num('gapMm', 0, 20), font = num('codeFontPt', 8, 40), radius = num('radiusMm', 0, 10);
+  const cols = num('columns', 1, 12, true), w = num('cardWidthMm', 18, 200), h = num('cardHeightMm', 10, 120), gap = num('gapMm', 0, 20), font = num('codeFontPt', 8, 40), radius = num('radiusMm', 0, 10);
   const colorsOk = HEX.test(c.backgroundColor) && HEX.test(c.textColor) && HEX.test(c.accentColor);
   const logoOk = !c.logoUrl || /^https:\/\/\S+$/.test(c.logoUrl);
   const valid = !!name.trim() && !cols.error && !w.error && !h.error && !gap.error && !font.error && !radius.error && colorsOk && logoOk;
+  const [imageError, setImageError] = useState<string | null>(null);
+  const pickImage = async (file: File | undefined) => {
+    setImageError(null);
+    if (!file) return;
+    try {
+      setC((cur) => ({ ...cur }));
+      const data = await shrinkImage(file);
+      setC((cur) => ({ ...cur, backgroundImage: data }));
+    } catch {
+      setImageError(t('imageFailed'));
+    }
+  };
   const toggleField = (f: DesignField) => setC({ ...c, fields: DESIGN_FIELDS.filter((x) => (x === f ? !c.fields.includes(f) : c.fields.includes(x))) });
   const save = useMutation({
     mutationFn: () => {
@@ -86,6 +115,19 @@ function DesignForm({ design, onClose }: { design?: CardDesign; onClose: () => v
         <TextField label={t('cardTitle')} hint={t('titleHint')} value={c.title} maxLength={60} onChange={(e) => setC({ ...c, title: e.target.value })} />
         <TextField label={t('footer')} value={c.footer} maxLength={120} onChange={(e) => setC({ ...c, footer: e.target.value })} />
         <TextField label={t('logo')} hint={t('logoHint')} ltr value={c.logoUrl ?? ''} maxLength={300} onChange={(e) => setC({ ...c, logoUrl: e.target.value })} error={!logoOk ? t('logoHint') : null} />
+        <div className="flex flex-col gap-2">
+          <label className="text-sm font-medium" htmlFor="design-bg">{t('backgroundPicture')}</label>
+          <input id="design-bg" type="file" accept="image/png,image/jpeg,image/webp" className="text-sm" onChange={(e) => void pickImage(e.target.files?.[0])} />
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">{t('imageHint')}</p>
+          {c.backgroundImage && (
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={c.backgroundImage} alt="" className="h-16 rounded border border-zinc-300" />
+              <Button variant="secondary" onClick={() => setC({ ...c, backgroundImage: undefined })}>{t('removeImage')}</Button>
+            </div>
+          )}
+          {imageError && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{imageError}</p>}
+        </div>
         <TextField label={t('codeLabel')} value={c.codeLabel} maxLength={20} onChange={(e) => setC({ ...c, codeLabel: e.target.value })} />
         <TextField label={t('currency')} ltr value={c.currency} maxLength={8} onChange={(e) => setC({ ...c, currency: e.target.value })} />
         <fieldset className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">

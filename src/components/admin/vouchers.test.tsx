@@ -112,6 +112,20 @@ describe('vouchers', () => {
     expect(document.querySelector('.print-area div[style]')?.getAttribute('style')).toContain('repeat(6');
   });
 
+  it('offers to print a new batch with one of the provider\'s card designs', async () => {
+    const design = { id: 'd1', name: 'My card', layout: 'A4', config: {}, isDefault: true, createdAt: '', updatedAt: '' };
+    stubApi(plansRoute, resellersRoute, list([]), on('GET', /card-designs/, { body: [design] }), on('POST', /voucher-batches$/, { status: 201, body: { id: 'b', planId: 'p1', resellerId: null, quantity: 1, layout: 'A4', status: 'READY', codes: ['CODE0001'] } }));
+    renderScreen(<VouchersScreen />);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Generate vouchers' }))[0]);
+    const dialog = screen.getByRole('dialog');
+    await within(dialog).findByRole('option', { name: 'Daily (DAY)' });
+    fireEvent.change(within(dialog).getByLabelText('Plan'), { target: { value: 'p1' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Generate vouchers' }));
+    await screen.findByText('1 voucher was generated.').catch(() => screen.findByText(/generated/));
+    expect(await screen.findByRole('option', { name: 'My card' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Print with design' })).toBeTruthy();
+  });
+
   it('refuses a quantity above 2000 before calling the API', async () => {
     const { calls } = stubApi(plansRoute, resellersRoute, list([]));
     renderScreen(<VouchersScreen />);

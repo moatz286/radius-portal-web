@@ -721,6 +721,8 @@ export interface DesignConfig {
   title: string;
   footer: string;
   logoUrl?: string;
+  /** A picture drawn behind every card: a data address of a PNG, JPEG or WebP. */
+  backgroundImage?: string;
   fields: DesignField[];
   codeLabel: string;
   currency: string;

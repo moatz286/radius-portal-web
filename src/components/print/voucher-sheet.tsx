@@ -46,6 +46,20 @@ export function VoucherSheet({ info }: { info: SheetInfo }) {
   );
 }
 
+/** Prints a finished HTML page (cards laid out by the server) through a hidden frame, so the rest of the screen is not printed. */
+export function printHtmlPage(html: string): void {
+  const frame = document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  frame.style.cssText = 'position:fixed;inset-inline-end:0;bottom:0;width:0;height:0;border:0';
+  frame.srcdoc = html;
+  frame.onload = () => {
+    frame.contentWindow?.focus();
+    frame.contentWindow?.print();
+    setTimeout(() => frame.remove(), 60_000);
+  };
+  document.body.appendChild(frame);
+}
+
 /** Prints through the browser's dialog, or hands ESC/POS bytes to RawBT on Android. */
 export function printVouchers(info: SheetInfo, mode: PrintMode): void {
   if (mode === 'rawbt') {
