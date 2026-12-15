@@ -159,6 +159,22 @@ describe('vouchers', () => {
     expect(prefix.value).toBe('345');
   });
 
+  it('offers a PDF of a new batch, with or without a design', async () => {
+    const { calls } = stubApi(plansRoute, resellersRoute, list([]), on('GET', /card-designs/, { body: [] }), on('POST', /voucher-batches$/, { status: 201, body: { id: 'b9', planId: 'p1', resellerId: null, quantity: 1, layout: 'A4', status: 'READY', codes: ['1234567890'] } }), on('GET', /batches\/b9\/pdf/, { body: 'PDFDATA' }));
+    renderScreen(<VouchersScreen />);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Generate vouchers' }))[0]);
+    const dialog = screen.getByRole('dialog');
+    await within(dialog).findByRole('option', { name: 'Daily (DAY)' });
+    fireEvent.change(within(dialog).getByLabelText('Plan'), { target: { value: 'p1' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Generate vouchers' }));
+    await screen.findByText(/generated/);
+    const url = globalThis.URL as unknown as { createObjectURL?: unknown; revokeObjectURL?: unknown };
+    url.createObjectURL = () => 'blob:x';
+    url.revokeObjectURL = () => undefined;
+    fireEvent.click(screen.getByRole('button', { name: 'Download PDF' }));
+    await vi.waitFor(() => expect(calls.some((c) => /batches\/b9\/pdf$/.test(String(c.url)))).toBe(true));
+  });
+
   it('refuses a quantity above 2000 before calling the API', async () => {
     const { calls } = stubApi(plansRoute, resellersRoute, list([]));
     renderScreen(<VouchersScreen />);

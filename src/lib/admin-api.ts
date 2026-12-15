@@ -325,6 +325,13 @@ export async function fetchBatchPrintPage(batchId: string, designId?: string): P
   return res.text();
 }
 
+/** The cards of a batch as a PDF file, laid out with a design (or the provider's default). */
+export async function fetchBatchPdf(batchId: string, designId?: string): Promise<Blob> {
+  const res = await fetch(`/api/v1/batches/${encodeURIComponent(batchId)}/pdf${designId ? `?designId=${encodeURIComponent(designId)}` : ''}`, { credentials: 'same-origin', cache: 'no-store', headers: CSRF });
+  if (!res.ok) throw apiErrorFrom(res.status, null, res.statusText);
+  return res.blob();
+}
+
 // ---- online payment gateway
 export const getOnlineProvider = (tenantId?: string) => api<OnlineProvider>('payments/provider', { tenantId });
 /** Turns a provider on or rotates its secret; the secret is in this answer only. */
