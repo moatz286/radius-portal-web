@@ -1604,6 +1604,15 @@
       "forPlan": "Use this design for plan",
       "forPlanHint": "Cards of that plan print with this design when no other design is chosen.",
       "forAnyPlan": "Any plan",
+      "place": {
+        "heading": "Place the parts on the card",
+        "hint": "Drag a part to where it should print, or select it and use the arrow keys (hold Shift to go faster). A part you never move stays in the centred stack. Applies to A4 sheets, not rolls.",
+        "title": "Title",
+        "code": "Card number",
+        "info": "Plan details",
+        "move": "Move the {part}",
+        "reset": "Put everything back in the centred stack"
+      },
       "makeDefault": "Use as the default",
       "default": "Default",
       "preview": "Preview",

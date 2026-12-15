@@ -9,11 +9,12 @@ import { Modal } from '@/components/ui/modal';
 import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader } from '@/components/ui/states';
 import { Badge, Button, Card, SelectField, TextField } from '@/components/ui/ui';
 import { useScope } from './auth';
+import { DesignPlacer } from './design-placer';
 import { NeedsTenant } from './shell';
 
 const DEFAULTS: DesignConfig = {
   columns: 3, cardWidthMm: 62, cardHeightMm: 38, gapMm: 3, backgroundColor: '#ffffff', textColor: '#111111', accentColor: '#0b5ed7',
-  title: '', footer: '', fields: ['planName', 'price', 'validity'], codeLabel: 'Code', currency: '', codeFontPt: 16, border: true, radiusMm: 2, showQr: false, forPlanId: null,
+  title: '', footer: '', fields: ['planName', 'price', 'validity'], codeLabel: 'Code', currency: '', codeFontPt: 16, border: true, radiusMm: 2, showQr: false, positions: {}, forPlanId: null,
 };
 const LAYOUTS: BatchLayout[] = ['A4', 'T58', 'T80'];
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -143,6 +144,7 @@ function DesignForm({ design, onClose }: { design?: CardDesign; onClose: () => v
         <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5" checked={c.border} onChange={(e) => setC({ ...c, border: e.target.checked })} />{t('border')}</label>
         <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5" checked={c.showQr} onChange={(e) => setC({ ...c, showQr: e.target.checked })} />{t('showQr')}</label>
         {c.showQr && <p className="text-xs text-zinc-600 dark:text-zinc-400">{t('qrHint')}</p>}
+        {layout === 'A4' && <DesignPlacer c={c} onChange={(positions) => setC({ ...c, positions })} />}
         {plans.data && plans.data.length > 0 && (
           <SelectField label={t('forPlan')} hint={t('forPlanHint')} value={c.forPlanId ?? ''} onChange={(e) => setC({ ...c, forPlanId: e.target.value || null })}>
             <option value="">{t('forAnyPlan')}</option>

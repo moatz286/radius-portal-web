@@ -5,7 +5,7 @@ import { renderScreen } from '@/test/admin';
 import { on, stubApi } from '@/test/render';
 import { CardDesignsScreen } from './card-designs';
 
-const config = { columns: 3, cardWidthMm: 62, cardHeightMm: 38, gapMm: 3, backgroundColor: '#ffffff', textColor: '#111111', accentColor: '#0b5ed7', title: '', footer: '', fields: ['planName', 'price', 'validity'] as CardDesign['config']['fields'], codeLabel: 'Code', currency: '', codeFontPt: 16, border: true, radiusMm: 2, showQr: false, forPlanId: null };
+const config = { columns: 3, cardWidthMm: 62, cardHeightMm: 38, gapMm: 3, backgroundColor: '#ffffff', textColor: '#111111', accentColor: '#0b5ed7', title: '', footer: '', fields: ['planName', 'price', 'validity'] as CardDesign['config']['fields'], codeLabel: 'Code', currency: '', codeFontPt: 16, border: true, radiusMm: 2, showQr: false, positions: {}, forPlanId: null };
 const plain: CardDesign = { id: 'd1', name: 'Plain sheet', layout: 'A4', config, isDefault: true, createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z' };
 
 describe('card designs', () => {
@@ -50,6 +50,21 @@ describe('card designs', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(calls.some((c) => c.init?.method === 'PATCH')).toBe(true));
     expect(JSON.parse(calls.find((c) => c.init?.method === 'PATCH')!.init!.body as string).config).toMatchObject({ showQr: true, forPlanId: 'p1' });
+  });
+
+  it('places parts by arrow keys and saves their positions, and can put them back', async () => {
+    const { calls } = stubApi(on('GET', /card-designs$/, { body: [plain] }), on('GET', /plans/, { body: [] }), on('PATCH', /card-designs\/d1$/, { body: plain }));
+    renderScreen(<CardDesignsScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    const code = await screen.findByRole('button', { name: 'Move the Card number' });
+    fireEvent.keyDown(code, { key: 'ArrowLeft' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Put everything back in the centred stack' }));
+    expect(screen.queryByRole('button', { name: 'Put everything back in the centred stack' })).toBeNull();
+    fireEvent.keyDown(code, { key: 'ArrowRight', shiftKey: true });
+    fireEvent.keyDown(code, { key: 'ArrowDown' });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(calls.some((c) => c.init?.method === 'PATCH')).toBe(true));
+    expect(JSON.parse(calls.find((c) => c.init?.method === 'PATCH')!.init!.body as string).config.positions).toEqual({ code: { x: 60, y: 52 } });
   });
 
   it('makes another design the default', async () => {

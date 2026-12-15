@@ -749,6 +749,8 @@ export interface DesignConfig {
   radiusMm: number;
   /** A QR code of the card's code in the corner, when the card is big enough to scan. */
   showQr: boolean;
+  /** Where each part sits on the card when placed by hand: its middle, as a percentage of the card's width (x) and height (y). */
+  positions: Partial<Record<'title' | 'code' | 'info' | 'qr', { x: number; y: number }>>;
   /** Use this design for the cards of one plan when no design is chosen. */
   forPlanId: string | null;
 }
