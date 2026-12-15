@@ -481,7 +481,7 @@
         "T58": "Thermal 58 mm"
       },
       "prefix": "Code prefix (optional)",
-      "prefixHint": "Up to 6 capital letters or digits.",
+      "prefixHint": "Up to 6 digits, or empty. Cards are numbers only.",
       "length": "Code length",
       "lengthHint": "From 6 to 20.",
       "columns": "Cards per row (A4)",
@@ -529,7 +529,12 @@
         "topped": "Extra data added to {count} cards. {skipped} cards were left as they are.",
         "wasReset": "{count} cards reset. {skipped} cards were left as they are.",
         "filtered": "Showing one group's cards.",
-        "clearFilter": "Show all cards"
+        "clearFilter": "Show all cards",
+        "delete": "Delete group",
+        "deleteConfirm": "Delete this group? Its cards that are unused or finished are deleted. Cards that are sold or in use stay, and so does the group while they exist.",
+        "confirmDelete": "Delete the group",
+        "groupDeleted": "Group deleted ({count} cards removed).",
+        "partlyDeleted": "{count} cards deleted. {skipped} sold or in-use cards stay, so the group stays."
       },
       "view": {
         "label": "Show",

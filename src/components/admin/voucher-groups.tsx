@@ -3,7 +3,7 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { addCardsToGroup, addDataToGroup, listBatchGroups, resetGroup } from '@/lib/admin-api';
+import { addCardsToGroup, addDataToGroup, deleteCardGroup, listBatchGroups, resetGroup } from '@/lib/admin-api';
 import type { BatchGroup } from '@/lib/admin-types';
 import { formatDateTime } from '@/lib/khartoum';
 import { describeData } from '@/lib/format';
@@ -13,7 +13,7 @@ import { EmptyState, ErrorState, InlineError, LoadingBlock } from '@/components/
 import { Badge, Button, Card, TextField } from '@/components/ui/ui';
 import { useScope } from './auth';
 
-type Action = 'add' | 'data' | 'reset' | null;
+type Action = 'add' | 'data' | 'reset' | 'delete' | null;
 
 const size = (mib: number) => {
   const d = describeData(mib);
@@ -40,9 +40,10 @@ function Group({ g, onShowCards }: { g: BatchGroup; onShowCards: (id: string) =>
   const add = useMutation({ mutationFn: () => addCardsToGroup(g.id, n), onSuccess: (r) => finish(t('added', { count: r.added })) });
   const data = useMutation({ mutationFn: () => addDataToGroup(g.id, n), onSuccess: (r) => finish(t('topped', { count: r.topped, skipped: r.skipped })) });
   const reset = useMutation({ mutationFn: () => resetGroup(g.id), onSuccess: (r) => finish(t('wasReset', { count: r.reset, skipped: r.skipped })) });
+  const remove = useMutation({ mutationFn: () => deleteCardGroup(g.id), onSuccess: (r) => finish(r.groupRemoved ? t('groupDeleted', { count: r.deleted }) : t('partlyDeleted', { count: r.deleted, skipped: r.skipped })) });
   const c = g.counts;
   const unused = c.UNUSED ?? 0;
-  const pending = add.isPending || data.isPending || reset.isPending;
+  const pending = add.isPending || data.isPending || reset.isPending || remove.isPending;
   return (
     <li>
       <Card className="flex flex-col gap-2">
@@ -69,6 +70,7 @@ function Group({ g, onShowCards }: { g: BatchGroup; onShowCards: (id: string) =>
           <Button variant="secondary" onClick={() => setAction(action === 'add' ? null : 'add')}>{t('addCards')}</Button>
           {g.dataMiB !== null && <Button variant="secondary" onClick={() => setAction(action === 'data' ? null : 'data')}>{t('addData')}</Button>}
           <Button variant="secondary" onClick={() => setAction(action === 'reset' ? null : 'reset')}>{t('reset')}</Button>
+          <Button variant="secondary" onClick={() => setAction(action === 'delete' ? null : 'delete')}>{t('delete')}</Button>
         </div>
         {(action === 'add' || action === 'data') && (
           <form
@@ -95,8 +97,17 @@ function Group({ g, onShowCards }: { g: BatchGroup; onShowCards: (id: string) =>
             </div>
           </div>
         )}
+        {action === 'delete' && (
+          <div role="alert" className="flex flex-col gap-2 rounded-xl bg-amber-50 p-3 text-sm dark:bg-amber-950">
+            <p>{t('deleteConfirm')}</p>
+            <div className="flex gap-2">
+              <Button variant="danger" onClick={() => remove.mutate()} disabled={pending}>{t('confirmDelete')}</Button>
+              <Button variant="secondary" onClick={() => setAction(null)}>{t('cancel')}</Button>
+            </div>
+          </div>
+        )}
         {done && <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">{done}</p>}
-        <InlineError error={add.error ?? data.error ?? reset.error} />
+        <InlineError error={add.error ?? data.error ?? reset.error ?? remove.error} />
       </Card>
     </li>
   );

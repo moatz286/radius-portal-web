@@ -139,6 +139,26 @@ describe('vouchers', () => {
     expect(await screen.findByText('8 cards reset. 2 cards were left as they are.')).toBeTruthy();
   });
 
+  it('deletes a group only after confirming, and says when sold cards keep it alive', async () => {
+    const group = { id: 'g1', planId: 'p1', planCode: 'DAY', planName: 'Daily', dataMiB: 2048, resellerId: null, resellerName: null, quantity: 10, layout: 'A4', status: 'READY', createdAt: '2026-12-14T10:00:00Z', counts: { UNUSED: 8, ACTIVE: 2 }, sold: 2 };
+    const { calls } = stubApi(plansRoute, list([]), on('GET', /voucher-batches/, { body: { items: [group], nextCursor: null } }), on('DELETE', /voucher-batches\/g1$/, { body: { id: 'g1', deleted: 8, skipped: 2, groupRemoved: false } }));
+    renderScreen(<VouchersScreen />);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Groups' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete group' }));
+    expect(calls.some((c) => c.init?.method === 'DELETE')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete the group' }));
+    expect(await screen.findByText('8 cards deleted. 2 sold or in-use cards stay, so the group stays.')).toBeTruthy();
+  });
+
+  it('only takes digits in the code prefix', async () => {
+    stubApi(plansRoute, resellersRoute, list([]));
+    renderScreen(<VouchersScreen />);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Generate vouchers' }))[0]);
+    const prefix = within(screen.getByRole('dialog')).getByLabelText('Code prefix (optional)') as HTMLInputElement;
+    fireEvent.change(prefix, { target: { value: 'ab٣4x5' } });
+    expect(prefix.value).toBe('345');
+  });
+
   it('refuses a quantity above 2000 before calling the API', async () => {
     const { calls } = stubApi(plansRoute, resellersRoute, list([]));
     renderScreen(<VouchersScreen />);

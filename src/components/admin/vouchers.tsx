@@ -48,7 +48,7 @@ function BatchModal({ onClose }: { onClose: () => void }) {
   const active = plans.data?.filter((p) => p.isActive) ?? [];
   const qty = parseInteger(quantity);
   const len = parseInteger(length);
-  const valid = !!planId && qty >= 1 && qty <= 2000 && len >= 6 && len <= 20 && /^[A-Z0-9]{0,6}$/.test(prefix);
+  const valid = !!planId && qty >= 1 && qty <= 2000 && len >= 6 && len <= 20 && /^\d{0,6}$/.test(prefix);
   const make = useMutation({
     mutationFn: () => createBatch({ tenantId, planId, quantity: qty, layout, length: len, prefix, resellerId: resellerId || undefined }),
     onSuccess: (batch) => {
@@ -120,7 +120,7 @@ function BatchModal({ onClose }: { onClose: () => void }) {
           <option value="T58">{t('layouts.T58')}</option>
         </SelectField>
         <div className="grid grid-cols-2 gap-3">
-          <TextField label={t('prefix')} hint={t('prefixHint')} ltr maxLength={6} value={prefix} onChange={(e) => setPrefix(cleanCodeInput(e.target.value).slice(0, 6))} />
+          <TextField label={t('prefix')} hint={t('prefixHint')} ltr maxLength={6} value={prefix} onChange={(e) => setPrefix(toWesternDigits(e.target.value).replace(/\D/g, '').slice(0, 6))} inputMode="numeric" />
           <TextField label={t('length')} inputMode="numeric" ltr value={length} onChange={(e) => setLength(e.target.value)} error={length && !(len >= 6 && len <= 20) ? t('lengthHint') : null} />
         </div>
         <SelectField label={t('reseller')} hint={t('resellerHint')} value={resellerId} onChange={(e) => setResellerId(e.target.value)}>
