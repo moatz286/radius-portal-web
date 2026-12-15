@@ -272,7 +272,7 @@ function ImportModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-function CleanModal({ tenantId, onClose }: { tenantId?: string; onClose: () => void }) {
+function CleanModal({ tenantId, lettered = false, onClose }: { tenantId?: string; lettered?: boolean; onClose: () => void }) {
   const t = useTranslations('Admin.vouchers.clean');
   const tc = useTranslations('Admin');
   const qc = useQueryClient();
@@ -280,14 +280,14 @@ function CleanModal({ tenantId, onClose }: { tenantId?: string; onClose: () => v
   const n = Number(toWesternDigits(days));
   const valid = Number.isInteger(n) && n >= 0 && n <= 3650;
   const run = useMutation({
-    mutationFn: () => deleteVouchers({ tenantId, expired: true, olderThanDays: n }),
+    mutationFn: () => deleteVouchers(lettered ? { tenantId, lettered: true } : { tenantId, expired: true, olderThanDays: n }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['vouchers'] }),
   });
   return (
-    <Modal title={t('title')} onClose={onClose} closeLabel={tc('actions.close')}>
+    <Modal title={lettered ? t('lettersTitle') : t('title')} onClose={onClose} closeLabel={tc('actions.close')}>
       <div className="flex flex-col gap-3">
-        <p className="text-sm">{t('body')}</p>
-        <TextField label={t('olderThan')} inputMode="numeric" ltr value={days} onChange={(e) => setDays(e.target.value)} />
+        <p className="text-sm">{lettered ? t('lettersBody') : t('body')}</p>
+        {!lettered && <TextField label={t('olderThan')} inputMode="numeric" ltr value={days} onChange={(e) => setDays(e.target.value)} />}
         <InlineError error={run.error} />
         {run.data && (
           <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">
@@ -296,7 +296,7 @@ function CleanModal({ tenantId, onClose }: { tenantId?: string; onClose: () => v
         )}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>{tc('actions.close')}</Button>
-          <Button variant="danger" disabled={!valid || run.isPending} onClick={() => run.mutate()}>{t('confirm')}</Button>
+          <Button variant="danger" disabled={(!lettered && !valid) || run.isPending} onClick={() => run.mutate()}>{t('confirm')}</Button>
         </div>
       </div>
     </Modal>
@@ -316,6 +316,7 @@ function Vouchers() {
   const [groups, setGroups] = useState(false);
   const [batchId, setBatchId] = useState('');
   const [cleaning, setCleaning] = useState(false);
+  const [cleaningLetters, setCleaningLetters] = useState(false);
   const [importing, setImporting] = useState(false);
   const [planId, setPlanId] = useState('');
   const [creating, setCreating] = useState(false);
@@ -364,6 +365,7 @@ function Vouchers() {
           <Button key={v || 'all'} role="tab" aria-selected={!groups && view === v} variant={!groups && view === v ? 'primary' : 'secondary'} onClick={() => { setGroups(false); setBatchId(''); setView(v); }}>{t(`view.${v || 'all'}`)}</Button>
         ))}
         {view === 'expired' && <Button variant="danger" onClick={() => setCleaning(true)}>{t('clean.button')}</Button>}
+        <Button variant="secondary" onClick={() => setCleaningLetters(true)}>{t('clean.lettersButton')}</Button>
       </div>
       {groups && <VoucherGroups onShowCards={(id) => { setBatchId(id); setGroups(false); setView(''); }} />}
       {!groups && batchId && (
@@ -403,6 +405,7 @@ function Vouchers() {
       </>}
       {importing && <ImportModal onClose={() => setImporting(false)} />}
       {cleaning && <CleanModal tenantId={tenantId} onClose={() => setCleaning(false)} />}
+      {cleaningLetters && <CleanModal tenantId={tenantId} lettered onClose={() => setCleaningLetters(false)} />}
       {creating && <BatchModal onClose={() => setCreating(false)} />}
     </>
   );

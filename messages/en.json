@@ -548,6 +548,9 @@
       },
       "clean": {
         "button": "Delete expired cards",
+        "lettersButton": "Delete old cards with letters",
+        "lettersTitle": "Delete old cards with letters",
+        "lettersBody": "Cards are numbers only now. This removes the login of every old card whose code has a letter in it and that was never sold or has finished. Sold cards and cards in use are never touched.",
         "title": "Delete expired cards",
         "body": "Removes the login of every expired or used-up card. The record of the card stays in the Deleted list. Cards still in use are never touched.",
         "olderThan": "Only cards that ended more than this many days ago",

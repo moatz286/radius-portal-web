@@ -175,6 +175,14 @@ describe('vouchers', () => {
     await vi.waitFor(() => expect(calls.some((c) => /batches\/b9\/pdf$/.test(String(c.url)))).toBe(true));
   });
 
+  it('deletes old cards with letters after a click on the button', async () => {
+    const { calls } = stubApi(plansRoute, resellersRoute, list([]), on('POST', /vouchers\/delete$/, { body: { deleted: 2, skipped: [], more: false } }));
+    renderScreen(<VouchersScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete old cards with letters' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete them' }));
+    await vi.waitFor(() => expect(calls.some((c) => /vouchers\/delete$/.test(String(c.url)) && String(c.init?.body).includes('"lettered":true'))).toBe(true));
+  });
+
   it('refuses a quantity above 2000 before calling the API', async () => {
     const { calls } = stubApi(plansRoute, resellersRoute, list([]));
     renderScreen(<VouchersScreen />);

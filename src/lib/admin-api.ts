@@ -109,7 +109,7 @@ export async function exportVouchers(f: VoucherFilter): Promise<{ blob: Blob; fi
 }
 export const getVoucher = (code: string) => api<VoucherDetail>(`vouchers/${encodeURIComponent(code)}`);
 /** Deletes finished cards: every expired or used-up one (optionally older than some days), or the codes given. */
-export const deleteVouchers = (input: { tenantId?: string; codes?: string[]; expired?: boolean; olderThanDays?: number }) =>
+export const deleteVouchers = (input: { tenantId?: string; codes?: string[]; expired?: boolean; lettered?: boolean; olderThanDays?: number }) =>
   send<{ deleted: number; skipped: { code: string; reason: string }[]; more: boolean }>('POST', 'vouchers/delete', input);
 export const sendCards = (input: { tenantId?: string; codes: string[]; phone: string }) => send<MessageLogItem>('POST', 'vouchers/send', input);
 export const disableVoucher = (code: string) => send<Voucher>('POST', `vouchers/${encodeURIComponent(code)}/disable`);
