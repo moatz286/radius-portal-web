@@ -5,7 +5,7 @@ import { renderScreen } from '@/test/admin';
 import { on, stubApi } from '@/test/render';
 import { CardDesignsScreen } from './card-designs';
 
-const config = { columns: 3, cardWidthMm: 62, cardHeightMm: 38, gapMm: 3, backgroundColor: '#ffffff', textColor: '#111111', accentColor: '#0b5ed7', title: '', footer: '', fields: ['planName', 'price', 'validity'] as CardDesign['config']['fields'], codeLabel: 'Code', currency: '', codeFontPt: 16, border: true, radiusMm: 2 };
+const config = { columns: 3, cardWidthMm: 62, cardHeightMm: 38, gapMm: 3, backgroundColor: '#ffffff', textColor: '#111111', accentColor: '#0b5ed7', title: '', footer: '', fields: ['planName', 'price', 'validity'] as CardDesign['config']['fields'], codeLabel: 'Code', currency: '', codeFontPt: 16, border: true, radiusMm: 2, showQr: false, forPlanId: null };
 const plain: CardDesign = { id: 'd1', name: 'Plain sheet', layout: 'A4', config, isDefault: true, createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z' };
 
 describe('card designs', () => {
@@ -36,6 +36,20 @@ describe('card designs', () => {
     expect(body).toMatchObject({ name: 'Blue roll', layout: 'T58', isDefault: false });
     expect(body.config.accentColor).toBe('#112233');
     expect(body.config.fields).toEqual(['planName', 'price', 'validity', 'data']);
+  });
+
+  it('shows each design as a picture of its card, and saves the QR code and plan choices', async () => {
+    const withPic = { ...plain, config: { ...config, title: 'My Net', showQr: true } };
+    const { calls } = stubApi(on('GET', /card-designs$/, { body: [withPic] }), on('GET', /plans/, { body: [{ id: 'p1', name: 'Weekly' }] }), on('PATCH', /card-designs\/d1$/, { body: withPic }));
+    renderScreen(<CardDesignsScreen />);
+    expect(await screen.findByRole('img', { name: 'Plain sheet' })).toBeTruthy();
+    expect(screen.getByText('My Net')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect((screen.getByLabelText('Print a QR code of the card number') as HTMLInputElement).checked).toBe(true);
+    fireEvent.change(await screen.findByLabelText('Use this design for plan'), { target: { value: 'p1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(calls.some((c) => c.init?.method === 'PATCH')).toBe(true));
+    expect(JSON.parse(calls.find((c) => c.init?.method === 'PATCH')!.init!.body as string).config).toMatchObject({ showQr: true, forPlanId: 'p1' });
   });
 
   it('makes another design the default', async () => {

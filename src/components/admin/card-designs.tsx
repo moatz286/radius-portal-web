@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { createCardDesign, deleteCardDesign, fetchCardDesignPreview, listCardDesigns, updateCardDesign } from '@/lib/admin-api';
+import { createCardDesign, deleteCardDesign, fetchCardDesignPreview, listCardDesigns, listPlans, updateCardDesign } from '@/lib/admin-api';
 import { DESIGN_FIELDS, type BatchLayout, type CardDesign, type DesignConfig, type DesignField } from '@/lib/admin-types';
 import { Modal } from '@/components/ui/modal';
 import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader } from '@/components/ui/states';
@@ -13,7 +13,7 @@ import { NeedsTenant } from './shell';
 
 const DEFAULTS: DesignConfig = {
   columns: 3, cardWidthMm: 62, cardHeightMm: 38, gapMm: 3, backgroundColor: '#ffffff', textColor: '#111111', accentColor: '#0b5ed7',
-  title: '', footer: '', fields: ['planName', 'price', 'validity'], codeLabel: 'Code', currency: '', codeFontPt: 16, border: true, radiusMm: 2,
+  title: '', footer: '', fields: ['planName', 'price', 'validity'], codeLabel: 'Code', currency: '', codeFontPt: 16, border: true, radiusMm: 2, showQr: false, forPlanId: null,
 };
 const LAYOUTS: BatchLayout[] = ['A4', 'T58', 'T80'];
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -56,7 +56,8 @@ function DesignForm({ design, onClose }: { design?: CardDesign; onClose: () => v
   const [name, setName] = useState(design?.name ?? '');
   const [layout, setLayout] = useState<BatchLayout>(design?.layout ?? 'A4');
   const [isDefault, setIsDefault] = useState(design?.isDefault ?? false);
-  const [c, setC] = useState<DesignConfig>(design?.config ?? DEFAULTS);
+  const [c, setC] = useState<DesignConfig>({ ...DEFAULTS, ...design?.config });
+  const plans = useQuery({ queryKey: ['plans', tenantId], queryFn: () => listPlans(tenantId) });
   const num = (k: 'columns' | 'cardWidthMm' | 'cardHeightMm' | 'gapMm' | 'codeFontPt' | 'radiusMm', min: number, max: number, int = false) => ({
     value: String(c[k]),
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => setC({ ...c, [k]: Number(e.target.value) }),
@@ -140,6 +141,16 @@ function DesignForm({ design, onClose }: { design?: CardDesign; onClose: () => v
           ))}
         </fieldset>
         <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5" checked={c.border} onChange={(e) => setC({ ...c, border: e.target.checked })} />{t('border')}</label>
+        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5" checked={c.showQr} onChange={(e) => setC({ ...c, showQr: e.target.checked })} />{t('showQr')}</label>
+        {c.showQr && <p className="text-xs text-zinc-600 dark:text-zinc-400">{t('qrHint')}</p>}
+        {plans.data && plans.data.length > 0 && (
+          <SelectField label={t('forPlan')} hint={t('forPlanHint')} value={c.forPlanId ?? ''} onChange={(e) => setC({ ...c, forPlanId: e.target.value || null })}>
+            <option value="">{t('forAnyPlan')}</option>
+            {plans.data.map((p) => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </SelectField>
+        )}
         <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" className="h-5 w-5" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} />{t('makeDefault')}</label>
         <InlineError error={save.error} />
         <div className="flex justify-end gap-2">
@@ -148,6 +159,31 @@ function DesignForm({ design, onClose }: { design?: CardDesign; onClose: () => v
         </div>
       </form>
     </Modal>
+  );
+}
+
+/** A small picture of one card of this design: its colours, picture, title and a sample code. */
+function Thumb({ c, title }: { c: DesignConfig; title: string }) {
+  return (
+    <div
+      role="img"
+      aria-label={title}
+      className="relative flex w-full flex-col items-center justify-center overflow-hidden text-center"
+      style={{
+        aspectRatio: `${c.cardWidthMm} / ${c.cardHeightMm}`,
+        maxHeight: 160,
+        backgroundColor: c.backgroundColor,
+        backgroundImage: c.backgroundImage ? `url("${c.backgroundImage}")` : undefined,
+        backgroundSize: '100% 100%',
+        color: c.textColor,
+        border: c.border ? `1px solid ${c.accentColor}` : '1px solid transparent',
+        borderRadius: `${Math.min(c.radiusMm * 2, 16)}px`,
+      }}
+    >
+      {c.title && <span className="text-[11px] font-bold" style={{ color: c.accentColor }}>{c.title}</span>}
+      <span dir="ltr" className="font-mono text-sm font-bold tracking-wide">4829165037</span>
+      {c.showQr && <span aria-hidden className="absolute bottom-1 end-1 h-6 w-6 rounded-sm border border-zinc-400 bg-white text-[8px] leading-6 text-black">QR</span>}
+    </div>
   );
 }
 
@@ -165,6 +201,7 @@ function Row({ d, onEdit, onPreview }: { d: CardDesign; onEdit: () => void; onPr
           <div className="flex items-center gap-2"><p className="font-semibold">{d.name}</p>{d.isDefault && <Badge tone="good">{t('default')}</Badge>}</div>
           <Badge>{t(`layouts.${d.layout}`)}</Badge>
         </div>
+        <Thumb c={d.config} title={d.name} />
         <div className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
           {[d.config.backgroundColor, d.config.textColor, d.config.accentColor].map((col, i) => <span key={i} aria-hidden className="h-5 w-5 rounded border border-zinc-300" style={{ background: col }} />)}
           <span>{d.config.cardWidthMm} × {d.config.cardHeightMm} mm</span>
@@ -202,7 +239,7 @@ function CardDesigns() {
       {q.isPending && <LoadingBlock />}
       {q.error && <ErrorState error={q.error} onRetry={() => void q.refetch()} />}
       {q.data?.length === 0 && <EmptyState title={t('empty')} hint={t('emptyHint')} action={<Button onClick={() => setForm('new')}>{t('create')}</Button>} />}
-      <ul className="flex flex-col gap-2">{q.data?.map((d) => <Row key={d.id} d={d} onEdit={() => setForm(d)} onPreview={() => setPreview(d)} />)}</ul>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{q.data?.map((d) => <Row key={d.id} d={d} onEdit={() => setForm(d)} onPreview={() => setPreview(d)} />)}</ul>
       {form && <DesignForm design={form === 'new' ? undefined : form} onClose={() => setForm(null)} />}
       {preview && <Preview design={preview} onClose={() => setPreview(null)} />}
     </>

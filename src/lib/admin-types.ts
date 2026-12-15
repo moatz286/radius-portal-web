@@ -747,6 +747,10 @@ export interface DesignConfig {
   codeFontPt: number;
   border: boolean;
   radiusMm: number;
+  /** A QR code of the card's code in the corner, when the card is big enough to scan. */
+  showQr: boolean;
+  /** Use this design for the cards of one plan when no design is chosen. */
+  forPlanId: string | null;
 }
 export interface CardDesign {
   id: string;
