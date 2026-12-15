@@ -1600,7 +1600,7 @@
       },
       "border": "Draw a border",
       "showQr": "Print a QR code of the card number",
-      "qrHint": "The QR code is drawn in the corner only when the card is big enough (about 18 mm tall or more) to scan.",
+      "qrHint": "The QR code opens your customer portal page when you scan it (it holds the card number if the portal address is not set). It is drawn in the corner only when the card is big enough to scan: about 32 mm tall and 40 mm wide or more for the portal address.",
       "forPlan": "Use this design for plan",
       "forPlanHint": "Cards of that plan print with this design when no other design is chosen.",
       "forAnyPlan": "Any plan",
