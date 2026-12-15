@@ -511,6 +511,11 @@
       "rowReseller": "Reseller",
       "groups": {
         "tab": "Groups",
+        "print": "Print cards",
+        "pdf": "Download PDF",
+        "pdfMaking": "Making the PDF...",
+        "design": "Print design",
+        "designDefault": "Default design",
         "empty": "No groups yet. Generate cards to make one.",
         "total": "{count} cards",
         "unused": "{count} unused",

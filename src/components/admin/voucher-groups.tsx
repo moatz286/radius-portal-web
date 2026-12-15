@@ -1,16 +1,18 @@
 'use client';
 
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { addCardsToGroup, addDataToGroup, deleteCardGroup, listBatchGroups, resetGroup } from '@/lib/admin-api';
+import { addCardsToGroup, addDataToGroup, deleteCardGroup, fetchBatchPdf, fetchBatchPrintPage, listBatchGroups, listCardDesigns, resetGroup } from '@/lib/admin-api';
+import { downloadBlob } from '@/lib/csv';
+import { printHtmlPage } from '@/components/print/voucher-sheet';
 import type { BatchGroup } from '@/lib/admin-types';
-import { formatDateTime } from '@/lib/khartoum';
+import { formatDateTime, khartoumDay } from '@/lib/khartoum';
 import { describeData } from '@/lib/format';
 import { parseInteger } from '@/lib/input';
 import { LoadMore } from '@/components/ui/load-more';
 import { EmptyState, ErrorState, InlineError, LoadingBlock } from '@/components/ui/states';
-import { Badge, Button, Card, TextField } from '@/components/ui/ui';
+import { Badge, Button, Card, SelectField, TextField } from '@/components/ui/ui';
 import { useScope } from './auth';
 
 type Action = 'add' | 'data' | 'reset' | 'delete' | null;
@@ -27,6 +29,11 @@ function Group({ g, onShowCards }: { g: BatchGroup; onShowCards: (id: string) =>
   const [action, setAction] = useState<Action>(null);
   const [amount, setAmount] = useState('10');
   const [done, setDone] = useState<string | null>(null);
+  const [designId, setDesignId] = useState('');
+  const { tenantId } = useScope();
+  const designs = useQuery({ queryKey: ['card-designs', tenantId], queryFn: () => listCardDesigns(tenantId) });
+  const print = useMutation({ mutationFn: async () => printHtmlPage(await fetchBatchPrintPage(g.id, designId || undefined)) });
+  const pdf = useMutation({ mutationFn: async () => downloadBlob(`cards-${khartoumDay()}.pdf`, await fetchBatchPdf(g.id, designId || undefined)) });
   const n = parseInteger(amount);
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ['voucher-groups'] });
@@ -66,12 +73,22 @@ function Group({ g, onShowCards }: { g: BatchGroup; onShowCards: (id: string) =>
           <Badge>{t('sold', { count: g.sold })}</Badge>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button onClick={() => print.mutate()} disabled={print.isPending}>{t('print')}</Button>
+          <Button variant="secondary" onClick={() => pdf.mutate()} disabled={pdf.isPending}>{pdf.isPending ? t('pdfMaking') : t('pdf')}</Button>
           <Button variant="secondary" onClick={() => onShowCards(g.id)}>{t('showCards')}</Button>
           <Button variant="secondary" onClick={() => setAction(action === 'add' ? null : 'add')}>{t('addCards')}</Button>
           {g.dataMiB !== null && <Button variant="secondary" onClick={() => setAction(action === 'data' ? null : 'data')}>{t('addData')}</Button>}
           <Button variant="secondary" onClick={() => setAction(action === 'reset' ? null : 'reset')}>{t('reset')}</Button>
           <Button variant="secondary" onClick={() => setAction(action === 'delete' ? null : 'delete')}>{t('delete')}</Button>
         </div>
+        {designs.data && designs.data.length > 0 && (
+          <SelectField label={t('design')} value={designId} onChange={(e) => setDesignId(e.target.value)}>
+            <option value="">{t('designDefault')}</option>
+            {designs.data.map((d) => (
+              <option key={d.id} value={d.id}>{d.name}</option>
+            ))}
+          </SelectField>
+        )}
         {(action === 'add' || action === 'data') && (
           <form
             className="flex flex-col gap-2 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900"
@@ -107,7 +124,7 @@ function Group({ g, onShowCards }: { g: BatchGroup; onShowCards: (id: string) =>
           </div>
         )}
         {done && <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">{done}</p>}
-        <InlineError error={add.error ?? data.error ?? reset.error ?? remove.error} />
+        <InlineError error={add.error ?? data.error ?? reset.error ?? remove.error ?? print.error ?? pdf.error} />
       </Card>
     </li>
   );

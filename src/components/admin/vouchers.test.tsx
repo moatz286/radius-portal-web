@@ -139,6 +139,20 @@ describe('vouchers', () => {
     expect(await screen.findByText('8 cards reset. 2 cards were left as they are.')).toBeTruthy();
   });
 
+  it('has Print cards and Download PDF on each group, with the chosen design', async () => {
+    const group = { id: 'g1', planId: 'p1', planCode: 'DAY', planName: 'Daily', dataMiB: 2048, resellerId: null, resellerName: null, quantity: 10, layout: 'A4', status: 'READY', createdAt: '2026-12-14T10:00:00Z', counts: { UNUSED: 10 }, sold: 0 };
+    const { calls } = stubApi(plansRoute, list([]), on('GET', /card-designs/, { body: [{ id: 'd1', name: 'Mine' }] }), on('GET', /voucher-batches/, { body: { items: [group], nextCursor: null } }), on('GET', /batches\/g1\/pdf/, { body: 'PDF' }));
+    renderScreen(<VouchersScreen />);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Groups' }));
+    expect(await screen.findByRole('button', { name: 'Print cards' })).toBeTruthy();
+    fireEvent.change(await screen.findByLabelText('Print design'), { target: { value: 'd1' } });
+    const url = globalThis.URL as unknown as { createObjectURL?: unknown; revokeObjectURL?: unknown };
+    url.createObjectURL = () => 'blob:x';
+    url.revokeObjectURL = () => undefined;
+    fireEvent.click(screen.getByRole('button', { name: 'Download PDF' }));
+    await vi.waitFor(() => expect(calls.some((c) => /batches\/g1\/pdf\?designId=d1$/.test(String(c.url)))).toBe(true));
+  });
+
   it('deletes a group only after confirming, and says when sold cards keep it alive', async () => {
     const group = { id: 'g1', planId: 'p1', planCode: 'DAY', planName: 'Daily', dataMiB: 2048, resellerId: null, resellerName: null, quantity: 10, layout: 'A4', status: 'READY', createdAt: '2026-12-14T10:00:00Z', counts: { UNUSED: 8, ACTIVE: 2 }, sold: 2 };
     const { calls } = stubApi(plansRoute, list([]), on('GET', /voucher-batches/, { body: { items: [group], nextCursor: null } }), on('DELETE', /voucher-batches\/g1$/, { body: { id: 'g1', deleted: 8, skipped: 2, groupRemoved: false } }));
