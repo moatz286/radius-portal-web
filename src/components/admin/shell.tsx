@@ -115,23 +115,43 @@ export function Shell({ nav, namespace, children }: { nav: NavItem[]; namespace:
       window.location.replace(`/${locale}/login`);
     },
   });
+  // On a phone the menu is a drawer over the page: it closes on a tap outside, on Escape and when a page is chosen (the links close it), and the page behind does not scroll.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [open]);
   const badges = useNavBadges(user);
   const items = nav.filter((n) => n.roles.includes(user.role) && (!n.permission || !user.permissions || user.permissions.includes(n.permission)));
 
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
       <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-zinc-200 bg-white px-3 py-2 md:hidden dark:border-zinc-800 dark:bg-zinc-900">
-        <Button variant="secondary" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen((o) => !o)}>
+        <button type="button" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen((o) => !o)} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-zinc-300 bg-white px-3 text-sm font-semibold shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           {t('shell.menu')}
-        </Button>
+        </button>
         {user.role === 'SUPER_ADMIN' && <TenantPicker />}
       </header>
+      <div aria-hidden="true" onClick={() => setOpen(false)} className={cx('fixed inset-0 z-40 bg-black/50 transition-opacity md:hidden', open ? 'opacity-100' : 'pointer-events-none opacity-0')} />
       <nav
         id="main-nav"
         aria-label={t('shell.navigation')}
-        className={cx('border-zinc-200 bg-white p-3 md:sticky md:top-0 md:block md:h-dvh md:w-60 md:shrink-0 md:overflow-y-auto md:border-e dark:border-zinc-800 dark:bg-zinc-900', open ? 'block' : 'hidden')}
+        className={cx(
+          'fixed inset-y-0 start-0 z-50 w-72 max-w-[85vw] overflow-y-auto overscroll-contain border-zinc-200 bg-white p-3 shadow-xl transition-transform duration-200 dark:border-zinc-800 dark:bg-zinc-900',
+          'md:sticky md:top-0 md:z-auto md:h-dvh md:w-60 md:max-w-none md:shrink-0 md:translate-x-0 md:border-e md:shadow-none md:visible',
+          open ? 'translate-x-0' : 'invisible ltr:-translate-x-full rtl:translate-x-full',
+        )}
       >
-        <div className="mb-3 hidden px-2 md:block"><BrandLogo locale={locale} name={t('shell.brand')} className="h-9 w-auto" /></div>
+        <div className="mb-3 flex items-center justify-between px-2">
+          <BrandLogo locale={locale} name={t('shell.brand')} className="h-9 w-auto" />
+          <button type="button" onClick={() => setOpen(false)} aria-label={t('actions.close')} className="inline-flex h-11 w-11 items-center justify-center rounded-xl hover:bg-zinc-100 md:hidden dark:hover:bg-zinc-800">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
         <ul className="flex flex-col gap-1">
           {items.map((n) => {
             const active = pathname === n.href || pathname.startsWith(`${n.href}/`);
