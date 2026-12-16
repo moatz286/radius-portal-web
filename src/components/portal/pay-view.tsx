@@ -69,7 +69,7 @@ export function PayView({ tenant, id }: { tenant: string; id: string }) {
       );
     case 'AWAITING_REVIEW':
       return (
-        <section role="status" aria-live="polite" className="flex flex-col gap-3 rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
+        <section role="status" aria-live="polite" className="flex flex-col gap-3 rounded-2xl border border-zinc-200 shadow-soft p-5 dark:border-zinc-800">
           <h1 className="text-xl font-semibold">{t('pay.waitingTitle')}</h1>
           <p>{t('pay.waitingBody')}</p>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('pay.waitingNote')}</p>
@@ -116,7 +116,7 @@ export function OpenPayment({ payment, info, onSent, onExpired }: { payment: Pay
         </p>
       )}
 
-      <section aria-labelledby="step1" className="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
+      <section aria-labelledby="step1" className="rounded-2xl border border-zinc-200 shadow-soft p-5 dark:border-zinc-800">
         <h2 id="step1" className="text-lg font-semibold" dir="auto">{t('pay.step1', { amount: isolateLtr(amount) })}</h2>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{t('pay.exactAmount')}</p>
         <dl className="mt-3 divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -130,7 +130,7 @@ export function OpenPayment({ payment, info, onSent, onExpired }: { payment: Pay
         </p>
       </section>
 
-      <section aria-labelledby="step2" className="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
+      <section aria-labelledby="step2" className="rounded-2xl border border-zinc-200 shadow-soft p-5 dark:border-zinc-800">
         <h2 id="step2" className="mb-4 text-lg font-semibold">{t('pay.step2')}</h2>
         <ReceiptForm paymentId={payment.id} onSent={onSent} />
       </section>

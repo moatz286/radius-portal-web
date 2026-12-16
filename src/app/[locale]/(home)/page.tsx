@@ -57,7 +57,7 @@ async function Home({ params }: { params: PageProps<'/[locale]'>['params'] }) {
           <h2 className="text-center text-2xl font-semibold">{t('howTitle')}</h2>
           <ol className="mt-6 grid gap-4 sm:grid-cols-3">
             {steps.map((k, i) => (
-              <li key={k} className="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
+              <li key={k} className="rounded-2xl border border-zinc-200 shadow-soft p-5 dark:border-zinc-800">
                 <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 font-semibold text-white">{i + 1}</span>
                 <h3 className="mt-3 font-semibold">{t(`steps.${k}.title`)}</h3>
                 <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{t(`steps.${k}.body`)}</p>

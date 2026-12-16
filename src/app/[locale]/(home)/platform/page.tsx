@@ -35,7 +35,7 @@ async function Platform({ locale }: { locale: string }) {
           <h2 className="text-center text-2xl font-semibold">{t('featuresTitle')}</h2>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((k) => (
-              <li key={k} className="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
+              <li key={k} className="rounded-2xl border border-zinc-200 shadow-soft p-5 dark:border-zinc-800">
                 <h3 className="font-semibold">{t(`features.${k}.title`)}</h3>
                 <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{t(`features.${k}.body`)}</p>
               </li>
@@ -48,7 +48,7 @@ async function Platform({ locale }: { locale: string }) {
           <p className="mb-6 mt-1 text-center text-sm text-zinc-600 dark:text-zinc-400">{t('pricingSubtitle')}</p>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[...PLATFORM_TIERS].sort((a, b) => a.price - b.price).map((tier) => (
-              <li key={tier.code} className="flex flex-col rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
+              <li key={tier.code} className="flex flex-col rounded-2xl border border-zinc-200 shadow-soft p-5 dark:border-zinc-800">
                 <h3 className="text-center text-lg font-semibold">{t(`tiers.${tier.code}.name`)}</h3>
                 <p className="mt-3 text-center text-2xl font-bold text-emerald-700 dark:text-emerald-400" dir="ltr">{formatAmount(String(tier.price), locale)} SDG</p>
                 <p className="text-center text-xs text-zinc-600 dark:text-zinc-400">{t('perMonth')}</p>

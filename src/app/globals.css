@@ -30,23 +30,24 @@
 
 /* ---------- TOKENS ---------- */
 :root {
-  --radius: 0.625rem; /* 10px controls; cards use --radius-card */
-  --radius-card: 1rem;
-  --radius-sheet: 1.5rem;
+  --radius: 0.75rem; /* 12px controls; cards use --radius-card */
+  --radius-card: 1.25rem;
+  --radius-sheet: 1.75rem;
+  --shadow-soft: 0 1px 2px rgb(12 34 48 / .05), 0 6px 20px -8px rgb(12 34 48 / .12);
 
-  --background: #F3F7F8;
-  --foreground: #0B2A3C;
+  --background: #F6F7F5;
+  --foreground: #0C2230;
   --card: #FFFFFF;
-  --card-foreground: #0B2A3C;
+  --card-foreground: #0C2230;
   --popover: #FFFFFF;
   --popover-foreground: #0B2A3C;
-  --primary: #0A6C7A;
+  --primary: #0B5F6B;
   --primary-foreground: #FFFFFF;
-  --secondary: #E1EFF1;
+  --secondary: #E7F0F1;
   --secondary-foreground: #0B2A3C;
-  --muted: #E8EEF1;
-  --muted-foreground: #4F6677;
-  --accent: #F4B63F;
+  --muted: #EEF0EE;
+  --muted-foreground: #566470;
+  --accent: #C9973A;
   --accent-foreground: #0B2A3C;
   --destructive: #C0352D;
   --destructive-foreground: #FFFFFF;
@@ -55,9 +56,9 @@
   --warning: #8F5400;
   --warning-soft: #FCEFD2;
   --danger-soft: #FBE3E1;
-  --border: #D5E0E5;
-  --input: #C5D3DA;
-  --ring: #0A6C7A;
+  --border: #E0E5E5;
+  --input: #C9D2D4;
+  --ring: #0B5F6B;
 
   /* shadcn chart + sidebar slots, mapped onto the brand */
   --chart-1: #0A6C7A;
@@ -65,31 +66,31 @@
   --chart-3: #17703D;
   --chart-4: #7A5AA6;
   --chart-5: #C0352D;
-  --sidebar: #0B2A3C;
+  --sidebar: #0A1F2C;
   --sidebar-foreground: #E8F1F4;
   --sidebar-primary: #3FB8C6;
   --sidebar-primary-foreground: #08171F;
-  --sidebar-accent: #143341;
+  --sidebar-accent: #12303F;
   --sidebar-accent-foreground: #E8F1F4;
-  --sidebar-border: #1D3B4A;
+  --sidebar-border: #1A3A4A;
   --sidebar-ring: #3FB8C6;
 }
 
 @media (prefers-color-scheme: dark) {
 :root {
-  --background: #08171F;
+  --background: #0A141B;
   --foreground: #E8F1F4;
-  --card: #0E2330;
+  --card: #101F29;
   --card-foreground: #E8F1F4;
-  --popover: #0E2330;
+  --popover: #101F29;
   --popover-foreground: #E8F1F4;
-  --primary: #3FB8C6;
+  --primary: #4DBBC9;
   --primary-foreground: #08171F;
   --secondary: #143341;
   --secondary-foreground: #E8F1F4;
-  --muted: #12303D;
+  --muted: #14262F;
   --muted-foreground: #9DB4C1;
-  --accent: #F4B63F;
+  --accent: #D8A94E;
   --accent-foreground: #08171F;
   --destructive: #FF7A70;
   --destructive-foreground: #08171F;
@@ -98,16 +99,16 @@
   --warning: #F4B63F;
   --warning-soft: #3F2F0B;
   --danger-soft: #4A1E1A;
-  --border: #1D3B4A;
-  --input: #25495A;
-  --ring: #3FB8C6;
+  --border: #1E3340;
+  --input: #294352;
+  --ring: #4DBBC9;
 
   --chart-1: #3FB8C6;
   --chart-2: #F4B63F;
   --chart-3: #4CC38A;
   --chart-4: #B79AE0;
   --chart-5: #FF7A70;
-  --sidebar: #0E2330;
+  --sidebar: #0D1B24;
   --sidebar-foreground: #E8F1F4;
   --sidebar-primary: #3FB8C6;
   --sidebar-primary-foreground: #08171F;
@@ -123,10 +124,8 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* The screens use Tailwind's zinc and emerald: map them onto the brand (cool ink greys, teal). */
-  --color-zinc-50: #F3F7F8; --color-zinc-100: #E8EEF1; --color-zinc-200: #D5E0E5; --color-zinc-300: #C5D3DA; --color-zinc-400: #9DB4C1;
-  --color-zinc-500: #6B8393; --color-zinc-600: #4F6677; --color-zinc-700: #25495A; --color-zinc-800: #1D3B4A; --color-zinc-900: #0E2330; --color-zinc-950: #08171F;
-  --color-emerald-50: #E6F3F5; --color-emerald-100: #CDE6EA; --color-emerald-200: #A8D4DA; --color-emerald-300: #7CC0C9; --color-emerald-400: #3FB8C6;
-  --color-emerald-500: #1F8E9C; --color-emerald-600: #0A6C7A; --color-emerald-700: #085966; --color-emerald-800: #074753; --color-emerald-900: #0A3541; --color-emerald-950: #08222B;
+  --color-zinc-50: #F6F7F5; --color-zinc-100: #EEF0EE; --color-zinc-200: #E0E5E5; --color-zinc-300: #C9D2D4; --color-zinc-400: #9FB0B8; --color-zinc-500: #6F8089; --color-zinc-600: #505F6A; --color-zinc-700: #2B4655; --color-zinc-800: #1E3340; --color-zinc-900: #101F29; --color-zinc-950: #0A141B;
+  --color-emerald-50: #E8F2F3; --color-emerald-100: #CFE5E8; --color-emerald-200: #A9D2D8; --color-emerald-300: #7DBBC4; --color-emerald-400: #4DBBC9; --color-emerald-500: #1F8E9C; --color-emerald-600: #0B5F6B; --color-emerald-700: #094E58; --color-emerald-800: #073E47; --color-emerald-900: #072F37; --color-emerald-950: #061F25;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -166,9 +165,9 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   --color-brand-ink: #0B2A3C;
-  --color-brand-teal: #0A6C7A;
+  --color-brand-teal: #0B5F6B;
   --color-brand-teal-light: #3FB8C6;
-  --color-brand-gold: #F4B63F;
+  --color-brand-gold: #C9973A;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: var(--radius);
@@ -197,6 +196,7 @@
   bdi, .num { unicode-bidi: isolate; }
   .num { font-variant-numeric: tabular-nums lining-nums; }
 
+  h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
@@ -204,6 +204,10 @@
 }
 
 /* ---------- BRAND UTILITIES ---------- */
+@layer utilities {
+  .shadow-soft { box-shadow: var(--shadow-soft); }
+}
+
 @layer components {
   /* The one signature element: a card edge with tear-off notches, used on voucher previews and plan cards. */
   .kart-ticket {

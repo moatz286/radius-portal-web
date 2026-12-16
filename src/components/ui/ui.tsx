@@ -5,7 +5,7 @@ import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactN
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ');
 
 const VARIANTS = {
-  primary: 'bg-emerald-600 text-white hover:bg-emerald-700 disabled:bg-emerald-600/50',
+  primary: 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 disabled:bg-emerald-600/50',
   secondary: 'border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800',
   danger: 'bg-red-600 text-white hover:bg-red-700 disabled:bg-red-600/50',
   ghost: 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800',
@@ -82,7 +82,7 @@ export function SelectField({ label, hint, error, children, fieldClassName, ...p
 }
 
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div {...props} className={cx('rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900', className)} />;
+  return <div {...props} className={cx('rounded-2xl border border-zinc-200 shadow-soft bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900', className)} />;
 }
 
 const TONES = {

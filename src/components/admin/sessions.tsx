@@ -38,7 +38,7 @@ function Row({ s, open }: { s: LiveSession; open: boolean }) {
     },
   });
   return (
-    <li className="rounded-2xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
+    <li className="rounded-2xl border border-zinc-200 shadow-soft bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span dir="ltr" className="font-mono text-lg font-semibold">{s.voucher ?? '—'}</span>
         {s.planCode && <Badge>{s.planCode}</Badge>}

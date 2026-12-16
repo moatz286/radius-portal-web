@@ -44,7 +44,7 @@ export function LoginForm() {
   const wrong = login.error instanceof ApiError && login.error.status === 401;
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+    <form onSubmit={submit} className="flex flex-col gap-4 rounded-2xl border border-zinc-200 shadow-soft bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
       <div>
         <h1 className="text-2xl font-semibold">{t('title')}</h1>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{t('subtitle')}</p>

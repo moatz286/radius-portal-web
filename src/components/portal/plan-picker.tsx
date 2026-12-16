@@ -60,7 +60,7 @@ export function PlanPicker({ tenant, info, grid = false }: { tenant: string; inf
           const price = `${formatAmount(plan.price, locale)} ${info.currency}`;
           const busy = buy.isPending && choosing === plan.id;
           return (
-            <li key={plan.id} className="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
+            <li key={plan.id} className="rounded-2xl border border-zinc-200 shadow-soft p-5 dark:border-zinc-800">
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="text-lg font-semibold">{plan.name}</h2>
                 <span className="font-semibold" dir="ltr">{price}</span>
