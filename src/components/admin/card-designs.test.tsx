@@ -67,6 +67,23 @@ describe('card designs', () => {
     expect(JSON.parse(calls.find((c) => c.init?.method === 'PATCH')!.init!.body as string).config.positions).toEqual({ code: { x: 60, y: 52 } });
   });
 
+  it('fills the size settings from the small, medium and large buttons', async () => {
+    const { calls } = stubApi(on('GET', /card-designs$/, { body: [] }), on('POST', /card-designs$/, { body: plain }));
+    renderScreen(<CardDesignsScreen />);
+    await screen.findByText('No designs yet');
+    fireEvent.click(screen.getAllByRole('button', { name: 'New design' })[0]!);
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Mini' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Small card' }));
+    expect((screen.getByLabelText('Card width (mm)') as HTMLInputElement).value).toBe('40');
+    fireEvent.click(screen.getByRole('button', { name: 'Medium card' }));
+    expect((screen.getByLabelText('Card width (mm)') as HTMLInputElement).value).toBe('55');
+    fireEvent.click(screen.getByRole('button', { name: 'Large card' }));
+    expect((screen.getByLabelText('Card width (mm)') as HTMLInputElement).value).toBe('62');
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(calls.some((c) => c.init?.method === 'POST')).toBe(true));
+    expect(JSON.parse(calls.find((c) => c.init?.method === 'POST')!.init!.body as string).config).toMatchObject({ columns: 3, cardWidthMm: 62, cardHeightMm: 38, codeFontPt: 14, showQr: true });
+  });
+
   it('makes another design the default', async () => {
     const other = { ...plain, id: 'd2', name: 'Roll', isDefault: false };
     const { calls } = stubApi(on('GET', /card-designs$/, { body: [plain, other] }), on('PATCH', /card-designs\/d2$/, { body: other }));

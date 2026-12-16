@@ -12,6 +12,12 @@ import { useScope } from './auth';
 import { DesignPlacer } from './design-placer';
 import { NeedsTenant } from './shell';
 
+const PRESETS = {
+  small: { columns: 4, cardWidthMm: 40, cardHeightMm: 25, gapMm: 3, codeFontPt: 9, showQr: false, title: '', footer: '' },
+  medium: { columns: 3, cardWidthMm: 55, cardHeightMm: 32, gapMm: 3, codeFontPt: 11, showQr: true },
+  large: { columns: 3, cardWidthMm: 62, cardHeightMm: 38, gapMm: 3, codeFontPt: 14, showQr: true },
+} as const;
+
 const DEFAULTS: DesignConfig = {
   columns: 3, cardWidthMm: 62, cardHeightMm: 38, gapMm: 3, backgroundColor: '#ffffff', textColor: '#111111', accentColor: '#0b5ed7',
   title: '', footer: '', fields: ['planName', 'price', 'validity'], codeLabel: 'Code', currency: '', codeFontPt: 16, border: true, radiusMm: 2, showQr: false, positions: {}, forPlanId: null,
@@ -101,6 +107,16 @@ function DesignForm({ design, onClose }: { design?: CardDesign; onClose: () => v
         <SelectField label={t('layout')} value={layout} onChange={(e) => setLayout(e.target.value as BatchLayout)}>
           {LAYOUTS.map((l) => <option key={l} value={l}>{t(`layouts.${l}`)}</option>)}
         </SelectField>
+        {layout === 'A4' && (
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('presets.label')}>
+            <span className="text-sm font-medium">{t('presets.label')}</span>
+            {(['small', 'medium', 'large'] as const).map((k) => (
+              <button key={k} type="button" className="min-h-11 rounded-md border border-zinc-400 px-3 text-sm" onClick={() => setC((cur) => ({ ...cur, ...PRESETS[k] }))}>
+                {t(`presets.${k}`)}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-3">
           {layout === 'A4' && <TextField label={t('columns')} inputMode="numeric" ltr {...cols} />}
           <TextField label={t('cardWidth')} inputMode="decimal" ltr {...w} />

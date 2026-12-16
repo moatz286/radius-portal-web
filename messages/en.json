@@ -1623,7 +1623,13 @@
       "keep": "Keep it",
       "empty": "No designs yet",
       "emptyHint": "Without one, cards print in a plain design.",
-      "cardTitle": "Title line"
+      "cardTitle": "Title line",
+      "presets": {
+        "label": "Fill in the settings",
+        "small": "Small card",
+        "medium": "Medium card",
+        "large": "Large card"
+      }
     },
     "gateway": {
       "title": "Online payments",
