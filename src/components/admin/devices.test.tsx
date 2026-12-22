@@ -140,6 +140,16 @@ describe('editing, the script and the secret', () => {
     expect(JSON.parse(String(calls.find((c) => c.init?.method === 'PATCH')!.init?.body))).toEqual({ shortname: 'Renamed', isActive: false });
   });
 
+  it('asks before deleting a device, then sends DELETE', async () => {
+    const { calls } = stubApi(list(device()), on('DELETE', /\/api\/v1\/nas\/\d+$/, { status: 200, body: { deleted: true } }));
+    renderScreen(<DevicesScreen />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    const d = screen.getByRole('dialog');
+    expect(calls.some((c) => c.init?.method === 'DELETE')).toBe(false);
+    fireEvent.click(within(d).getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(calls.some((c) => c.init?.method === 'DELETE')).toBe(true));
+  });
+
   it('removes the saved router password with null', async () => {
     const { calls } = stubApi(list(device()), on('PATCH', /\/nas\/7$/, { body: device() }));
     renderScreen(<DevicesScreen />);
