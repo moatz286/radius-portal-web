@@ -143,7 +143,7 @@ export function Shell({ nav, namespace, children }: { nav: NavItem[]; namespace:
         className={cx(
           'fixed inset-y-0 start-0 z-50 w-72 max-w-[85vw] overflow-y-auto overscroll-contain border-sidebar-border bg-gradient-to-b from-sidebar to-[#071620] p-3 text-sidebar-foreground shadow-xl transition-transform duration-200',
           'md:sticky md:top-0 md:z-auto md:h-dvh md:w-60 md:max-w-none md:shrink-0 md:translate-x-0 md:border-e md:shadow-none md:visible',
-          open ? 'translate-x-0' : 'invisible ltr:-translate-x-full rtl:translate-x-full',
+          open ? 'translate-x-0' : 'max-md:invisible max-md:ltr:-translate-x-full max-md:rtl:translate-x-full',
         )}
       >
         <div className="mb-3 flex items-center justify-between px-2">
