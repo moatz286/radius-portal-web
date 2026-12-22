@@ -92,6 +92,9 @@ function DeviceForm({ device, onClose, onCreated }: { device: NasDevice | null; 
   const [shortname, setShortname] = useState(device?.shortname ?? '');
   const [tunnelIp, setTunnelIp] = useState(device?.tunnelIp ?? '');
   const [key, setKey] = useState(device?.wgPublicKey ?? '');
+  // A new router needs only a name: the server makes its key and address and puts them in the script. Own key is for the few who already have one.
+  const [own, setOwn] = useState(false);
+  const manual = editing || own;
   const [description, setDescription] = useState(device?.description ?? '');
   const [apiUser, setApiUser] = useState(device?.apiUser ?? '');
   const [apiPassword, setApiPassword] = useState('');
@@ -102,8 +105,8 @@ function DeviceForm({ device, onClose, onCreated }: { device: NasDevice | null; 
   const groups = useQuery({ queryKey: ['nas-groups', tenantId], queryFn: () => listNasGroups(tenantId) });
   const port = Number(toWesternDigits(apiPort));
   const portOk = Number.isInteger(port) && port >= 1 && port <= 65535;
-  const keyOk = WG_KEY.test(key.trim());
-  const ipOk = editing || IPV4.test(tunnelIp.trim());
+  const keyOk = !manual || WG_KEY.test(key.trim());
+  const ipOk = !manual || editing || IPV4.test(tunnelIp.trim());
   const passwordNeedsUser = !!apiPassword && !apiUser.trim();
   const valid = !!shortname.trim() && keyOk && ipOk && portOk && !passwordNeedsUser;
 
@@ -111,7 +114,7 @@ function DeviceForm({ device, onClose, onCreated }: { device: NasDevice | null; 
     mutationFn: async () => {
       if (!device) {
         return createNas({
-          tenantId, shortname: shortname.trim(), tunnelIp: tunnelIp.trim(), wgPublicKey: key.trim(), description: description.trim() || undefined, groupId: groupId || undefined,
+          tenantId, shortname: shortname.trim(), ...(own && { tunnelIp: tunnelIp.trim(), wgPublicKey: key.trim() }), description: description.trim() || undefined, groupId: groupId || undefined,
           apiUser: apiUser.trim() || undefined, apiPassword: apiPassword || undefined, apiPort: port,
         });
       }
@@ -141,8 +144,18 @@ function DeviceForm({ device, onClose, onCreated }: { device: NasDevice | null; 
     <Modal title={editing ? t('edit') : t('add')} onClose={onClose} closeLabel={tc('actions.close')}>
       <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (valid) save.mutate(); }}>
         <TextField label={t('name')} value={shortname} maxLength={60} onChange={(e) => setShortname(e.target.value)} />
-        <TextField label={t('tunnelIp')} hint={editing ? t('tunnelIpFixed') : t('tunnelIpHint')} ltr inputMode="decimal" disabled={editing} value={tunnelIp} onChange={(e) => setTunnelIp(toWesternDigits(e.target.value).replace(/[^\d.]/g, ''))} error={tunnelIp && !ipOk ? t('tunnelIpHint') : null} />
-        <TextField label={t('wgKey')} hint={t('wgKeyHint')} ltr value={key} onChange={(e) => setKey(e.target.value)} error={key && !keyOk ? t('wgKeyHint') : null} />
+        {!editing && (
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input type="checkbox" checked={own} onChange={(e) => setOwn(e.target.checked)} className="h-5 w-5" />
+            {t('ownKey')}
+          </label>
+        )}
+        {manual && (
+          <>
+            <TextField label={t('tunnelIp')} hint={editing ? t('tunnelIpFixed') : t('tunnelIpHint')} ltr inputMode="decimal" disabled={editing} value={tunnelIp} onChange={(e) => setTunnelIp(toWesternDigits(e.target.value).replace(/[^\d.]/g, ''))} error={tunnelIp && !ipOk ? t('tunnelIpHint') : null} />
+            <TextField label={t('wgKey')} hint={t('wgKeyHint')} ltr value={key} onChange={(e) => setKey(e.target.value)} error={key && !keyOk ? t('wgKeyHint') : null} />
+          </>
+        )}
         <TextField label={t('description')} value={description} maxLength={200} onChange={(e) => setDescription(e.target.value)} />
         {(groups.data?.length ?? 0) > 0 && (
           <SelectField label={t('group')} value={groupId} onChange={(e) => setGroupId(e.target.value)}>
