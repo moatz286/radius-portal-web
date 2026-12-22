@@ -141,14 +141,14 @@ export function Shell({ nav, namespace, children }: { nav: NavItem[]; namespace:
         id="main-nav"
         aria-label={t('shell.navigation')}
         className={cx(
-          'fixed inset-y-0 start-0 z-50 w-72 max-w-[85vw] overflow-y-auto overscroll-contain border-zinc-200 bg-white p-3 shadow-xl transition-transform duration-200 dark:border-zinc-800 dark:bg-zinc-900',
+          'fixed inset-y-0 start-0 z-50 w-72 max-w-[85vw] overflow-y-auto overscroll-contain border-sidebar-border bg-gradient-to-b from-sidebar to-[#071620] p-3 text-sidebar-foreground shadow-xl transition-transform duration-200',
           'md:sticky md:top-0 md:z-auto md:h-dvh md:w-60 md:max-w-none md:shrink-0 md:translate-x-0 md:border-e md:shadow-none md:visible',
           open ? 'translate-x-0' : 'max-md:invisible max-md:ltr:-translate-x-full max-md:rtl:translate-x-full',
         )}
       >
         <div className="mb-3 flex items-center justify-between px-2">
-          <BrandLogo locale={locale} name={t('shell.brand')} className="h-9 w-auto" />
-          <button type="button" onClick={() => setOpen(false)} aria-label={t('actions.close')} className="inline-flex h-11 w-11 items-center justify-center rounded-xl hover:bg-zinc-100 md:hidden dark:hover:bg-zinc-800">
+          <BrandLogo locale={locale} name={t('shell.brand')} onDark className="h-9 w-auto" />
+          <button type="button" onClick={() => setOpen(false)} aria-label={t('actions.close')} className="inline-flex h-11 w-11 items-center justify-center rounded-xl hover:bg-sidebar-accent md:hidden">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
@@ -161,7 +161,7 @@ export function Shell({ nav, namespace, children }: { nav: NavItem[]; namespace:
                   href={n.href}
                   onClick={() => setOpen(false)}
                   aria-current={active ? 'page' : undefined}
-                  className={cx('flex min-h-11 items-center rounded-xl px-3 text-sm font-medium', active ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100' : 'hover:bg-zinc-100 dark:hover:bg-zinc-800')}
+                  className={cx('flex min-h-11 items-center rounded-xl px-3 text-sm font-medium', active ? 'bg-sidebar-primary/15 text-sidebar-primary shadow-[inset_3px_0_0_0_var(--accent)] rtl:shadow-[inset_-3px_0_0_0_var(--accent)]' : 'text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-foreground')}
                 >
                   {tn(n.key as 'dashboard')}
                   {(badges[n.key] ?? 0) > 0 && <span className="ms-auto min-w-6 rounded-full bg-red-600 px-2 py-0.5 text-center text-xs font-bold text-white" aria-label={t('shell.badge', { count: badges[n.key]! })}>{badges[n.key]}</span>}
@@ -170,15 +170,15 @@ export function Shell({ nav, namespace, children }: { nav: NavItem[]; namespace:
             );
           })}
         </ul>
-        <div className="mt-4 flex flex-col gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
-          <p dir="ltr" className="truncate px-2 text-start text-xs text-zinc-600 dark:text-zinc-400" title={user.email}>
+        <div className="mt-4 flex flex-col gap-2 border-t border-sidebar-border pt-3">
+          <p dir="ltr" className="truncate px-2 text-start text-xs text-sidebar-foreground/70" title={user.email}>
             {user.email}
           </p>
-          <p className="px-2 text-xs text-zinc-600 dark:text-zinc-400">{t(`roles.${user.role}` as 'roles.TENANT_ADMIN')}</p>
-          <Link href={pathname} locale={other} lang={other} className="flex min-h-11 items-center rounded-xl border border-zinc-300 px-3 text-sm dark:border-zinc-700">
+          <p className="px-2 text-xs text-sidebar-foreground/70">{t(`roles.${user.role}` as 'roles.TENANT_ADMIN')}</p>
+          <Link href={pathname} locale={other} lang={other} className="flex min-h-11 items-center rounded-xl border border-sidebar-border px-3 text-sm hover:bg-sidebar-accent">
             {t('shell.language')}
           </Link>
-          <Button variant="secondary" onClick={() => out.mutate()} disabled={out.isPending}>
+          <Button variant="secondary" className="border-sidebar-border bg-sidebar-accent text-sidebar-foreground hover:bg-sidebar-border dark:border-sidebar-border dark:bg-sidebar-accent dark:text-sidebar-foreground dark:hover:bg-sidebar-border" onClick={() => out.mutate()} disabled={out.isPending}>
             {t('shell.signOut')}
           </Button>
         </div>
