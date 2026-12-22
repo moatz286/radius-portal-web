@@ -140,7 +140,7 @@ export const updatePaymentSettings = (input: import('./admin-types').PaymentSett
 export const listSessions = (f: { tenantId?: string; state: 'open' | 'closed'; username?: string }, cursor?: string) => api<Page<LiveSession>>('sessions', { ...f, cursor, limit: 50 });
 export const disconnectSession = (id: string) => send<{ commandId: string; status: string }>('POST', `sessions/${id}/disconnect`);
 export const listNas = (tenantId?: string) => api<NasDevice[]>('nas', { tenantId });
-export interface DeviceInput { shortname: string; tunnelIp: string; wgPublicKey: string; description?: string; apiUser?: string; apiPassword?: string; apiPort?: number; groupId?: string; tenantId?: string }
+export interface DeviceInput { shortname: string; tunnelIp?: string; wgPublicKey?: string; description?: string; apiUser?: string; apiPassword?: string; apiPort?: number; groupId?: string; tenantId?: string }
 export const createNas = (input: DeviceInput) => send<CreatedDevice>('POST', 'nas', input);
 export type DeviceChanges = Partial<{ shortname: string; description: string | null; apiUser: string | null; apiPassword: string | null; apiPort: number; wgPublicKey: string; isActive: boolean; groupId: string | null }>;
 /** Any of the fields, at least one. The tunnel address cannot be changed. */

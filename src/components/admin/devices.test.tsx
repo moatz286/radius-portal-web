@@ -63,6 +63,7 @@ describe('adding a device', () => {
     const save = within(d).getByRole('button', { name: 'Save' }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
     fireEvent.change(within(d).getByLabelText('Name'), { target: { value: 'New router' } });
+    fireEvent.click(within(d).getByLabelText('I already have a WireGuard key and address (advanced)'));
     fireEvent.change(within(d).getByLabelText('Tunnel address'), { target: { value: '١٠.٢٠٠.١.٩' } }); // Arabic digits
     fireEvent.change(within(d).getByLabelText('WireGuard public key'), { target: { value: 'too short' } });
     expect(save.disabled).toBe(true);
@@ -81,12 +82,29 @@ describe('adding a device', () => {
     await waitFor(() => expect(screen.queryByTestId('radius-secret')).toBeNull()); // gone for good
   });
 
+  it('needs only a name: the server makes the key and address', async () => {
+    const created = { ...device({ id: 21, shortname: 'Easy' }), radiusSecret: 'SECRET123SECRET123SECRET1', routerosScript: script, missingSettings: [], note: 'Shown once' };
+    const { calls } = stubApi(list(), on('POST', /\/api\/v1\/nas$/, { status: 201, body: created }));
+    renderScreen(<DevicesScreen />);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Add a device' }))[0]);
+    const d = screen.getByRole('dialog');
+    expect(within(d).queryByLabelText('Tunnel address')).toBeNull();
+    expect(within(d).queryByLabelText('WireGuard public key')).toBeNull();
+    fireEvent.change(within(d).getByLabelText('Name'), { target: { value: 'Easy' } });
+    fireEvent.click(within(d).getByRole('button', { name: 'Save' }));
+    await screen.findByTestId('radius-secret');
+    const body = JSON.parse(String(calls.find((c) => c.init?.method === 'POST')!.init?.body));
+    expect(body.tunnelIp).toBeUndefined();
+    expect(body.wgPublicKey).toBeUndefined();
+  });
+
   it('will not take a router password without a user name', async () => {
     stubApi(list());
     renderScreen(<DevicesScreen />);
     fireEvent.click((await screen.findAllByRole('button', { name: 'Add a device' }))[0]);
     const d = screen.getByRole('dialog');
     fireEvent.change(within(d).getByLabelText('Name'), { target: { value: 'R' } });
+    fireEvent.click(within(d).getByLabelText('I already have a WireGuard key and address (advanced)'));
     fireEvent.change(within(d).getByLabelText('Tunnel address'), { target: { value: '10.200.1.9' } });
     fireEvent.change(within(d).getByLabelText('WireGuard public key'), { target: { value: KEY } });
     fireEvent.change(within(d).getByLabelText('Password'), { target: { value: 'x' } });
@@ -100,6 +118,7 @@ describe('adding a device', () => {
     fireEvent.click((await screen.findAllByRole('button', { name: 'Add a device' }))[0]);
     const d = screen.getByRole('dialog');
     fireEvent.change(within(d).getByLabelText('Name'), { target: { value: 'R' } });
+    fireEvent.click(within(d).getByLabelText('I already have a WireGuard key and address (advanced)'));
     fireEvent.change(within(d).getByLabelText('Tunnel address'), { target: { value: '10.200.1.9' } });
     fireEvent.change(within(d).getByLabelText('WireGuard public key'), { target: { value: KEY } });
     fireEvent.click(within(d).getByRole('button', { name: 'Save' }));
