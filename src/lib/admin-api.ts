@@ -145,6 +145,7 @@ export const createNas = (input: DeviceInput) => send<CreatedDevice>('POST', 'na
 export type DeviceChanges = Partial<{ shortname: string; description: string | null; apiUser: string | null; apiPassword: string | null; apiPort: number; wgPublicKey: string; isActive: boolean; groupId: string | null }>;
 /** Any of the fields, at least one. The tunnel address cannot be changed. */
 export const updateNas = (id: number, changes: DeviceChanges) => send<NasDevice>('PATCH', `nas/${id}`, changes);
+export const deleteNas = (id: number) => send<unknown>('DELETE', `nas/${id}`);
 export const rotateNasSecret = (id: number) => send<RotatedSecret>('POST', `nas/${id}/rotate-secret`);
 export const getProvision = (id: number) => api<Provision>(`nas/${id}/provision`);
 

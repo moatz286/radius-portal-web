@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { createNas, getProvision, listNas, listNasGroups, rotateNasSecret, updateNas, type DeviceChanges } from '@/lib/admin-api';
+import { createNas, deleteNas, getProvision, listNas, listNasGroups, rotateNasSecret, updateNas, type DeviceChanges } from '@/lib/admin-api';
 import { ApiError } from '@/lib/api-client';
 import type { CreatedDevice, DeviceHealthStatus, DeviceSecret, NasDevice } from '@/lib/admin-types';
 import { describeDuration } from '@/lib/format';
@@ -193,7 +193,7 @@ function DeviceForm({ device, onClose, onCreated }: { device: NasDevice | null; 
   );
 }
 
-function Row({ d, onEdit, onScript, onRotate }: { d: NasDevice; onEdit: () => void; onScript: () => void; onRotate: () => void }) {
+function Row({ d, onEdit, onScript, onRotate, onDelete }: { d: NasDevice; onEdit: () => void; onScript: () => void; onRotate: () => void; onDelete: () => void }) {
   const t = useTranslations('Admin.devices');
   const locale = useLocale();
   const p = d.probe;
@@ -223,6 +223,7 @@ function Row({ d, onEdit, onScript, onRotate }: { d: NasDevice; onEdit: () => vo
           <Button variant="secondary" onClick={onEdit}>{t('edit')}</Button>
           <Button variant="secondary" onClick={onScript}>{t('script')}</Button>
           <Button variant="secondary" onClick={onRotate}>{t('rotate')}</Button>
+          <Button variant="danger" onClick={onDelete}>{t('delete')}</Button>
         </div>
       </Card>
     </li>
@@ -238,12 +239,20 @@ function Devices() {
   const [form, setForm] = useState<NasDevice | 'new' | null>(null);
   const [script, setScript] = useState<NasDevice | null>(null);
   const [rotating, setRotating] = useState<NasDevice | null>(null);
+  const [deleting, setDeleting] = useState<NasDevice | null>(null);
   const [secret, setSecret] = useState<{ secret: DeviceSecret; intro: string } | null>(null);
   const rotate = useMutation({
     mutationFn: (d: NasDevice) => rotateNasSecret(d.id),
     onSuccess: (r, d) => {
       setRotating(null);
       setSecret({ secret: r, intro: t('rotatedIntro', { name: d.shortname }) });
+      void qc.invalidateQueries({ queryKey: ['nas'] });
+    },
+  });
+  const remove = useMutation({
+    mutationFn: (d: NasDevice) => deleteNas(d.id),
+    onSuccess: () => {
+      setDeleting(null);
       void qc.invalidateQueries({ queryKey: ['nas'] });
     },
   });
@@ -255,7 +264,7 @@ function Devices() {
       {q.data?.length === 0 && <EmptyState title={t('empty')} hint={t('emptyHint')} action={<Button onClick={() => setForm('new')}>{t('add')}</Button>} />}
       <ul className="flex flex-col gap-2">
         {q.data?.map((d) => (
-          <Row key={d.id} d={d} onEdit={() => setForm(d)} onScript={() => setScript(d)} onRotate={() => setRotating(d)} />
+          <Row key={d.id} d={d} onEdit={() => setForm(d)} onScript={() => setScript(d)} onRotate={() => setRotating(d)} onDelete={() => setDeleting(d)} />
         ))}
       </ul>
       {form && <DeviceForm device={form === 'new' ? null : form} onClose={() => setForm(null)} onCreated={(c) => { setForm(null); setSecret({ secret: c, intro: t('createdIntro', { name: c.shortname }) }); }} />}
@@ -268,6 +277,18 @@ function Devices() {
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setRotating(null)}>{tc('actions.cancel')}</Button>
               <Button variant="danger" onClick={() => rotate.mutate(rotating)} disabled={rotate.isPending}>{t('rotate')}</Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+      {deleting && (
+        <Modal title={t('deleteTitle', { name: deleting.shortname })} onClose={() => { setDeleting(null); remove.reset(); }} closeLabel={tc('actions.close')}>
+          <div className="flex flex-col gap-4">
+            <p className="text-sm">{t('deleteBody')}</p>
+            <InlineError error={remove.error} />
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => { setDeleting(null); remove.reset(); }}>{tc('actions.cancel')}</Button>
+              <Button variant="danger" onClick={() => remove.mutate(deleting)} disabled={remove.isPending}>{t('delete')}</Button>
             </div>
           </div>
         </Modal>
