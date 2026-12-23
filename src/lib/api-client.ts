@@ -1,3 +1,4 @@
+import type { PlatformTier } from './platform-tiers';
 import type { PaymentStatus, PortalInfo, PurchaseReference, PortalPlan } from './portal-types';
 
 /** An error the API answered with, or a failure to reach it (status 0). */
@@ -72,6 +73,37 @@ export const uploadReceipt = (id: string, trxId: string, image: File) =>
     headers: { 'content-type': image.type },
     body: image,
   });
+
+/** The packages on offer to providers. Public. */
+export const listOfferedTiers = () => request<PlatformTier[]>('/platform/tiers', { cache: 'no-store' });
+
+// ---- the customer's own account (docs/frontend-api.md, "Customer app")
+export interface CustomerAccount {
+  username: string;
+  fullName: string;
+  status: string;
+  plan: { code: string; name: string; price: string } | null;
+  expiresAt: string | null;
+  daysLeft: number | null;
+  /** Credit when positive, what they owe when negative. */
+  balance: string;
+  permissions: { viewUsage: boolean; viewLedger: boolean; renew: boolean; buyAddOns: boolean; changePassword: boolean };
+}
+export interface CustomerEntry { id: string; kind: string; amount: string; balanceAfter: string; createdAt: string }
+export interface CustomerAddOn { id: string; name: string; price: string; extraMiB: number | null; extraSeconds: number | null }
+
+const as = (token: string, init: RequestInit = {}): RequestInit => ({ cache: 'no-store', ...init, headers: { ...(init.headers as Record<string, string>), authorization: `Bearer ${token}` } });
+const once = (token: string, key: string, data: unknown): RequestInit => {
+  const init = json(data);
+  return as(token, { ...init, headers: { ...(init.headers as Record<string, string>), 'idempotency-key': key } });
+};
+export const customerLogin = (username: string, password: string) => request<{ accessToken: string }>('/app/login', json({ username, password }));
+export const customerMe = (token: string) => request<CustomerAccount>('/app/me', as(token));
+export const customerLedger = (token: string, cursor?: string) => request<{ balance: string; items: CustomerEntry[]; nextCursor: string | null }>(`/app/ledger?limit=20${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`, as(token));
+export const customerRenew = (token: string, key: string) => request<{ balance: string }>('/app/renew', once(token, key, { periods: 1 }));
+export const customerAddOns = (token: string) => request<CustomerAddOn[]>('/app/addons', as(token));
+export const customerBuyAddOn = (token: string, addOnId: string, key: string) => request<{ balance: string }>('/app/addons', once(token, key, { addOnId }));
+export const customerPassword = (token: string, currentPassword: string, newPassword: string) => request<{ changed: boolean }>('/app/password', as(token, json({ currentPassword, newPassword })));
 
 export interface RegisterInput { companyName: string; contactName: string; email: string; phone: string; password: string; tier: string; desiredSlug?: string; website?: string }
 /** A company creates its own provider account with the package it chose. Public. */

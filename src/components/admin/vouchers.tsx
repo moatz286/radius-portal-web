@@ -4,7 +4,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { SendCard } from './send-card';
-import { createBatch, fetchBatchPdf, fetchBatchPrintPage, listCardDesigns, deleteVouchers, importCards, disableVoucher, enableVoucher, exportVouchers, listPlans, listResellers, listVouchers, type VoucherFilter } from '@/lib/admin-api';
+import { createBatch, fetchBatchPdf, fetchBatchPrintPage, listCardDesigns, deleteVouchers, importCards, disableVoucher, enableVoucher, reissueVoucher, exportVouchers, listPlans, listResellers, listVouchers, type VoucherFilter } from '@/lib/admin-api';
 import { VOUCHER_STATUSES, type VoucherView, type BatchLayout, type CreatedBatch, type Plan, type Voucher, type VoucherStatus } from '@/lib/admin-types';
 import { downloadBlob, downloadText, toCsv } from '@/lib/csv';
 import { formatDateTime, khartoumDay } from '@/lib/khartoum';
@@ -148,15 +148,42 @@ function BatchModal({ onClose }: { onClose: () => void }) {
   );
 }
 
+function ReissueModal({ code, onClose }: { code: string; onClose: () => void }) {
+  const t = useTranslations('Admin.vouchers.reissue');
+  const tc = useTranslations('Admin');
+  const run = useMutation({ mutationFn: () => reissueVoucher(code) });
+  return (
+    <Modal title={t('title')} onClose={onClose} closeLabel={tc('actions.close')}>
+      <div className="flex flex-col gap-4">
+        {run.data ? (
+          <div role="status" className="flex flex-col gap-2">
+            <p className="text-sm">{t('done', { code })}</p>
+            <p dir="ltr" className="rounded-xl bg-zinc-100 p-3 text-center font-mono text-xl font-semibold dark:bg-zinc-800">{run.data.code}</p>
+          </div>
+        ) : (
+          <p className="text-sm">{t('body', { code })}</p>
+        )}
+        <InlineError error={run.error} />
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>{tc('actions.close')}</Button>
+          {!run.data && <Button onClick={() => run.mutate()} disabled={run.isPending}>{t('confirm')}</Button>}
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 function VoucherRow({ v, onChanged }: { v: Voucher; onChanged: () => void }) {
   const t = useTranslations('Admin.vouchers');
   const tc = useTranslations('Admin');
   const ts = useTranslations('Admin.voucherStatus');
   const locale = useLocale();
   const [confirm, setConfirm] = useState(false);
+  const [replacing, setReplacing] = useState(false);
   const revoke = useMutation({ mutationFn: () => disableVoucher(v.code), onSuccess: () => { setConfirm(false); onChanged(); } });
   const restore = useMutation({ mutationFn: () => enableVoucher(v.code), onSuccess: onChanged });
   const canRevoke = !v.deletedAt && (v.status === 'UNUSED' || v.status === 'ACTIVE');
+  const canReissue = !v.deletedAt && !!v.soldAt && !v.activatedAt && (v.status === 'UNUSED' || v.status === 'DISABLED');
   return (
     <li className="rounded-2xl border border-zinc-200 shadow-soft bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -179,6 +206,7 @@ function VoucherRow({ v, onChanged }: { v: Voucher; onChanged: () => void }) {
             {t('revoke')}
           </Button>
         )}
+        {canReissue && <Button variant="secondary" onClick={() => setReplacing(true)}>{t('reissue.button')}</Button>}
         {!v.deletedAt && v.status === 'DISABLED' && (
           <Button variant="secondary" onClick={() => restore.mutate()} disabled={restore.isPending}>
             {t('restore')}
@@ -186,6 +214,7 @@ function VoucherRow({ v, onChanged }: { v: Voucher; onChanged: () => void }) {
         )}
       </div>
       <InlineError error={restore.error} />
+      {replacing && <ReissueModal code={v.code} onClose={() => { setReplacing(false); onChanged(); }} />}
       {confirm && (
         <Modal title={t('revokeTitle')} onClose={() => setConfirm(false)} closeLabel={tc('actions.close')}>
           <div className="flex flex-col gap-4">

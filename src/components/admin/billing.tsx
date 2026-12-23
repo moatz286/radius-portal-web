@@ -3,11 +3,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { getBilling, listProviderInvoices, payProviderInvoice, setTenantBilling, voidProviderInvoice } from '@/lib/admin-api';
+import { getBilling, listProviderInvoices, payProviderInvoice, setTenantBilling, voidProviderInvoice, listAllTiers } from '@/lib/admin-api';
 import type { BillingView, ProviderInvoice, ProviderInvoiceStatus, Tenant } from '@/lib/admin-types';
 import { formatMoney } from '@/lib/format';
 import { formatDateTime } from '@/lib/khartoum';
-import { PLATFORM_TIERS } from '@/lib/platform-tiers';
+import { tierName } from '@/lib/platform-tiers';
 import { Modal } from '@/components/ui/modal';
 import { EmptyState, ErrorState, InlineError, LoadingBlock, PageHeader } from '@/components/ui/states';
 import { Badge, Button, Card, SelectField, TextField } from '@/components/ui/ui';
@@ -174,8 +174,11 @@ export function BillingModal({ tn, onClose }: { tn: Tenant; onClose: () => void 
   const cur = useQuery({ queryKey: ['billing', tn.id], queryFn: () => getBilling(tn.id) });
   const [tier, setTier] = useState<string | null>(null);
   const [price, setPrice] = useState<string | null>(null);
-  const chosen = tier ?? cur.data?.billing?.tier ?? PLATFORM_TIERS[0]!.code;
-  const priceText = price ?? (cur.data?.billing && tier === null ? cur.data.billing.price : String(PLATFORM_TIERS.find((x) => x.code === chosen)?.price ?? ''));
+  const tiers = useQuery({ queryKey: ['platform-tiers'], queryFn: listAllTiers });
+  // The ones on offer, and the one this provider is on even if it is no longer offered.
+  const packages = (tiers.data ?? []).filter((x) => x.isActive || x.code === cur.data?.billing?.tier);
+  const chosen = tier ?? cur.data?.billing?.tier ?? packages[0]?.code ?? '';
+  const priceText = price ?? (cur.data?.billing && tier === null ? cur.data.billing.price : String(packages.find((x) => x.code === chosen)?.price ?? ''));
   const priceNum = /^\d{1,10}(\.\d{1,2})?$/.test(priceText.trim()) ? Number(priceText) : NaN;
   const save = useMutation({
     mutationFn: () => setTenantBilling(tn.id, { tier: chosen, price: priceNum }),
@@ -194,12 +197,12 @@ export function BillingModal({ tn, onClose }: { tn: Tenant; onClose: () => void 
         {cur.data && (
           <>
             <SelectField label={t('package')} value={chosen} onChange={(e) => { setTier(e.target.value); setPrice(null); }}>
-              {PLATFORM_TIERS.map((x) => <option key={x.code} value={x.code}>{x.code} — {formatMoney(String(x.price), locale)}</option>)}
+              {packages.map((x) => <option key={x.code} value={x.code}>{tierName(x, locale)} — {formatMoney(x.price, locale)}</option>)}
             </SelectField>
             <TextField label={t('price')} hint={t('priceHint')} inputMode="decimal" ltr value={priceText} onChange={(e) => setPrice(e.target.value)} error={Number.isNaN(priceNum) ? t('priceInvalid') : null} />
           </>
         )}
-        <InlineError error={save.error} />
+        <InlineError error={save.error ?? tiers.error} />
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>{tc('actions.cancel')}</Button>
           <Button type="submit" disabled={!cur.data || Number.isNaN(priceNum) || save.isPending}>{tc('actions.save')}</Button>

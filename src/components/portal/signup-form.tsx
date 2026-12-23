@@ -1,10 +1,11 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { registerProvider } from '@/lib/api-client';
-import { PLATFORM_TIERS } from '@/lib/platform-tiers';
+import { tierName } from '@/lib/platform-tiers';
+import { useOfferedTiers } from './platform-pricing';
 import { Link } from '@/i18n/navigation';
 import { errorKey } from './errors';
 
@@ -13,14 +14,17 @@ const FIELD = 'min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3 p
 /** A company asks for a provider account. The hidden "website" field is for bots; people leave it empty. */
 export function SignupForm({ tier }: { tier?: string }) {
   const t = useTranslations('Portal.platform.form');
-  const tt = useTranslations('Portal.platform.tiers');
+  const locale = useLocale();
+  const tiers = useOfferedTiers();
   const e = useTranslations('Portal');
   const [f, setF] = useState({ companyName: '', contactName: '', email: '', phone: '', password: '', confirm: '', tier: tier ?? '', desiredSlug: '', website: '' });
   const [tried, setTried] = useState(false);
   const set = (k: keyof typeof f) => (ev: { target: { value: string } }) => setF({ ...f, [k]: ev.target.value });
   const slugOk = f.desiredSlug === '' || /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(f.desiredSlug);
   const passOk = f.password.length >= 12 && f.password === f.confirm;
-  const valid = f.tier && passOk && f.companyName.trim() && f.contactName.trim() && /.+@.+\..+/.test(f.email) && /^\+?[0-9 ()-]{7,20}$/.test(f.phone.trim()) && slugOk;
+  // A package from the link that is not on offer must be chosen again.
+  const tierOk = !!f.tier && (!tiers.data || tiers.data.some((x) => x.code === f.tier));
+  const valid = tierOk && passOk && f.companyName.trim() && f.contactName.trim() && /.+@.+\..+/.test(f.email) && /^\+?[0-9 ()-]{7,20}$/.test(f.phone.trim()) && slugOk;
   const send = useMutation({
     mutationFn: () => registerProvider({ companyName: f.companyName.trim(), contactName: f.contactName.trim(), email: f.email.trim(), phone: f.phone.trim(), password: f.password, tier: f.tier, desiredSlug: f.desiredSlug || undefined, website: f.website || undefined }),
   });
@@ -43,9 +47,9 @@ export function SignupForm({ tier }: { tier?: string }) {
       {label('email', t('email'), <input className={FIELD} type="email" dir="ltr" value={f.email} onChange={set('email')} aria-invalid={bad(!/.+@.+\..+/.test(f.email))} />)}
       {label('phone', t('phone'), <input className={FIELD} type="tel" dir="ltr" value={f.phone} onChange={set('phone')} aria-invalid={bad(!/^\+?[0-9 ()-]{7,20}$/.test(f.phone.trim()))} />)}
       {label('tier', t('tier'), (
-        <select className={FIELD} value={f.tier} onChange={set('tier')}>
+        <select className={FIELD} value={tierOk && tiers.data ? f.tier : ''} onChange={set('tier')}>
           <option value="">{t('pickTier')}</option>
-          {[...PLATFORM_TIERS].sort((a, b) => a.price - b.price).map((x) => <option key={x.code} value={x.code}>{tt(`${x.code}.name`)}</option>)}
+          {tiers.data?.map((x) => <option key={x.code} value={x.code}>{tierName(x, locale)}</option>)}
         </select>
       ))}
       {label('slug', t('slug'), <input className={FIELD} dir="ltr" autoComplete="off" value={f.desiredSlug} maxLength={40} onChange={(ev) => setF({ ...f, desiredSlug: ev.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} aria-invalid={bad(!slugOk)} />)}
