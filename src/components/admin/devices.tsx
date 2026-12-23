@@ -21,7 +21,8 @@ const TONE: Record<DeviceHealthStatus, 'good' | 'warn' | 'bad' | 'neutral'> = { 
 const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 const WG_KEY = /^[A-Za-z0-9+/]{43}=$/;
 /** The reasons the API gives for a health status that this screen has words for. Any other reason is shown as it is. */
-const KNOWN_REASONS = ['no_data'];
+const KNOWN_REASONS = ['no_data', 'probe_ok', 'accounting_recent', 'high_cpu', 'commands_failing', 'probe_failed', 'stale', 'tunnel_down', 'tunnel_never', 'login_refused', 'switched_off'];
+const isRouterAdmin = (user: string) => /^admin$/i.test(user.trim());
 
 function Uptime({ seconds }: { seconds: number }) {
   const u = useTranslations('Admin.units');
@@ -108,7 +109,8 @@ function DeviceForm({ device, onClose, onCreated }: { device: NasDevice | null; 
   const keyOk = !manual || WG_KEY.test(key.trim());
   const ipOk = !manual || editing || IPV4.test(tunnelIp.trim());
   const passwordNeedsUser = !!apiPassword && !apiUser.trim();
-  const valid = !!shortname.trim() && keyOk && ipOk && portOk && !passwordNeedsUser;
+  const adminUser = isRouterAdmin(apiUser);
+  const valid = !!shortname.trim() && keyOk && ipOk && portOk && !passwordNeedsUser && !adminUser;
 
   const save = useMutation({
     mutationFn: async () => {
@@ -166,7 +168,7 @@ function DeviceForm({ device, onClose, onCreated }: { device: NasDevice | null; 
         <fieldset className="flex flex-col gap-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
           <legend className="px-1 text-sm font-medium">{t('apiLogin')}</legend>
           <p className="text-xs text-zinc-600 dark:text-zinc-400">{t('apiLoginHint')}</p>
-          <TextField label={t('apiUser')} ltr autoComplete="off" value={apiUser} onChange={(e) => setApiUser(e.target.value)} />
+          <TextField label={t('apiUser')} ltr autoComplete="off" value={apiUser} onChange={(e) => setApiUser(e.target.value)} error={adminUser ? t('apiUserAdmin') : null} />
           <TextField label={t('apiPassword')} hint={editing && device.hasApiPassword ? t('apiPasswordKeep') : undefined} type="password" ltr autoComplete="new-password" disabled={removePassword} value={apiPassword} onChange={(e) => setApiPassword(e.target.value)} error={passwordNeedsUser ? t('apiPasswordNeedsUser') : null} />
           {editing && device.hasApiPassword && (
             <label className="flex min-h-11 items-center gap-2 text-sm">

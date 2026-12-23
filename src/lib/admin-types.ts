@@ -692,6 +692,8 @@ export interface LoginAttempt {
   device: string | null;
   /** What the name belongs to now (usually explains a rejection); null for a name that belongs to nobody. */
   account: { kind: 'VOUCHER' | 'SUBSCRIBER'; status: string; planCode: string | null } | null;
+  /** The likeliest cause of a rejection; null when accepted. */
+  reason?: string | null;
 }
 
 export interface DistributorItem {

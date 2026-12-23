@@ -121,7 +121,8 @@
       "payTo": "Pay to",
       "haveVoucher": "I have a voucher",
       "voucherTitle": "Already have a voucher?",
-      "voucherBody": "Connect to the Wi-Fi and open the login page. Enter your voucher code as both the username and the password. Time starts counting from your first use."
+      "voucherBody": "Connect to the Wi-Fi and open the login page. Enter your voucher code as both the username and the password. Time starts counting from your first use.",
+      "accountLink": "My account and balance"
     },
     "platform": {
       "brand": "KartNet Sudan",
@@ -166,41 +167,6 @@
       },
       "pricingTitle": "Packages",
       "pricingSubtitle": "Choose by the number of subscribers you serve. Every package comes with a free gift of extra subscribers and cards.",
-      "tiers": {
-        "P100": {
-          "name": "100 subscribers plan"
-        },
-        "P150": {
-          "name": "150 subscribers plan"
-        },
-        "P200": {
-          "name": "200 subscribers plan"
-        },
-        "P250": {
-          "name": "250 subscribers plan"
-        },
-        "P350": {
-          "name": "350 subscribers plan"
-        },
-        "P400": {
-          "name": "400 subscribers plan"
-        },
-        "P450": {
-          "name": "450 subscribers plan"
-        },
-        "BUSINESS": {
-          "name": "Business package"
-        },
-        "BUSINESS_PLUS": {
-          "name": "Business Plus package"
-        },
-        "DISTRIBUTORS": {
-          "name": "Distributors package"
-        },
-        "VIB": {
-          "name": "VIB distributors"
-        }
-      },
       "tierSubscribers": "{count} subscribers",
       "contactUs": "Contact us",
       "perMonth": "per month",
@@ -230,6 +196,50 @@
       "tierServers": "{count, plural, one {# server} other {# servers}}",
       "tierCards": "{count} cards",
       "tierGift": "Gift: +{subs} subscribers and +{cards} cards"
+    },
+    "account": {
+      "title": "My account",
+      "signInHint": "For subscribers: use the user name and password your provider gave you. Cards do not need an account.",
+      "username": "User name",
+      "password": "Password",
+      "signIn": "Sign in",
+      "signOut": "Sign out",
+      "balance": "Balance",
+      "owed": "You owe",
+      "noPlan": "No plan",
+      "active": "Active",
+      "inactive": "Not active",
+      "expires": "Ends {date}",
+      "renew": "Renew from my balance",
+      "renewConfirm": "Renew for one period for {price} from your balance?",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "addOns": "Extras",
+      "buy": "Buy",
+      "buyConfirm": "Buy {name} for {price} from your balance?",
+      "ledger": "Movements",
+      "ledgerEmpty": "No movements yet.",
+      "after": "Balance {balance}",
+      "more": "Show more",
+      "changePassword": "Change password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "newPasswordHint": "You will sign in again afterwards, and must use the new password for the internet too.",
+      "kind": {
+        "TOPUP": "Top-up",
+        "DEBT": "Debt recorded",
+        "RENEWAL": "Renewal",
+        "ADDON": "Extra",
+        "REFUND": "Refund"
+      },
+      "errors": {
+        "wrong": "The user name or password is wrong.",
+        "APP_NOT_ENABLED": "Your provider has not switched on customer accounts yet.",
+        "APP_ACCOUNT_LOCKED": "Too many wrong passwords. Try again in a few minutes.",
+        "APP_PERMISSION_DENIED": "Your provider has not allowed this.",
+        "SUBSCRIBER_DISABLED": "This account is stopped. Contact your provider.",
+        "SUBSCRIBER_BALANCE_INSUFFICIENT": "Your balance is not enough. Top it up with your provider."
+      }
     }
   },
   "Auth": {
@@ -285,7 +295,8 @@
       "hotspot": "Hotspot and store",
       "monitoring": "Monitoring",
       "support": "Support",
-      "news": "Notices"
+      "news": "Notices",
+      "tiers": "Platform packages"
     },
     "roles": {
       "SUPER_ADMIN": "Platform operator",
@@ -342,7 +353,8 @@
         "SUBSCRIBER_BALANCE_INSUFFICIENT": "The customer's balance is not enough ({available} available, {retailTotal} needed).",
         "LIMIT_REACHED": "Your package limit is reached. Upgrade your package to add more.",
         "TENANT_NOT_EMPTY": "This provider has customers, vouchers or payments, so it cannot be deleted. Suspend it instead.",
-        "OWNER_NOT_FOUND": "That platform owner does not exist."
+        "OWNER_NOT_FOUND": "That platform owner does not exist.",
+        "VOUCHER_NOT_REISSUABLE": "This card cannot be replaced: it was already used, was not sold, or was refunded or deleted. Sell a new one instead."
       }
     },
     "units": {
@@ -582,6 +594,13 @@
           "duplicate": "listed twice",
           "exists": "already exists"
         }
+      },
+      "reissue": {
+        "button": "Replace card",
+        "title": "Replace this card?",
+        "body": "{code} stops working at once and a new card takes its place. It is not a second sale and nothing is charged.",
+        "confirm": "Replace",
+        "done": "{code} no longer works. Give the customer this new card:"
       }
     },
     "sessions": {
@@ -816,7 +835,17 @@
         "disabled": "Disabled"
       },
       "reason": {
-        "no_data": "No information yet: the router has not been probed and has sent no accounting."
+        "no_data": "No information yet: the router has not been probed and has sent no accounting.",
+        "probe_ok": "The router answers health checks.",
+        "accounting_recent": "The router is reporting customer sessions.",
+        "high_cpu": "The router is working, but its processor is overloaded.",
+        "commands_failing": "The router is working, but it is not obeying disconnect commands. Check that UDP port 3799 is open to the platform.",
+        "probe_failed": "The tunnel gives no fault, but the router does not answer health checks. Check that api-ssl is on (port 8729) and the firewall lets the platform in, or paste the set-up script again.",
+        "stale": "No news from this router lately. It may be idle, or the platform has stopped checking.",
+        "tunnel_down": "The tunnel is down: the router is off, has no internet, or its network blocks UDP 51820. Cards cannot sign in until it is back.",
+        "tunnel_never": "The tunnel has never connected. Paste the set-up script on the router, and check that its network allows UDP 51820.",
+        "login_refused": "The router is reachable but refuses the saved user name or password. Choose New secret and paste the script it gives. Cards are not affected.",
+        "switched_off": "Switched off here."
       },
       "lastProbe": "Last probe",
       "probeFailed": "failed",
@@ -830,13 +859,13 @@
       "name": "Name",
       "tunnelIp": "Tunnel address",
       "ownKey": "I already have a WireGuard key and address (advanced)",
-        "tunnelIpHint": "The router's address inside the tunnel, such as 10.200.1.2.",
+      "tunnelIpHint": "The router's address inside the tunnel, such as 10.200.1.2.",
       "tunnelIpFixed": "The tunnel address is the device's identity and cannot be changed. Add a new device instead.",
       "wgKey": "WireGuard public key",
       "wgKeyHint": "44 characters, ending with =.",
       "description": "Description (optional)",
       "apiLogin": "Router login for health checks (optional)",
-      "apiLoginHint": "A read-only user on the router lets the platform read its version, uptime and CPU.",
+      "apiLoginHint": "Leave this empty: the platform makes a separate read-only user and puts it in the set-up script. Never type the router's admin user here.",
       "apiUser": "User name",
       "apiPassword": "Password",
       "apiPasswordKeep": "Leave empty to keep the current password.",
@@ -860,10 +889,11 @@
       "deleteTitle": "Delete {name}?",
       "deleteBody": "The router is removed from the platform and its tunnel and RADIUS access stop within about a minute. It is refused while customers are online through it. The router itself is not changed: remove its old settings there yourself.",
       "rotateTitle": "New secret for {name}?",
-      "rotateBody": "The router stops working with the platform until you put the new secret on it. You will see the new secret once.",
+      "rotateBody": "The router stops working with the platform until you paste the new set-up script on it. The script also renews the health-check login the platform made. You will see the new secret once.",
       "group": "Group",
       "noGroup": "No group",
-      "inGroup": "Group: {name}"
+      "inGroup": "Group: {name}",
+      "apiUserAdmin": "Do not use the router's own admin here. Leave this empty and the platform makes a separate read-only user."
     },
     "settings": {
       "title": "Settings",
@@ -1541,7 +1571,18 @@
       "account": "{kind} · {status} · plan {plan}",
       "unknown": "This name belongs to no one.",
       "empty": "No attempts found",
-      "emptyHint": "Try another name or period."
+      "emptyHint": "Try another name or period.",
+      "reason": {
+        "unknown_account": "This code is not in KartNet. If the card is from an older system, import it on the Vouchers page.",
+        "replaced": "This card was replaced by a new one. The customer must use the new code.",
+        "deleted": "This card or account was deleted.",
+        "disabled": "This card or account was stopped by an administrator.",
+        "expired": "The time on this card or account has ended.",
+        "depleted": "The data or hours on this card are used up.",
+        "refunded": "This card was refunded.",
+        "other_device": "The card is tied to another phone or computer.",
+        "check_password": "The account itself is fine. The password was wrong, or too many devices are already using it."
+      }
     },
     "deviceGroups": {
       "title": "Router groups",
@@ -1859,6 +1900,30 @@
       "exit": "Exit",
       "as": "Work as",
       "mainAdmin": "Main administrator"
+    },
+    "tiers": {
+      "title": "Platform packages",
+      "subtitle": "What providers can sign up to. A new price applies to new sign-ups; providers already on a package keep their price.",
+      "add": "Add a package",
+      "edit": "Edit",
+      "empty": "No packages yet",
+      "code": "Code",
+      "codeHint": "Capital letters, digits and _. It cannot be changed later.",
+      "codeTaken": "A package with this code already exists.",
+      "nameAr": "Name in Arabic",
+      "nameEn": "Name in English",
+      "price": "Monthly price (SDG)",
+      "priceHint": "Providers already on this package keep the price they have. Change theirs on the Providers page.",
+      "subscribers": "Subscribers",
+      "servers": "Routers",
+      "cards": "Cards a month",
+      "giftSubscribers": "Gift subscribers",
+      "giftCards": "Gift cards",
+      "invalid": "Enter a valid number.",
+      "offered": "Offered to new providers",
+      "on": "Offered",
+      "off": "Not offered",
+      "line": "{subscribers} subscribers (+{giftSubscribers}) · {cards} cards a month (+{giftCards}) · {servers} routers"
     }
   },
   "Pos": {

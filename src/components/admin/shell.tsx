@@ -51,6 +51,7 @@ export const ADMIN_NAV: NavItem[] = [
   { key: 'platform', href: '/system', roles: ['SUPER_ADMIN'] },
   { key: 'tenants', href: '/tenants', roles: ['SUPER_ADMIN'] },
   { key: 'invoices', href: '/provider-invoices', roles: ['SUPER_ADMIN'] },
+  { key: 'tiers', href: '/packages', roles: ['SUPER_ADMIN'] },
   { key: 'news', href: '/news', roles: ['SUPER_ADMIN'] },
   { key: 'signups', href: '/signup-requests', roles: ['SUPER_ADMIN'] },
 ];

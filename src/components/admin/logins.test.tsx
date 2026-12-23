@@ -5,7 +5,7 @@ import { renderScreen } from '@/test/admin';
 import { on, stubApi } from '@/test/render';
 import { LoginsScreen } from './logins';
 
-const no: LoginAttempt = { id: '2', username: 'ali.home', accepted: false, at: '2026-12-08T10:00:00Z', mac: 'AA:BB:CC:00:00:01', device: 'pppoe-in1', account: { kind: 'SUBSCRIBER', status: 'EXPIRED', planCode: 'HOME' } };
+const no: LoginAttempt = { id: '2', username: 'ali.home', accepted: false, at: '2026-12-08T10:00:00Z', mac: 'AA:BB:CC:00:00:01', device: 'pppoe-in1', account: { kind: 'SUBSCRIBER', status: 'EXPIRED', planCode: 'HOME' }, reason: 'expired' };
 const yes: LoginAttempt = { id: '1', username: 'ABC123', accepted: true, at: '2026-12-08T09:00:00Z', mac: null, device: null, account: null };
 
 describe('login attempts', () => {
@@ -14,6 +14,7 @@ describe('login attempts', () => {
     renderScreen(<LoginsScreen />);
     expect(await screen.findByText('ali.home')).toBeTruthy();
     expect(screen.getByText('Customer · EXPIRED · plan HOME')).toBeTruthy();
+    expect(screen.getByText('The time on this card or account has ended.')).toBeTruthy();
     expect(screen.getByText('This name belongs to no one.')).toBeTruthy();
   });
 

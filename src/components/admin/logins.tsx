@@ -12,6 +12,8 @@ import { Badge, Card, TextField } from '@/components/ui/ui';
 import { useScope } from './auth';
 import { NeedsTenant } from './shell';
 
+const REASONS = ['unknown_account', 'replaced', 'deleted', 'disabled', 'expired', 'depleted', 'refunded', 'other_device', 'check_password'];
+
 function Row({ a }: { a: LoginAttempt }) {
   const t = useTranslations('Admin.logins');
   const locale = useLocale();
@@ -27,6 +29,7 @@ function Row({ a }: { a: LoginAttempt }) {
           {a.device && <> · <bdi dir="ltr">{a.device}</bdi></>}
           {a.mac && <> · <bdi dir="ltr" className="font-mono">{a.mac}</bdi></>}
         </p>
+        {a.reason && REASONS.includes(a.reason) && <p className="text-sm font-medium text-red-700 dark:text-red-400">{t(`reason.${a.reason}` as 'reason.expired')}</p>}
         <p className="text-sm">
           {a.account ? t('account', { kind: t(a.account.kind), status: a.account.status, plan: a.account.planCode ?? '—' }) : t('unknown')}
         </p>

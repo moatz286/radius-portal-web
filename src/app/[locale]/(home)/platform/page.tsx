@@ -2,8 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { use } from 'react';
 import { Link } from '@/i18n/navigation';
 import { HomeHeader } from '@/components/portal/home-header';
-import { formatAmount } from '@/lib/format';
-import { PLATFORM_TIERS } from '@/lib/platform-tiers';
+import { PlatformPricing } from '@/components/portal/platform-pricing';
 
 const FEATURES = ['subscribers', 'plans', 'cards', 'distributors', 'reminders', 'reports', 'devices', 'roles'] as const;
 
@@ -11,10 +10,10 @@ const FEATURES = ['subscribers', 'plans', 'cards', 'distributors', 'reminders', 
 export default function PlatformPage({ params }: PageProps<'/[locale]/platform'>) {
   const { locale } = use(params);
   setRequestLocale(locale);
-  return <Platform locale={locale} />;
+  return <Platform />;
 }
 
-async function Platform({ locale }: { locale: string }) {
+async function Platform() {
   const t = await getTranslations('Portal.platform');
   return (
     <>
@@ -46,24 +45,7 @@ async function Platform({ locale }: { locale: string }) {
         <section id="pricing" className="mx-auto w-full max-w-5xl scroll-mt-16 px-4 pb-16">
           <h2 className="text-center text-2xl font-semibold">{t('pricingTitle')}</h2>
           <p className="mb-6 mt-1 text-center text-sm text-zinc-600 dark:text-zinc-400">{t('pricingSubtitle')}</p>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[...PLATFORM_TIERS].sort((a, b) => a.price - b.price).map((tier) => (
-              <li key={tier.code} className="flex flex-col rounded-2xl border border-zinc-200 shadow-soft p-5 dark:border-zinc-800">
-                <h3 className="text-center text-lg font-semibold">{t(`tiers.${tier.code}.name`)}</h3>
-                <p className="mt-3 text-center text-2xl font-bold text-emerald-700 dark:text-emerald-400" dir="ltr">{formatAmount(String(tier.price), locale)} SDG</p>
-                <p className="text-center text-xs text-zinc-600 dark:text-zinc-400">{t('perMonth')}</p>
-                <ul className="mt-4 flex flex-col gap-1 text-sm">
-                  <li className="flex gap-2"><span aria-hidden className="text-emerald-600">✓</span>{t('tierSubscribers', { count: formatAmount(String(tier.subscribers), locale) })}</li>
-                  <li className="flex gap-2"><span aria-hidden className="text-emerald-600">✓</span>{t('tierServers', { count: tier.servers })}</li>
-                  <li className="flex gap-2"><span aria-hidden className="text-emerald-600">✓</span>{t('tierCards', { count: formatAmount(String(tier.cards), locale) })}</li>
-                </ul>
-                <p className="mt-3 rounded-lg bg-amber-100 px-3 py-2 text-sm font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-100">
-                  🎁 {t('tierGift', { subs: formatAmount(String(tier.giftSubscribers), locale), cards: formatAmount(String(tier.giftCards), locale) })}
-                </p>
-                <Link href={{ pathname: '/platform/register', query: { tier: tier.code } }} className="mt-4 rounded-xl bg-emerald-600 px-4 py-3 text-center font-semibold text-white hover:bg-emerald-700">{t('subscribeNow')}</Link>
-              </li>
-            ))}
-          </ul>
+          <PlatformPricing />
         </section>
       </main>
       <footer className="border-t border-zinc-200 px-4 py-6 text-center text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">{t('footer', { name: t('brand') })}</footer>
