@@ -26,6 +26,18 @@ describe('vouchers', () => {
     expect(screen.getAllByText(/DAY/).length).toBeGreaterThan(0);
   });
 
+  it('replaces a sold, unused card and shows the new one; other cards have no such button', async () => {
+    const sold = { ...v('1111111111'), soldAt: '2026-12-22T10:00:00.000Z' };
+    const { calls } = stubApi(plansRoute, list([sold, v('2222222222'), { ...v('3333333333', 'ACTIVE'), soldAt: sold.soldAt, activatedAt: sold.soldAt }]), on('POST', /vouchers\/1111111111\/reissue$/, { body: { ...sold, code: '9999999999', replaces: '1111111111', replayed: false } }));
+    renderScreen(<VouchersScreen />);
+    await screen.findByText('1111111111');
+    expect(screen.getAllByRole('button', { name: 'Replace card' })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Replace card' }));
+    expect(calls.some((c) => c.init?.method === 'POST')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Replace' }));
+    expect(await screen.findByText('9999999999')).toBeTruthy();
+  });
+
   it('has an empty state that offers to generate', async () => {
     stubApi(plansRoute, list([]));
     renderScreen(<VouchersScreen />);

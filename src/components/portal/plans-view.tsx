@@ -1,5 +1,6 @@
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { Link } from '@/i18n/navigation';
 import { PlanPicker } from '@/components/portal/plan-picker';
 import { ApiError, getPortalInfo } from '@/lib/api-client';
 
@@ -26,6 +27,7 @@ export async function PlansView({ locale, tenant }: { locale: string; tenant: st
         <h2 id="use-voucher" className="font-semibold">{th('voucherTitle')}</h2>
         <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{th('voucherBody')}</p>
       </section>
+      <Link href={`/portal/${tenant}/account`} className="self-start text-sm font-semibold text-emerald-700 underline dark:text-emerald-400">{th('accountLink')}</Link>
       <PlanPicker tenant={tenant} info={info} />
     </>
   );

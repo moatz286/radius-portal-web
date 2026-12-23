@@ -1,3 +1,4 @@
+import type { PlatformTier } from './platform-tiers';
 import { ApiError, apiErrorFrom } from './api-client';
 import type {
   BatchGroup,
@@ -114,6 +115,8 @@ export const deleteVouchers = (input: { tenantId?: string; codes?: string[]; exp
 export const sendCards = (input: { tenantId?: string; codes: string[]; phone: string }) => send<MessageLogItem>('POST', 'vouchers/send', input);
 export const disableVoucher = (code: string) => send<Voucher>('POST', `vouchers/${encodeURIComponent(code)}/disable`);
 export const enableVoucher = (code: string) => send<Voucher>('POST', `vouchers/${encodeURIComponent(code)}/enable`);
+/** A new card for a sold one that was never used. Asking twice returns the same card. */
+export const reissueVoucher = (code: string) => send<Voucher & { replaces: string; replayed: boolean }>('POST', `vouchers/${encodeURIComponent(code)}/reissue`);
 export interface CardImportReport { id: string | null; imported: number; skipped: { code: string; reason: 'invalid' | 'duplicate' | 'exists' }[] }
 /** Cards made in another system, with their codes kept. */
 export const importCards = (input: { tenantId?: string; planId: string; codes: string[]; resellerId?: string }) => send<CardImportReport>('POST', 'voucher-batches/import', input);
@@ -411,3 +414,7 @@ export const listAllNotices = () => api<PlatformNotice[]>('platform/notices');
 export const createNotice = (input: { title: string; body: string; startsAt?: string; endsAt?: string }) => send<PlatformNotice>('POST', 'platform/notices', input);
 export const updateNotice = (id: string, input: Partial<{ title: string; body: string; startsAt: string | null; endsAt: string | null; isActive: boolean }>) => send<PlatformNotice>('PATCH', `platform/notices/${id}`, input);
 export const deleteNotice = (id: string) => send<{ deleted: boolean }>('DELETE', `platform/notices/${id}`);
+
+// ---- the packages the platform sells
+export const listAllTiers = () => api<PlatformTier[]>('platform/tiers/all');
+export const saveTier = (code: string, input: Omit<PlatformTier, 'code' | 'price'> & { price: number }) => send<PlatformTier>('PUT', `platform/tiers/${encodeURIComponent(code)}`, input);

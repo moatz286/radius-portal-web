@@ -32,6 +32,17 @@ describe('device health', () => {
     expect(screen.getAllByText('Never').length).toBeGreaterThan(0);
   });
 
+  it('says what to do about a router with no tunnel, and refuses its admin as the API user', async () => {
+    stubApi(list(device({ health: { status: 'offline', reason: 'tunnel_down' } })));
+    renderScreen(<DevicesScreen />);
+    expect((await screen.findByTestId('reason')).textContent).toMatch(/tunnel is down/);
+    fireEvent.click(screen.getByRole('button', { name: 'Add a device' }));
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'R' } });
+    fireEvent.change(screen.getByLabelText('User name'), { target: { value: 'Admin' } });
+    expect(screen.getByText(/Do not use the router's own admin/)).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it('shows a health reason it has no words for as the API sent it, rather than hiding it', async () => {
     stubApi(list(device({ health: { status: 'offline', reason: 'probe_failed_no_accounting' } })));
     renderScreen(<DevicesScreen />);
