@@ -5,12 +5,14 @@ import { renderScreen } from '@/test/admin';
 import type { VoucherStatus } from '@/lib/admin-types';
 import { plan as planFx, voucher as voucherFx } from '@/test/fixtures';
 import * as csv from '@/lib/csv';
+import { khartoumDay } from '@/lib/khartoum';
 import { VouchersScreen } from './vouchers';
 
 const plan = planFx({ id: 'p1', code: 'DAY', name: 'Daily', price: '1500.00' });
 const v = (code: string, status: VoucherStatus = 'UNUSED') => voucherFx({ id: code, code, status, planCode: 'DAY', planName: 'Daily', batchId: 'b1', resellerId: null, resellerName: null });
 const plansRoute = on('GET', /\/api\/v1\/plans$/, { body: [plan] });
 const resellersRoute = on('GET', /\/api\/v1\/resellers$/, { body: [{ id: 'r1', name: 'Corner Shop', isActive: true }] });
+const counts = (over = {}) => on('GET', /\/api\/v1\/vouchers\/summary$/, { body: { total: 4, used: 3, notUsed: 1, sold: 2, byStatus: {}, earned: { total: '4400.00', recorded: { cards: 2, amount: '3400.00' }, unrecorded: { cards: 1, amount: '1000.00' } }, ...over } });
 const list = (items: ReturnType<typeof v>[], nextCursor: string | null = null) => on('GET', /\/api\/v1\/vouchers$/, { body: { items, nextCursor } });
 
 beforeEach(() => {
@@ -269,6 +271,35 @@ describe('vouchers', () => {
     expect(await screen.findByText('AB12CD34')).toBeTruthy();
     expect(screen.getByText('الكروت')).toBeTruthy();
     expect(within(screen.getByRole('list')).getByText('غير مستخدم')).toBeTruthy();
+  });
+});
+
+describe('counts, dates and income', () => {
+  const day = khartoumDay();
+  it('shows how many cards are used and what they earned, and filters all of it by the day of first use', async () => {
+    const { calls } = stubApi(plansRoute, counts(), list([{ ...v('1111111111', 'ACTIVE'), activatedAt: '2026-12-24T14:03:00.000Z', traffic: { sessions: 1, seconds: 3660, inputOctets: 0, outputOctets: 1024 ** 3, leftOctets: 1024 ** 3 } }]));
+    renderScreen(<VouchersScreen />);
+    const box = await screen.findByLabelText('Card counts');
+    expect(box.textContent).toBe('All cards4Used3Not used1Sold2');
+    expect(screen.getByText('Used, no sale recorded (1)')).toBeTruthy();
+    expect(screen.getByText(/4,400/)).toBeTruthy();
+    expect(screen.getByText(/Data used/).textContent).toMatch(/1 GB.*1:01.*1 GB/);
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }));
+    for (const path of [/vouchers$/, /vouchers\/summary$/]) {
+      await waitFor(() => expect(calls.some((c) => path.test(c.url.pathname) && c.url.searchParams.get('dateBy') === 'used' && c.url.searchParams.get('from') === day && c.url.searchParams.get('to') === day)).toBe(true));
+    }
+    fireEvent.click(screen.getByRole('tab', { name: 'Used' }));
+    await waitFor(() => expect(calls.some((c) => c.url.searchParams.get('view') === 'used')).toBe(true));
+    expect(calls.some((c) => c.url.pathname.endsWith('summary') && c.url.searchParams.has('view'))).toBe(false);
+  });
+
+  it('asks for nothing while the days are the wrong way round', async () => {
+    const { calls } = stubApi(plansRoute, counts(), list([]));
+    renderScreen(<VouchersScreen />);
+    fireEvent.change(await screen.findByLabelText('From'), { target: { value: '2026-12-10' } });
+    fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-12-01' } });
+    expect((await screen.findByRole('alert')).textContent).toBe('The first day must not be after the last day.');
+    expect(calls.some((c) => c.url.searchParams.get('to') === '2026-12-01')).toBe(false);
   });
 });
 

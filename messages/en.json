@@ -561,7 +561,8 @@
         "all": "All",
         "sold": "Sold",
         "expired": "Expired and used up",
-        "deleted": "Deleted"
+        "deleted": "Deleted",
+        "used": "Used"
       },
       "clean": {
         "button": "Delete expired cards",
@@ -601,6 +602,38 @@
         "body": "{code} stops working at once and a new card takes its place. It is not a second sale and nothing is charged.",
         "confirm": "Replace",
         "done": "{code} no longer works. Give the customer this new card:"
+      },
+      "dates": {
+        "by": "Date to filter by",
+        "used": "First used",
+        "sold": "Sold",
+        "created": "Created",
+        "from": "From",
+        "to": "To",
+        "today": "Today",
+        "week": "Last 7 days",
+        "month": "This month",
+        "clear": "Clear dates",
+        "bad": "The first day must not be after the last day."
+      },
+      "counts": {
+        "label": "Card counts",
+        "total": "All cards",
+        "used": "Used",
+        "notUsed": "Not used",
+        "sold": "Sold"
+      },
+      "firstUsed": "First used",
+      "traffic": {
+        "used": "Data used",
+        "online": "Online",
+        "left": "Left"
+      },
+      "earned": {
+        "title": "Earned from these cards",
+        "recorded": "Sold in KartNet ({count})",
+        "unrecorded": "Used, no sale recorded ({count})",
+        "hint": "Sold cards count at the price paid. Cards you printed and sold by hand count once they are used, at the plan's price today."
       }
     },
     "sessions": {

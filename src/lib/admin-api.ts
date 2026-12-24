@@ -6,7 +6,7 @@ import type {
   AuthUser, BatchLayout, CreatedBatch, CreatedDevice, LiveSession, NasDevice, Page, Plan, Provision, Receipt, Reseller, RotatedSecret,
   Sale, SalesReport, Shift, BulkAction, BulkResult, ImportReport, TrashedSubscriber, Subscriber, SubscriberCreated, SubscriberDetail, SubscriberLedgerEntry, SubscriberSession, SubscriberStatus, SubscriberSummary, Summary,
   AddOn, TopUsage, BillingView, ProviderInvoice, ProviderInvoiceStatus, SignupRequest, SignupStatus, PackageLimits, PackageUsage, MessageLogItem, SubscriberGroup, MessageStatus, ReminderSettings, StaffRole, SubscriberPolicy, CustomerAppSettings,
-  BillingAccount, PlatformNotice, SearchResults, TelegramSettings, FaqItem, TicketDetail, TicketPage, TicketStatus, LoginSummary, NetworkUsage, RemoteAccess, VpnReport, Announcement, HotspotSettings, StorefrontSettings, AuditEntry, SubscriberExtension, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDetail, VoucherStatus, VoucherView, Wallet,
+  BillingAccount, PlatformNotice, SearchResults, TelegramSettings, FaqItem, TicketDetail, TicketPage, TicketStatus, LoginSummary, NetworkUsage, RemoteAccess, VpnReport, Announcement, HotspotSettings, StorefrontSettings, AuditEntry, SubscriberExtension, Expense, FinancialReport, ExpensePage, PlatformOverview, ProviderPayment, ProviderPaymentStatus, Tenant, TenantUser, TopUp, Transaction, UsageHistory, UsageReport, Voucher, VoucherDate, VoucherDetail, VoucherStatus, VoucherSummary, VoucherView, Wallet,
 } from './admin-types';
 
 /**
@@ -83,7 +83,9 @@ export const createPlan = (input: PlanInput) => send<Plan>('POST', 'plans', inpu
 export const updatePlan = (id: string, input: Partial<Omit<Plan, 'id' | 'tenantId' | 'code'>>) => send<Plan>('PATCH', `plans/${id}`, input);
 
 // ---- vouchers
-export interface VoucherFilter { tenantId?: string; view?: VoucherView; status?: VoucherStatus; planId?: string; batchId?: string; resellerId?: string; q?: string }
+export interface VoucherFilter { tenantId?: string; view?: VoucherView; status?: VoucherStatus; planId?: string; batchId?: string; resellerId?: string; q?: string; dateBy?: VoucherDate; from?: string; to?: string }
+/** Counts for the filters, whatever the state or view chosen. */
+export const getVoucherSummary = (f: VoucherFilter) => api<VoucherSummary>('vouchers/summary', { ...f, view: undefined, status: undefined });
 export const listVouchers = (f: VoucherFilter, cursor?: string, limit = 50) => api<Page<Voucher>>('vouchers', { ...f, cursor, limit });
 /**
  * The server builds the spreadsheet (UTF-8 with a byte order mark, Khartoum dates, 10 requests a minute per user). A plain link
