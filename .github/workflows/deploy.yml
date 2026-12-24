@@ -59,4 +59,6 @@ jobs:
             --image "${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/${{ vars.GAR_REPOSITORY }}/radius-portal-web:${{ github.sha }}" \
             --service-account "${{ vars.GCP_RUN_SERVICE_ACCOUNT }}" \
             --allow-unauthenticated \
+            --min-instances ${{ github.ref_name == 'main' && 1 || 0 }} \
+            --cpu-boost \
             --set-env-vars "NODE_ENV=production,DEPLOY_ENV=${DEPLOY_ENV},PORTAL_HOME_TENANT=${{ vars.PORTAL_HOME_TENANT }}"
