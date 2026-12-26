@@ -4,10 +4,11 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { SendCard } from './send-card';
-import { createBatch, fetchBatchPdf, fetchBatchPrintPage, listCardDesigns, deleteVouchers, importCards, disableVoucher, enableVoucher, reissueVoucher, exportVouchers, listPlans, listResellers, listVouchers, type VoucherFilter } from '@/lib/admin-api';
-import { VOUCHER_STATUSES, type VoucherView, type BatchLayout, type CreatedBatch, type Plan, type Voucher, type VoucherStatus } from '@/lib/admin-types';
+import { createBatch, fetchBatchPdf, fetchBatchPrintPage, listCardDesigns, deleteVouchers, importCards, disableVoucher, enableVoucher, reissueVoucher, exportVouchers, getVoucherSummary, listPlans, listResellers, listVouchers, type VoucherFilter } from '@/lib/admin-api';
+import { VOUCHER_STATUSES, type VoucherDate, type VoucherView, type BatchLayout, type CreatedBatch, type Plan, type Voucher, type VoucherStatus } from '@/lib/admin-types';
 import { downloadBlob, downloadText, toCsv } from '@/lib/csv';
-import { formatDateTime, khartoumDay } from '@/lib/khartoum';
+import { addDays, formatDateTime, khartoumDay } from '@/lib/khartoum';
+import { describeBytes, formatMoney, formatSeconds } from '@/lib/format';
 import { cleanCodeInput, parseInteger } from '@/lib/input';
 import { loadPrintPrefs } from '@/lib/printing/rawbt';
 import { VoucherSheet, printHtmlPage, printVouchers } from '@/components/print/voucher-sheet';
@@ -177,6 +178,8 @@ function VoucherRow({ v, onChanged }: { v: Voucher; onChanged: () => void }) {
   const t = useTranslations('Admin.vouchers');
   const tc = useTranslations('Admin');
   const ts = useTranslations('Admin.voucherStatus');
+  const u = useTranslations('Admin.units');
+  const bytes = (n: number) => { const b = describeBytes(n); return u(b.unit, { value: b.value }); };
   const locale = useLocale();
   const [confirm, setConfirm] = useState(false);
   const [replacing, setReplacing] = useState(false);
@@ -194,6 +197,15 @@ function VoucherRow({ v, onChanged }: { v: Voucher; onChanged: () => void }) {
         <bdi dir="ltr">{v.planCode}</bdi> {v.planName} · {t('created_at')} {formatDateTime(v.createdAt, locale)}
         {v.expiresAt && ` · ${t('expires')} ${formatDateTime(v.expiresAt, locale)}`}
       </p>
+      {v.activatedAt && (
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('firstUsed')} {formatDateTime(v.activatedAt, locale)}</p>
+      )}
+      {!!v.traffic?.sessions && (
+        <p className="text-sm">
+          {t('traffic.used')} <bdi>{bytes(v.traffic.inputOctets + v.traffic.outputOctets)}</bdi> · {t('traffic.online')} <bdi dir="ltr">{formatSeconds(v.traffic.seconds)}</bdi>
+          {v.traffic.leftOctets !== null && <> · {t('traffic.left')} <bdi>{bytes(v.traffic.leftOctets)}</bdi></>}
+        </p>
+      )}
       {v.resellerName && (
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           {t('rowReseller')}: {v.resellerName}
@@ -335,6 +347,7 @@ function CleanModal({ tenantId, lettered = false, onClose }: { tenantId?: string
 function Vouchers() {
   const t = useTranslations('Admin.vouchers');
   const ts = useTranslations('Admin.voucherStatus');
+  const locale = useLocale();
   const qc = useQueryClient();
   const { tenantId } = useScope();
   const plans = usePlans();
@@ -348,6 +361,9 @@ function Vouchers() {
   const [cleaningLetters, setCleaningLetters] = useState(false);
   const [importing, setImporting] = useState(false);
   const [planId, setPlanId] = useState('');
+  const [dateBy, setDateBy] = useState<VoucherDate>('used');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
   const [creating, setCreating] = useState(false);
   const [exported, setExported] = useState<string | null>(null);
   useEffect(() => {
@@ -355,12 +371,18 @@ function Vouchers() {
     return () => clearTimeout(id);
   }, [search]);
 
-  const filter: VoucherFilter = { tenantId, view: view || undefined, status: status || undefined, planId: planId || undefined, batchId: batchId || undefined, q: debounced || undefined };
+  const today = khartoumDay();
+  const dated = !!(from || to);
+  const rangeOk = !from || !to || from <= to;
+  const filter: VoucherFilter = { tenantId, view: view || undefined, status: status || undefined, planId: planId || undefined, batchId: batchId || undefined, q: debounced || undefined, ...(dated ? { dateBy, from: from || undefined, to: to || undefined } : {}) };
+  const filtered = !!(debounced || status || planId || dated || view);
+  const summary = useQuery({ queryKey: ['vouchers', 'summary', { ...filter, view: undefined, status: undefined }], queryFn: () => getVoucherSummary(filter), enabled: rangeOk && !groups });
   const q = useInfiniteQuery({
     queryKey: ['vouchers', filter],
     queryFn: ({ pageParam }) => listVouchers(filter, pageParam),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (p) => p.nextCursor ?? undefined,
+    enabled: rangeOk,
   });
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
   // The server builds the file (UTF-8 with a byte order mark, Khartoum dates). It allows 10 exports a minute per user.
@@ -378,7 +400,7 @@ function Vouchers() {
         title={t('title')}
         actions={
           <>
-            <Button variant="secondary" onClick={() => exp.mutate()} disabled={exp.isPending}>
+            <Button variant="secondary" onClick={() => exp.mutate()} disabled={exp.isPending || !rangeOk}>
               {exp.isPending ? t('exporting') : t('export')}
             </Button>
             <Button variant="secondary" onClick={() => setImporting(true)}>{t('import.button')}</Button>
@@ -390,7 +412,7 @@ function Vouchers() {
       <InlineError error={exp.error} />
       <div role="tablist" aria-label={t('view.label')} className="flex flex-wrap gap-2">
         <Button role="tab" aria-selected={groups} variant={groups ? 'primary' : 'secondary'} onClick={() => setGroups(true)}>{t('groups.tab')}</Button>
-        {(['', 'sold', 'expired', 'deleted'] as const).map((v) => (
+        {(['', 'used', 'sold', 'expired', 'deleted'] as const).map((v) => (
           <Button key={v || 'all'} role="tab" aria-selected={!groups && view === v} variant={!groups && view === v ? 'primary' : 'secondary'} onClick={() => { setGroups(false); setBatchId(''); setView(v); }}>{t(`view.${v || 'all'}`)}</Button>
         ))}
         {view === 'expired' && <Button variant="danger" onClick={() => setCleaning(true)}>{t('clean.button')}</Button>}
@@ -420,11 +442,43 @@ function Vouchers() {
             </option>
           ))}
         </SelectField>
+        <SelectField label={t('dates.by')} value={dateBy} onChange={(e) => setDateBy(e.target.value as VoucherDate)}>
+          {(['used', 'sold', 'created'] as const).map((d) => <option key={d} value={d}>{t(`dates.${d}`)}</option>)}
+        </SelectField>
+        <TextField label={t('dates.from')} type="date" ltr max={to || today} value={from} onChange={(e) => setFrom(e.target.value)} />
+        <TextField label={t('dates.to')} type="date" ltr min={from || undefined} max={today} value={to} onChange={(e) => setTo(e.target.value)} />
+        <div className="flex flex-wrap gap-2 sm:col-span-3">
+          <Button variant="secondary" onClick={() => { setFrom(today); setTo(today); }}>{t('dates.today')}</Button>
+          <Button variant="secondary" onClick={() => { setFrom(addDays(today, -6)); setTo(today); }}>{t('dates.week')}</Button>
+          <Button variant="secondary" onClick={() => { setFrom(`${today.slice(0, 7)}-01`); setTo(today); }}>{t('dates.month')}</Button>
+          {dated && <Button variant="secondary" onClick={() => { setFrom(''); setTo(''); }}>{t('dates.clear')}</Button>}
+        </div>
+        {!rangeOk && <p role="alert" className="text-sm font-medium text-red-700 sm:col-span-3 dark:text-red-400">{t('dates.bad')}</p>}
       </Card>}
+      {!groups && rangeOk && view !== 'deleted' && summary.data && (
+        <dl aria-label={t('counts.label')} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {(['total', 'used', 'notUsed', 'sold'] as const).map((k) => (
+            <Card key={k}><dt className="text-sm text-zinc-600 dark:text-zinc-400">{t(`counts.${k}`)}</dt><dd className="mt-1 text-2xl font-semibold">{summary.data[k]}</dd></Card>
+          ))}
+        </dl>
+      )}
+      {!groups && rangeOk && view !== 'deleted' && summary.data?.earned && (
+        <Card>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{t('earned.title')}</p>
+          <p className="mt-1 text-2xl font-semibold">{formatMoney(summary.data.earned.total, locale)}</p>
+          <dl className="mt-2 flex flex-col gap-1 text-sm">
+            {(['recorded', 'unrecorded'] as const).map((k) => (
+              <div key={k} className="flex flex-wrap justify-between gap-2"><dt>{t(`earned.${k}`, { count: summary.data.earned![k].cards })}</dt><dd className="font-semibold">{formatMoney(summary.data.earned![k].amount, locale)}</dd></div>
+            ))}
+          </dl>
+          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{t('earned.hint')}</p>
+        </Card>
+      )}
+      {!groups && <InlineError error={summary.error} />}
       {!groups && <>
-      {q.isPending && <LoadingBlock />}
+      {q.isPending && rangeOk && <LoadingBlock />}
       {q.error && <ErrorState error={q.error} onRetry={() => void q.refetch()} />}
-      {q.data && items.length === 0 && <EmptyState title={debounced || status || planId ? t('noMatches') : t('empty')} hint={debounced || status || planId ? undefined : t('emptyHint')} action={!debounced && !status && !planId ? <Button onClick={() => setCreating(true)}>{t('generate')}</Button> : undefined} />}
+      {q.data && items.length === 0 && <EmptyState title={filtered ? t('noMatches') : t('empty')} hint={filtered ? undefined : t('emptyHint')} action={!filtered ? <Button onClick={() => setCreating(true)}>{t('generate')}</Button> : undefined} />}
       <ul className="flex flex-col gap-2">
         {items.map((v) => (
           <VoucherRow key={v.id} v={v} onChanged={() => void qc.invalidateQueries({ queryKey: ['vouchers'] })} />

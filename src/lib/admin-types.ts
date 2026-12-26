@@ -81,9 +81,16 @@ export interface Voucher {
   /** Set on a card an administrator deleted; it is shown only in the deleted view. */
   deletedAt?: string | null;
   createdAt: string;
+  /** Only in the list. `leftOctets` is null when the plan has no data limit. */
+  traffic?: { sessions: number; seconds: number; inputOctets: number; outputOctets: number; leftOctets: number | null } | null;
 }
 
-export type VoucherView = 'sold' | 'expired' | 'deleted';
+/** Which day of a card a date filter is about. */
+export type VoucherDate = 'used' | 'sold' | 'created';
+export interface VoucherSummary { total: number; used: number; notUsed: number; sold: number; byStatus: Partial<Record<VoucherStatus, number>>;
+  /** `recorded`: paid through the platform. `unrecorded`: used cards with no sale on record, at the plan's price today. Null for a reseller. */
+  earned: { total: string; recorded: { cards: number; amount: string }; unrecorded: { cards: number; amount: string } } | null }
+export type VoucherView = 'used' | 'sold' | 'expired' | 'deleted';
 
 export interface VoucherDetail extends Voucher {
   usage: { octets: number; seconds: number; lastSessionAt: string | null };
